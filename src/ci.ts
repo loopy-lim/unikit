@@ -4,7 +4,7 @@
  * 세 저장소 요청 3회로 끝나며, sessionStorage 캐시(3분)로 재방문 시
  * API를 치지 않는다.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Project } from './site';
 
 export type RunStatus = 'success' | 'failure' | 'running' | 'cancelled' | 'unknown';
@@ -105,22 +105,38 @@ function isFresh(cache: CacheShape | null, repos: string[]): cache is CacheShape
   return repos.every((repo) => Array.isArray(cache.runs[repo]));
 }
 
-/** 프로젝트별 최신 실행 맵. 마운트 시 1회 요청한다. */
-export function useCiRuns(projects: Project[]): Record<string, ProjectRunsState> {
+function loadingStates(projects: Project[]): Record<string, ProjectRunsState> {
+  return Object.fromEntries(projects.map((p) => [p.id, { state: 'loading' as const }]));
+}
+
+export type UseCiRunsResult = {
+  runsById: Record<string, ProjectRunsState>;
+  isLoading: boolean;
+  reload: () => void;
+};
+
+/** 프로젝트별 최신 실행 맵. 마운트 시 1회 요청하고 reload로 수동 재조회한다. */
+export function useCiRuns(projects: Project[]): UseCiRunsResult {
   const [states, setStates] = useState<Record<string, ProjectRunsState>>(() =>
-    Object.fromEntries(projects.map((p) => [p.id, { state: 'loading' as const }])),
+    loadingStates(projects),
   );
+  const [reloadTick, setReloadTick] = useState(0);
+  const isLoading = projects.some((p) => states[p.id]?.state === 'loading');
+  const loadingRef = useRef(isLoading);
+  loadingRef.current = isLoading;
 
   useEffect(() => {
     let cancelled = false;
-    const cached = readCache();
-    if (isFresh(cached, projects.map((p) => p.repo))) {
-      setStates(
-        Object.fromEntries(
-          projects.map((p) => [p.id, { state: 'ok' as const, runs: new Map(cached.runs[p.repo]) }]),
-        ),
-      );
-      return;
+    if (reloadTick === 0) {
+      const cached = readCache();
+      if (isFresh(cached, projects.map((p) => p.repo))) {
+        setStates(
+          Object.fromEntries(
+            projects.map((p) => [p.id, { state: 'ok' as const, runs: new Map(cached.runs[p.repo]) }]),
+          ),
+        );
+        return;
+      }
     }
 
     const next: Record<string, ProjectRunsState> = {};
@@ -149,11 +165,23 @@ export function useCiRuns(projects: Project[]): Record<string, ProjectRunsState>
     return () => {
       cancelled = true;
     };
-    // projects는 모듈 상수 — 최초 1회만 요청한다.
+    // projects는 모듈 상수 — 마운트 및 수동 재조회 시에만 요청한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reloadTick]);
 
-  return states;
+  const reload = useCallback(() => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    try {
+      sessionStorage.removeItem(CACHE_KEY);
+    } catch {
+      // storage 불가 환경 — 캐시 삭제 생략
+    }
+    setStates(loadingStates(projects));
+    setReloadTick((tick) => tick + 1);
+  }, [projects]);
+
+  return { runsById: states, isLoading, reload };
 }
 
 /** 한국어 상대 시간 — 방금 전 / N분 전 / N시간 전 / N일 전 / 날짜. */

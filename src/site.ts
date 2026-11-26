@@ -1,6 +1,7 @@
 /** 사이트 전역 상수 — 포털이 안내하는 모든 URL의 단일 출처. */
 
 export const GITHUB_URL = 'https://github.com/loopy-lim/unikit';
+export const SHELL = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8';
 
 export const npmUrl = (pkg: string) => `https://www.npmjs.com/package/${pkg}`;
 export const repoUrl = (repo: string) => `https://github.com/${repo}`;
@@ -14,7 +15,7 @@ export type WorkflowRef = {
   disabled?: boolean;
 };
 
-/** 패키지 — url이 없으면 아직 게시 전(드러냄 칩으로 표시). 2026-11-17 기준
+/** 패키지 — url이 없으면 아직 게시 전(드러냄 칩으로 표시). 2026-11-26 기준
  * npm: ui(0.4.1)·rustra(0.13.0)·mcp(0.2.0) 게시됨, scriptca 미게시. crates.io unikit-bridge 미게시. */
 export type PackageRef = {
   name: string;
@@ -106,5 +107,103 @@ export const PROJECTS: Project[] = [
       { path: 'release.yml', label: '릴리스' },
       { path: 'android-emulator.yml', label: 'Android 에뮬레이터', disabled: true },
     ],
+  },
+];
+
+export const MCP_PACKAGE = {
+  name: '@unikit-bridge/mcp',
+  version: '0.2.0',
+  url: npmUrl('@unikit-bridge/mcp'),
+  repoUrl: `${GITHUB_URL}/tree/main/packages/mcp`,
+  cliCommand: 'claude mcp add unikit-bridge -- npx -y @unikit-bridge/mcp',
+  stdioJson: JSON.stringify(
+    {
+      mcpServers: {
+        'unikit-bridge': {
+          command: 'npx',
+          args: ['-y', '@unikit-bridge/mcp'],
+        },
+      },
+    },
+    null,
+    2,
+  ),
+  bundleFacts: [
+    { label: '런타임 네트워크 0', detail: 'UI 71종 · 제품 문서 3종 · 시나리오 3종 동봉' },
+    { label: '원천 단일화', detail: 'scenarios.ts → MCP plan_setup + /llms.txt' },
+    { label: '표준 stdio 배포', detail: 'npx -y @unikit-bridge/mcp (v0.2.0)' },
+  ],
+} as const;
+
+export type McpToolInfo = {
+  name: string;
+  params: string;
+  description: string;
+};
+
+export const MCP_TOOLS: McpToolInfo[] = [
+  {
+    name: 'plan_setup',
+    params: '{ platform, products? }',
+    description:
+      '플랫폼(web·native·tauri)과 제품 선택으로 전제 조건 검사, 설치 명령, 검증 단계까지 실행 체크리스트를 생성합니다.',
+  },
+  {
+    name: 'search_items',
+    params: '{ query? }',
+    description:
+      'UniKit UI 레지스트리 71종(컴포넌트 62 · 테마 4 · 스타일 2 · lib 3)을 이름·제목·설명으로 검색합니다.',
+  },
+  {
+    name: 'view_item',
+    params: '{ name }',
+    description:
+      '아이템 메타데이터, docs/components.md 사용법 발췌, files[].content 소스 전문, 테마 cssVars/CSS를 반환합니다.',
+  },
+  {
+    name: 'get_install_command',
+    params: '{ names }',
+    description:
+      'npm 패키지 의존성 설치 모드와 shadcn CLI 소스 복사 모드의 설치 명령을 함께 생성합니다.',
+  },
+  {
+    name: 'get_docs',
+    params: '{ product? }',
+    description:
+      '생략 시 제품군 개요를, unikit-ui · rustra · scriptca 지정 시 각 제품 llms.txt 전문을 돌려줍니다.',
+  },
+];
+
+export type CoreComparisonRow = {
+  criterion: string;
+  rustra: string;
+  scriptca: string;
+};
+
+export const CORE_COMPARISON: CoreComparisonRow[] = [
+  {
+    criterion: '코어 작성 언어',
+    rustra: 'Rust (#[command] · #[bridge_type])',
+    scriptca: 'TypeScript (src/core.ts export 함수)',
+  },
+  {
+    criterion: '컴파일 산출물',
+    rustra: '네이티브 라이브러리 + Frame 바이너리 와이어',
+    scriptca: '네이티브 (.so/.dylib/.dll) 기본 · WASM (브라우저 선택)',
+  },
+  {
+    criterion: '지원 호스트',
+    rustra: 'Node · Bun · Tauri · React Native',
+    scriptca: 'Bun · Node · Deno · Vite · Next.js · RN · Tauri · Lynx · Workers',
+  },
+  {
+    criterion: '계약 깨짐 방지',
+    rustra: 'unikit diff (스키마 해시 CI 게이트)',
+    scriptca: 'scriptca diff --fail-on-breaking',
+  },
+  {
+    criterion: '권장 상황',
+    rustra: '고성능 Rust 로직 · 크레이트 자산 · Tauri 백엔드 공유',
+    scriptca: 'TS 코드베이스 유지 · 번들러 drop-in · 브라우저 WASM 병행',
   },
 ];
