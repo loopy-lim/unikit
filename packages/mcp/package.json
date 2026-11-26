@@ -1,7 +1,7 @@
 {
   "name": "@unikit-bridge/mcp",
-  "version": "0.1.1",
-  "description": "MCP server for the unikit-bridge family — search, inspect, and install UniKit UI (web + React Native) components and read per-product docs. Bundles the registry snapshot, zero network at runtime.",
+  "version": "0.2.0",
+  "description": "MCP server for the unikit-bridge family — search, inspect, and install UniKit UI (web + React Native) components, plan one-shot family adoption (UI + rustra + scriptca), and read per-product docs. Bundles the registry snapshot, zero network at runtime.",
   "license": "MIT",
   "type": "module",
   "bin": {
