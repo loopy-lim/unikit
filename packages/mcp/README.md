@@ -11,6 +11,7 @@ The server bundles its data at build time — the UniKit UI registry snapshot (7
 | `search_items` | Search UniKit UI registry items by name/title/description (empty query lists all 71) |
 | `view_item` | Full item payload — metadata, dependencies, that component's usage snippet (extracted from `docs/components.md`), complete source (`files[].content`), and theme `cssVars` / style CSS |
 | `get_install_command` | Install commands in both modes: npm package deps and shadcn CLI source copy |
+| `plan_setup` | Family adoption plan — pick a platform (`web` \| `native` \| `tauri`) and products (`ui`, `rustra`, `scriptca`) and get an ordered, executable checklist: prerequisite checks, install commands, verification. The same recipes power the portal's [`llms.txt`](https://unikit.ll3.kr/llms.txt) |
 | `get_docs` | Product docs (`llms.txt`). No argument → family overview; `{"product":"unikit-ui"}` → full token rules, entrypoints, known limitations. Read before writing components |
 
 ## Setup
@@ -30,5 +31,7 @@ The sync reads sibling checkouts, so run it on a machine with the family repos s
 ```sh
 cd packages/mcp && bun run sync:data
 ```
+
+It also regenerates the portal's `public/llms.txt` — the one-shot family adoption recipe served at <https://unikit.ll3.kr/llms.txt> — from the authored single source `src/scenarios.ts` (edit the scenarios there, not the generated file). That part has no sibling dependencies, but it still runs first in the same sync.
 
 Sources: portal `src/site.ts` (`PROJECTS`), the sibling `unikit-ui` repo (`registry.json` + `shadcn/registry` `loadRegistryItem` — the same data as `https://ui.ll3.kr/r/<name>.json` — and `docs/components.md`, split per component into usage snippets), and each product root `llms.txt` (all three products: `unikit-ui`, `rustra`, `scriptca`). Products without an `llms.txt` yet are listed with `docsAvailable: false`; writing their `llms.txt` and re-running the sync picks them up automatically.

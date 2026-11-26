@@ -1,7 +1,7 @@
 /*
  * dist/index.js 스크립트 없이 로컬에서 돌리는 JSON-RPC 연기 테스트.
  * bun run smoke(build 후 실행)가 이 스크립트를 돌려요.
- * 검증: initialize 핸드셰이크 → tools/list(도구 4종) → 도구 4종 실제 호출.
+ * 검증: initialize 핸드셰이크 → tools/list(도구 5종) → 도구 5종 실제 호출.
  * 전부 통과하면 0으로 종료, 하나라도 어긋나면 1로 실패해요.
  */
 import { spawn } from "node:child_process";
@@ -12,6 +12,7 @@ const EXPECTED_TOOLS = [
   "search_items",
   "view_item",
   "get_install_command",
+  "plan_setup",
   "get_docs",
 ];
 
@@ -118,7 +119,7 @@ async function main() {
   const listed = await request("tools/list");
   const toolNames = (listed.result?.tools ?? []).map((tool) => tool.name);
   check(
-    `tools/list — 도구 4종(${EXPECTED_TOOLS.join(", ")})`,
+    `tools/list — 도구 ${EXPECTED_TOOLS.length}종(${EXPECTED_TOOLS.join(", ")})`,
     EXPECTED_TOOLS.every((tool) => toolNames.includes(tool)),
     `수신: ${toolNames.join(", ")}`,
   );
@@ -204,6 +205,49 @@ async function main() {
     !textOf(tokenInstall).includes("bun add"),
   );
 
+  const plan = await request("tools/call", {
+    name: "plan_setup",
+    arguments: { platform: "web", products: ["ui", "rustra"] },
+  });
+  const planText = textOf(plan);
+  check(
+    "plan_setup — 웹 × ui+rustra 플랜 생성",
+    planText.includes("도입 플랜") &&
+      planText.includes("bun add @unikit-bridge/ui") &&
+      planText.includes("bunx --bun @unikit-bridge/rustra init") &&
+      planText.includes("rustc --version"),
+    planText.slice(0, 160),
+  );
+  check(
+    "plan_setup — 미선택 제품(scriptca)은 전제·단계에서 제외",
+    !planText.includes("scriptca") && !planText.includes("clang"),
+    planText.slice(0, 160),
+  );
+
+  const planNative = await request("tools/call", {
+    name: "plan_setup",
+    arguments: { platform: "native" },
+  });
+  const nativeText = textOf(planNative);
+  check(
+    "plan_setup — native 기본 전체(제품 생략 = 세 종)",
+    nativeText.includes("withUniwindConfig") &&
+      nativeText.includes("--host react-native") &&
+      nativeText.includes("externalNativeBuild") &&
+      nativeText.includes("expo start"),
+    nativeText.slice(0, 160),
+  );
+
+  const planBad = await request("tools/call", {
+    name: "plan_setup",
+    arguments: { platform: "no-such" },
+  });
+  check(
+    "plan_setup — 잘못된 platform은 오류",
+    planBad.error !== undefined || planBad.result?.isError === true,
+    JSON.stringify(planBad.error ?? {}).slice(0, 120),
+  );
+
   const overview = await request("tools/call", {
     name: "get_docs",
     arguments: {},
@@ -267,7 +311,7 @@ async function main() {
     console.error(`smoke 실패 — ${failures}건 어긋남`);
     process.exit(1);
   }
-  console.log("smoke 통과 — 도구 4종 정상 동작");
+  console.log("smoke 통과 — 도구 5종 정상 동작");
 }
 
 main().catch((error) => {

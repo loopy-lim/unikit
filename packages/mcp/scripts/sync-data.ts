@@ -7,8 +7,10 @@
  * (컴포넌트별 사용법 조각으로 쪼개 동봉 — view_item이 해당 아이템 분량만 전달).
  * llms.txt가 없는 제품은
  * docsAvailable:false로 통과하므로 새 제품은 문서를 쓰고 재실행하면 자동 포함.
+ * 함께 포털 public/llms.txt(unikit.ll3.kr/llms.txt — 제품군 도입 레시피)도
+ * packages/mcp/src/scenarios.ts에서 재생성한다. 형제 의존이 없으므로 main 맨 앞에서.
  * bun run sync:data로 재생성.
- * 형제 레포가 있는 로컬에서만 돌며, CI는 커밋된 data.ts만 검증한다.
+ * 형제 레포가 있는 로컬에서만 data.ts 부가 돌고, CI는 커밋된 산출물만 검증한다.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -21,6 +23,7 @@ import {
 } from "shadcn/registry";
 
 import { PROJECTS } from "../../../src/site";
+import { renderLlmsTxt } from "../src/scenarios";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PORTAL_ROOT = path.resolve(SCRIPT_DIR, "..", "..", "..");
@@ -91,6 +94,13 @@ function parseComponentUsage(markdown: string): Record<string, string> {
 }
 
 async function main() {
+  // 포털 llms.txt — 형제 레포 의존이 없으므로 먼저 재생성한다.
+  writeFileSync(
+    path.join(PORTAL_ROOT, "public", "llms.txt"),
+    `<!-- bun run sync:data 재생성 산출물 — 원천은 packages/mcp/src/scenarios.ts(직접 편집 금지) -->\n${renderLlmsTxt()}`,
+    "utf8",
+  );
+
   const catalog = await loadRegistry(options);
   const entries: Record<string, unknown> = {};
   for (const item of catalog.items ?? []) {
@@ -149,6 +159,7 @@ export const USAGE_JSON = ${JSON.stringify(JSON.stringify(usage))};
   console.log(
     `src/data.ts 생성 완료 — 아이템 ${names}종 · 제품 문서 ${docsList} · 사용법 ${Object.keys(usage).length}종 · ${kb} KiB`,
   );
+  console.log("public/llms.txt 재생성 완료 — 제품군 도입 레시피(scenarios.ts 원천)");
 }
 
 main().catch((error) => {

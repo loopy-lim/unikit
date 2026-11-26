@@ -168,6 +168,9 @@ function Footer() {
           <a href="https://rustra.ll3.kr" target="_blank" rel="noreferrer" className="site-focusable transition-colors hover:text-foreground">
             rustra
           </a>
+          <a href="/llms.txt" className="site-focusable site-mono text-xs transition-colors hover:text-foreground">
+            llms.txt
+          </a>
           <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="site-focusable transition-colors hover:text-foreground">
             GitHub
           </a>

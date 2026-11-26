@@ -8,10 +8,11 @@
  * ui.ll3.kr/r/<name>.json과 동일 원천). 서버 소스는 제품군 포털 저장소
  * (github.com/loopy-lim/unikit)의 packages/mcp에 있어요.
  *
- * 도구 4종:
+ * 도구 5종:
  *   search_items         — UniKit UI 레지스트리 이름·제목·설명 검색(빈 쿼리 = 전체)
  *   view_item            — 아이템 전문(files[].content 포함) + 설치 명령
  *   get_install_command  — npm 모드 · 소스 복사(shadcn CLI) 모드 설치 명령 생성
+ *   plan_setup           — 플랫폼(web·native·tauri)×제품 선택으로 제품군 도입 플랜 생성
  *   get_docs             — 제품 문서(llms.txt) — product 생략 시 제품군 개요
  *
  * 주의: stdout은 JSON-RPC 전용 채널 — 진단 출력은 console.error만 쓴다.
@@ -29,6 +30,14 @@ import {
   SITE_ORIGIN,
   USAGE_JSON,
 } from "./data";
+import {
+  ALL_PRODUCTS,
+  PLATFORM_LABELS,
+  SCENARIOS,
+  renderPlan,
+  type PlatformId,
+  type ProductId,
+} from "./scenarios";
 
 type CatalogItem = {
   name: string;
@@ -73,7 +82,7 @@ const products = JSON.parse(PRODUCTS_JSON) as ProductInfo[];
 const productDocs = JSON.parse(DOCS_JSON) as Record<string, string>;
 
 const HINT =
-  "팁: view_item(name)으로 소스 전문·컴포넌트별 사용법, get_install_command({names:[...]})으로 설치 명령, get_docs({product:\"unikit-ui\"})로 사용 규칙 전체를 볼 수 있어요.";
+  "팁: plan_setup({platform:...})으로 제품군 도입 플랜(전제 조건→설치→검증)을, view_item(name)으로 소스 전문·컴포넌트별 사용법, get_install_command({names:[...]})으로 설치 명령, get_docs({product:\"unikit-ui\"})로 사용 규칙 전체를 볼 수 있어요.";
 
 function itemUrl(name: string): string {
   return `${SITE_ORIGIN}/r/${name}.json`;
@@ -248,6 +257,28 @@ server.tool(
   },
 );
 
+// --- plan_setup ----------------------------------------------------------------
+server.tool(
+  "plan_setup",
+  "unikit-bridge 제품군(UI·rustra·scriptca)을 프로젝트에 도입하는 실행 가능한 플랜을 생성합니다 — 플랫폼과 제품을 고르면 전제 조건 확인 명령, 순서화된 설치 명령, 검증 단계가 한 목록으로 나와요. 사용자가 제품군 설치를 요청하면 이 도구를 먼저 호출하고, 돌려받은 sh 블록을 위에서 아래로 실행하면 설치가 끝납니다.",
+  {
+    platform: z
+      .enum(["web", "native", "tauri"])
+      .describe("대상 플랫폼 — web(Next.js·Vite) · native(Expo·React Native) · tauri"),
+    products: z
+      .array(z.enum(["ui", "rustra", "scriptca"]))
+      .optional()
+      .describe("도입할 제품 목록 — 생략하면 세 제품 전부. 예: [\"ui\"] 또는 [\"ui\",\"rustra\"]"),
+  },
+  async ({ platform, products }) => {
+    const selected = (products ?? []).filter((p): p is ProductId =>
+      ALL_PRODUCTS.includes(p as ProductId),
+    );
+    const text = renderPlan(platform as PlatformId, selected);
+    return { content: [{ type: "text", text }] };
+  },
+);
+
 // --- get_docs ----------------------------------------------------------------
 server.tool(
   "get_docs",
@@ -270,7 +301,7 @@ server.tool(
       }
       lines.push(
         "",
-        `전문은 get_docs({ product: "unikit-ui" })처럼 제품을 지정해 읽어요. UI 레지스트리 도구(search_items·view_item·get_install_command)는 unikit-ui 대상이에요.`,
+        `전문은 get_docs({ product: "unikit-ui" })처럼 제품을 지정해 읽어요. 제품군 도입(설치)은 plan_setup({platform:..., products:[...]})이 순서화된 실행 플랜을 만들어 줘요. UI 레지스트리 도구(search_items·view_item·get_install_command)는 unikit-ui 대상이에요.`,
       );
       return { content: [{ type: "text", text: lines.join("\n") }] };
     }
@@ -309,7 +340,10 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(
-    `unikit-bridge MCP 서버 기동 — 제품 ${products.length}종 · UI 아이템 ${catalogItems.length}종 동봉(버전 ${SERVER_VERSION})`,
+    `unikit-bridge MCP 서버 기동 — 제품 ${products.length}종 · UI 아이템 ${catalogItems.length}종 · 도입 시나리오 ${SCENARIOS.length}종 동봉(버전 ${SERVER_VERSION})`,
+  );
+  console.error(
+    `플랫폼별 시나리오: ${SCENARIOS.map((s) => `${s.id}(${PLATFORM_LABELS[s.id]})`).join(" · ")} — plan_setup으로 생성`,
   );
 }
 
