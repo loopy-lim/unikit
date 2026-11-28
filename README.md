@@ -1,8 +1,7 @@
 # unikit.ll3.kr — UniKit 패밀리 포털
 
 ll3.kr 툴체인 패밀리를 안내하는 정적 사이트. 세 프로젝트의 소개·배포
-사이트·패키지 링크와 **GitHub Actions CI 상태**(main 브랜드 최신 실행,
-라이브)를 한 곳에 보여준다.
+사이트·패키지 링크와 인터랙티브 도입 플래너, MCP 서버 사용법을 한 곳에 보여준다.
 
 | 프로젝트    | 저장소                                          | 사이트                    | 패키지                         |
 | ----------- | ----------------------------------------------- | ------------------------- | ------------------------------ |
@@ -18,8 +17,7 @@ grid canvas)는 apps/web·rustra 사이트를 계승한다.
 
 - React 19 + Vite 6 + Tailwind v4, 빌드 없음 수준의 가벼운 정적 배포
 - bun 워크스페이스(`packages/*`)
-- `src/site.ts` — 프로젝트 카탈로그·코어 비교·MCP 메타데이터(단일 출처). 저장소·워크플로우 추가는 `PROJECTS`만 고친다.
-- `src/ci.ts` — GitHub Actions 라이브 상태(무인증 퍼블릭 API, sessionStorage 3분 캐시, 수동 새로고침/재시도)
+- `src/site.ts` — 프로젝트 카탈로그·코어 비교·MCP 메타데이터(단일 출처). 저장소 추가는 `PROJECTS`만 고친다.
 - `src/components/SetupPlanner.tsx` — `packages/mcp/src/scenarios.ts`를 직접 읽어 플랫폼×제품별 도입 플랜을 생성·복사하는 인터랙티브 플래너
 - `src/components/ArchitectureSection.tsx` · `src/components/McpSection.tsx` — 패밀리 3계층 구조, `rustra` vs `scriptca` 선택 기준, `@unikit-bridge/mcp` 도구 5종 안내
 - `public/llms.txt` — `unikit.ll3.kr/llms.txt`로 서빙되는 제품군 도입 레시피(AI 에이전트 진입점).

@@ -107,12 +107,12 @@ export function CodeBlock({
 }) {
   const headerLabel = title ?? lang ?? 'text';
   return (
-    <div className={cn('min-w-0 overflow-hidden rounded-lg border border-border bg-muted/40', className)}>
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-1.5">
+    <div className={cn('min-w-0 overflow-hidden rounded-lg border border-border bg-card', className)}>
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-3 py-1.5">
         <span className="site-mono min-w-0 truncate text-xs text-muted-foreground">{headerLabel}</span>
         <CopyButton text={code} ariaLabel={`${headerLabel} 코드 복사`} className="shrink-0" />
       </div>
-      <pre className="overflow-x-auto px-3.5 py-3 text-xs leading-relaxed sm:text-[13px]">
+      <pre className="overflow-x-auto bg-muted/20 px-3.5 py-3 text-xs leading-relaxed sm:text-[13px]">
         <code className="site-mono text-foreground">{highlightCode(code, lang)}</code>
       </pre>
     </div>

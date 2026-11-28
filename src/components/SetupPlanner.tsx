@@ -102,7 +102,7 @@ export function SetupPlanner() {
   };
 
   return (
-    <section id="setup" className="scroll-mt-20 border-b border-border/60 py-12 sm:py-14 lg:py-16">
+    <section id="setup" className="scroll-mt-20 py-12 sm:py-14 lg:py-16">
       <div className={SHELL}>
         <h2 className="site-display text-2xl font-bold tracking-tight sm:text-3xl">빠른 도입</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">

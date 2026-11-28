@@ -34,8 +34,6 @@ const SECTION_COMMANDS = [
   { id: 'projects', label: '제품', shortcut: '2', keywords: ['projects', '제품', 'ui', 'rustra', 'scriptca'] },
   { id: 'setup', label: '빠른 도입', shortcut: '3', keywords: ['setup', '도입', '플래너', 'install'] },
   { id: 'mcp', label: 'MCP 서버', shortcut: '4', keywords: ['mcp', 'agent', 'claude'] },
-  { id: 'ci', label: 'CI 상태', shortcut: '5', keywords: ['ci', 'actions', '상태'] },
-  { id: 'shortcuts', label: '단축 경로 · 숏컷', shortcut: '6', keywords: ['shortcut', 'alias', '단축', '숏컷'] },
 ] as const;
 
 export function CommandPaletteTrigger() {
@@ -87,7 +85,7 @@ export function CommandPalette({
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="UniKit 빠른 이동" className="max-w-lg">
       <Command className="h-auto">
-        <CommandInput autoFocus placeholder="섹션, 단축 경로, 테마 검색..." />
+        <CommandInput autoFocus placeholder="섹션, 제품, 테마 검색..." />
         <CommandList className="max-h-80">
           <CommandEmpty>일치하는 항목이 없습니다.</CommandEmpty>
           <CommandGroup heading="섹션 이동">
@@ -105,19 +103,19 @@ export function CommandPalette({
             ))}
           </CommandGroup>
           <CommandSeparator />
-          <CommandGroup heading="단축 경로 · 링크">
+          <CommandGroup heading="제품 · 링크">
             {PROJECTS.map((p) => (
               <CommandItem
                 key={p.id}
-                value={`${p.aliasPath} ${p.name}`}
-                keywords={[p.id, p.name, p.aliasPath, p.aliasTarget]}
+                value={`${p.name} ${p.site ?? ''}`}
+                keywords={[p.id, p.name, p.site ?? '']}
                 onSelect={() => {
                   if (p.site) openExternal(p.site);
                 }}
               >
                 <Boxes className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="site-mono flex-1 text-xs text-popover-foreground">
-                  /{p.id} → {p.aliasTarget.replace('https://', '')}
+                  {p.name} → {(p.site ?? '').replace('https://', '')}
                 </span>
                 <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
               </CommandItem>

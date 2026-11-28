@@ -51,7 +51,7 @@ const COLOR_SCHEME_STORAGE_KEY = 'unikit-theme';
 const PRESET_STORAGE_KEY = 'unikit-theme-preset';
 const RADIUS_STORAGE_KEY = 'unikit-theme-radius';
 
-const SECTION_IDS = ['architecture', 'projects', 'setup', 'mcp', 'ci', 'shortcuts'] as const;
+const SECTION_IDS = ['architecture', 'projects', 'setup', 'mcp'] as const;
 const TOKEN_KEYS = Object.keys(lightTokens) as Array<keyof typeof lightTokens>;
 
 type SiteThemeContextValue = {
@@ -210,7 +210,7 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
         cyclePreset();
         return;
       }
-      if (/^[1-6]$/.test(event.key)) {
+      if (/^[1-4]$/.test(event.key)) {
         const targetId = SECTION_IDS[Number(event.key) - 1];
         document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
       }

@@ -7,15 +7,6 @@ export const LINK_BTN =
 
 export const npmUrl = (pkg: string) => `https://www.npmjs.com/package/${pkg}`;
 export const repoUrl = (repo: string) => `https://github.com/${repo}`;
-export const actionsUrl = (repo: string) => `https://github.com/${repo}/actions`;
-
-/** CI 상태 칩에 표시할 워크플로우 — path는 .github/workflows/ 아래 파일명. */
-export type WorkflowRef = {
-  path: string;
-  label: string;
-  /** 트리거가 막혀 실행 기록이 없는 워크플로우 (android-emulator `if: false`). */
-  disabled?: boolean;
-};
 
 /** 패키지 — url이 없으면 아직 게시 전(드러냄 칩으로 표시). 2026-11-26 기준
  * npm: ui(0.4.1)·rustra(0.13.0)·mcp(0.2.0) 게시됨, scriptca 미게시. crates.io unikit-bridge 미게시. */
@@ -36,11 +27,6 @@ export type Project = {
   siteNote?: string;
   packages: PackageRef[];
   stack: string[];
-  /** 허브 경로 alias — 표시용 단일 출처(기능은 hub/src/index.js가 담당). */
-  aliasPath: string;
-  aliasTarget: string;
-  aliasNote?: string;
-  workflows: WorkflowRef[];
 };
 
 export const PROJECTS: Project[] = [
@@ -53,13 +39,6 @@ export const PROJECTS: Project[] = [
     site: 'https://ui.ll3.kr',
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
     stack: ['React 19', 'Tailwind v4', 'React Native', 'shadcn registry'],
-    aliasPath: 'unikit.ll3.kr/ui',
-    aliasTarget: 'ui.ll3.kr',
-    workflows: [
-      { path: 'ci.yml', label: 'CI' },
-      { path: 'deploy-pages.yml', label: 'Pages 배포' },
-      { path: 'publish.yml', label: 'npm 게시' },
-    ],
   },
   {
     id: 'rustra',
@@ -73,21 +52,6 @@ export const PROJECTS: Project[] = [
       { name: 'unikit-bridge', registry: 'crates.io' },
     ],
     stack: ['Rust', 'TypeScript', 'Tauri', 'React Native'],
-    aliasPath: 'unikit.ll3.kr/rustra',
-    aliasTarget: 'rustra.ll3.kr',
-    workflows: [
-      { path: 'ci.yml', label: 'CI · 18-job 게이트' },
-      { path: 'site.yml', label: '사이트 배포' },
-      { path: 'release.yml', label: '릴리스' },
-      { path: 'bench.yml', label: '벤치마크' },
-      { path: 'fuzz.yml', label: 'Fuzz' },
-      { path: 'miri.yml', label: 'Miri' },
-      { path: 'sanitizer.yml', label: 'Sanitizer' },
-      { path: 'tsan.yml', label: 'ThreadSanitizer' },
-      { path: 'coverage.yml', label: '커버리지' },
-      { path: 'codegen-determinism.yml', label: '코드젠 결정성' },
-      { path: 'registry-consumer.yml', label: '레지스트리 소비자' },
-    ],
   },
   {
     id: 'scriptca',
@@ -98,14 +62,6 @@ export const PROJECTS: Project[] = [
     site: 'https://scriptca.ll3.kr',
     packages: [{ name: '@unikit-bridge/scriptca', registry: 'npm' }],
     stack: ['TypeScript', 'scriptc', 'WASM', 'zig 0.13'],
-    aliasPath: 'unikit.ll3.kr/scriptca',
-    aliasTarget: 'scriptca.ll3.kr',
-    workflows: [
-      { path: 'ci.yml', label: 'CI · 멀티 OS 매트릭스' },
-      { path: 'site.yml', label: '사이트 배포' },
-      { path: 'release.yml', label: '릴리스' },
-      { path: 'android-emulator.yml', label: 'Android 에뮬레이터', disabled: true },
-    ],
   },
 ];
 
@@ -185,17 +141,4 @@ export const CORE_COMPARISON: CoreComparisonRow[] = [
     rustra: 'Rust 로직 · Tauri 백엔드 공유',
     scriptca: 'TS 유지 · 번들러 drop-in · 웹 WASM',
   },
-];
-
-export type KeyboardShortcutInfo = {
-  keys: readonly string[];
-  alt?: string;
-  label: string;
-};
-
-export const KEYBOARD_SHORTCUTS: KeyboardShortcutInfo[] = [
-  { keys: ['⌘', 'K'], alt: '/', label: '빠른 검색 · 이동' },
-  { keys: ['1–6'], label: '섹션 이동' },
-  { keys: ['D'], label: '다크 모드' },
-  { keys: ['T'], label: '컬러 프리셋' },
 ];

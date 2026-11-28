@@ -4,7 +4,7 @@ import { CodeBlock } from './CopyButton';
 
 export function McpSection() {
   return (
-    <section id="mcp" className="scroll-mt-20 border-b border-border/60 py-12 sm:py-14 lg:py-16">
+    <section id="mcp" className="scroll-mt-20 py-12 sm:py-14 lg:py-16">
       <div className={SHELL}>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="site-display text-2xl font-bold tracking-tight sm:text-3xl">MCP 서버</h2>
