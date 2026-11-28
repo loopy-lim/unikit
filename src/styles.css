@@ -8,15 +8,12 @@
 @import '@fontsource/ibm-plex-mono/500.css';
 
 /* UniKit web activation (docs/install.md): the `web:` variant, plus scanning
-   the package's own class strings (bridge primitives ship base classes).
-   Standalone repo — node_modules sits at the consumer root, so the path is
-   the standard one (scriptca 사이트는 hoisted linker로 한 단계 위였음). */
+   the package's own class strings (bridge primitives ship base classes). */
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant web (&:where(:root, :root *));
 @source '../node_modules/@unikit-bridge/ui/src';
 
-/* UniKit design tokens — zinc preset (registry `theme` item: 19 colors + radius).
-   apps/web · scriptca site와 동일한 값. */
+/* UniKit design tokens — default zinc preset (WCAG-verified in @unikit-bridge/ui lightTokens / darkTokens). */
 :root {
   --background: hsl(0 0% 100%);
   --foreground: hsl(240 10% 3.9%);
@@ -39,10 +36,18 @@
   --ring: hsl(240 5.9% 10%);
   --radius: 0.5rem;
 
-  /* 캔버스 격자 — apps/web site.css의 마케팅 표면 값 */
+  /* 캔버스 격자 + 현재 primary 색으로 물드는 상단 워시 */
   --site-grid: rgba(24, 24, 27, 0.065);
-  --site-wash: rgba(24, 24, 27, 0.05);
+  --site-wash: color-mix(in srgb, var(--primary) 5%, transparent);
   --site-grid-size: 56px;
+
+  /* 구문 강조(GitHub 라이트 계열) */
+  --syn-keyword: hsl(6 74% 42%);
+  --syn-string: hsl(212 72% 34%);
+  --syn-number: hsl(212 82% 38%);
+  --syn-function: hsl(262 70% 44%);
+  --syn-type: hsl(188 60% 28%);
+  --syn-comment: var(--muted-foreground);
 }
 
 .dark {
@@ -67,7 +72,15 @@
   --ring: hsl(240 4.9% 83.9%);
 
   --site-grid: rgba(250, 250, 250, 0.055);
-  --site-wash: rgba(250, 250, 250, 0.04);
+  --site-wash: color-mix(in srgb, var(--primary) 4.5%, transparent);
+
+  /* 구문 강조(GitHub 다크 계열) */
+  --syn-keyword: hsl(6 100% 72%);
+  --syn-string: hsl(209 100% 78%);
+  --syn-number: hsl(209 100% 74%);
+  --syn-function: hsl(257 88% 78%);
+  --syn-type: hsl(187 65% 65%);
+  --syn-comment: var(--muted-foreground);
 }
 
 @theme inline {
@@ -116,7 +129,6 @@
 }
 
 @layer utilities {
-  /* 패밀리 디스플레이 타이포 — apps/web · rustra 사이트와 동일한 역할 */
   .site-display {
     font-family: var(--font-display);
   }
@@ -124,8 +136,6 @@
     font-family: var(--font-mono);
   }
 
-  /* 랜딩 캔버스 — apps/web .site-canvas: 방사형 워시 + 56px 격자.
-   * 셀은 섹션 border와 겹치지 않게 크게, 끝줄에만 선을 그린다(이중선 방지). */
   .site-canvas {
     background-image:
       radial-gradient(ellipse 90% 50% at 50% -8%, var(--site-wash), transparent 68%),

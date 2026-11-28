@@ -1,11 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Badge, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cn } from '@unikit-bridge/ui';
-import { repoUrl, type Project } from '../site';
+import { LINK_BTN, repoUrl, type Project } from '../site';
 import { StatusChip } from './StatusChip';
 import type { ProjectRunsState } from '../ci';
-
-const linkBtn =
-  'site-focusable inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent';
 
 /** 게시 전 패키지/사이트 — 링크가 아니라 상태를 말하는 칩. */
 const pendingChip =
@@ -42,18 +39,18 @@ export function ProjectCard({ project, runs }: { project: Project; runs?: Projec
       </CardContent>
       <CardFooter className="flex flex-wrap gap-2">
         {project.site ? (
-          <a href={project.site} target="_blank" rel="noreferrer" className={linkBtn}>
+          <a href={project.site} target="_blank" rel="noreferrer" className={LINK_BTN}>
             사이트 <ArrowUpRight className="size-3.5" aria-hidden />
           </a>
         ) : (
           <span className={pendingChip}>{project.siteNote}</span>
         )}
-        <a href={repoUrl(project.repo)} target="_blank" rel="noreferrer" className={linkBtn}>
+        <a href={repoUrl(project.repo)} target="_blank" rel="noreferrer" className={LINK_BTN}>
           GitHub <ArrowUpRight className="size-3.5" aria-hidden />
         </a>
         {project.packages.map((pkg) =>
           pkg.url ? (
-            <a key={pkg.name} href={pkg.url} target="_blank" rel="noreferrer" className={cn(linkBtn, 'site-mono')}>
+            <a key={pkg.name} href={pkg.url} target="_blank" rel="noreferrer" className={cn(LINK_BTN, 'site-mono')}>
               {pkg.name} <ArrowUpRight className="size-3.5" aria-hidden />
             </a>
           ) : (

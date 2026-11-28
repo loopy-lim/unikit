@@ -17,12 +17,15 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://unikit.ll3.kr" />
     <script>
-      // Pre-paint: restore the saved color scheme so the first frame already
-      // matches what the visitor chose last time (key = UnikitThemeProvider
-      // storageKey in src/main.tsx).
+      // Pre-paint: restore saved color scheme and radius before first frame.
       try {
+        var d = document.documentElement;
         if (localStorage.getItem('unikit-theme') === 'dark') {
-          document.documentElement.classList.add('dark');
+          d.classList.add('dark');
+        }
+        var r = localStorage.getItem('unikit-theme-radius');
+        if (r === '0rem' || r === '0.3rem' || r === '0.5rem' || r === '0.75rem' || r === '1rem') {
+          d.style.setProperty('--radius', r);
         }
       } catch (e) {
         /* storage unavailable — defaults apply */

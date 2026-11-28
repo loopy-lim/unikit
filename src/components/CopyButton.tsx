@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, Copy } from 'lucide-react';
 import { buttonVariants, cn } from '@unikit-bridge/ui';
+import { highlightCode } from '../highlight';
 
 type CopyState = 'idle' | 'copied' | 'error';
 
-async function copyText(value: string): Promise<boolean> {
+export async function copyText(value: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(value);
@@ -112,7 +113,7 @@ export function CodeBlock({
         <CopyButton text={code} ariaLabel={`${headerLabel} 코드 복사`} className="shrink-0" />
       </div>
       <pre className="overflow-x-auto px-3.5 py-3 text-xs leading-relaxed sm:text-[13px]">
-        <code className="site-mono text-foreground">{code}</code>
+        <code className="site-mono text-foreground">{highlightCode(code, lang)}</code>
       </pre>
     </div>
   );

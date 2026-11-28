@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { AlertTriangle, Check, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ChevronDown } from 'lucide-react';
 import { Badge, Tabs, TabsContent, TabsList, TabsTrigger, cn } from '@unikit-bridge/ui';
 import { ALL_PRODUCTS, PLATFORM_LABELS, PRODUCT_LABELS, SCENARIOS, renderPlan, type PlatformId, type ProductId } from '../../packages/mcp/src/scenarios';
 import { SHELL } from '../site';
@@ -74,7 +74,7 @@ function renderInlineCode(text: string): ReactNode {
 
 export function SetupPlanner() {
   const [platform, setPlatform] = useState<PlatformId>('web');
-  const [selectedProducts, setSelectedProducts] = useState<ProductId[]>(ALL_PRODUCTS);
+  const [selectedProducts, setSelectedProducts] = useState<ProductId[]>(['ui']);
 
   const selected = ALL_PRODUCTS.filter((id) => selectedProducts.includes(id));
   const scenario = SCENARIOS.find((s) => s.id === platform) ?? SCENARIOS[0];
@@ -102,22 +102,14 @@ export function SetupPlanner() {
   };
 
   return (
-    <section id="setup" className="scroll-mt-20 border-b border-border/60 py-14 sm:py-16 lg:py-20">
+    <section id="setup" className="scroll-mt-20 border-b border-border/60 py-12 sm:py-14 lg:py-16">
       <div className={SHELL}>
-        <h2 className="site-display text-2xl font-bold tracking-tight sm:text-3xl">도입 플래너</h2>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          플랫폼과 도입할 제품을 고르면 전제 조건 확인부터 설치 명령, 검증 단계까지 실행 순서를 만들어 줍니다. MCP{' '}
-          <code className="site-mono text-[0.95em] text-foreground">plan_setup</code> 도구 및{' '}
-          <a
-            href="/llms.txt"
-            className="site-focusable site-mono underline underline-offset-4 transition-colors hover:text-foreground"
-          >
-            /llms.txt
-          </a>
-          와 같은 단일 원천을 씁니다.
+        <h2 className="site-display text-2xl font-bold tracking-tight sm:text-3xl">빠른 도입</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          플랫폼과 제품을 고르면 필요한 명령만 추려 줍니다.
         </p>
 
-        <div className="mt-8 overflow-hidden rounded-xl border border-border bg-card">
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
           <Tabs
             value={platform}
             onValueChange={(value) => setPlatform(value as PlatformId)}
@@ -135,10 +127,8 @@ export function SetupPlanner() {
                 <span className="site-mono text-xs text-muted-foreground">{PLATFORM_LABELS[platform]}</span>
               </div>
 
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{scenario.summary}</p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="도입할 제품 선택">
-                <span className="mr-1 text-xs font-medium text-muted-foreground">제품 선택</span>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2" role="group" aria-label="도입할 제품 선택">
+                <span className="mr-1 text-xs font-medium text-muted-foreground">제품</span>
                 {ALL_PRODUCTS.map((id) => {
                   const active = selected.includes(id);
                   return (
@@ -170,19 +160,19 @@ export function SetupPlanner() {
                 )}
               </div>
 
-              <div className="mt-4 flex flex-col gap-2.5 border-t border-border/70 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-3.5 flex flex-col gap-2.5 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <code className="site-mono min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-xs text-muted-foreground">
                   {hasSelection ? mcpCallSnippet : '제품을 하나 이상 선택하면 plan_setup 호출 예시가 표시됩니다.'}
                 </code>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <CopyButton
                     text={agentPrompt}
-                    label="에이전트 프롬프트 복사"
+                    label="프롬프트 복사"
                     disabled={!hasSelection}
                   />
                   <CopyButton
                     text={planMarkdown}
-                    label="전체 플랜 복사"
+                    label="플랜 복사"
                     disabled={!hasSelection}
                   />
                 </div>
@@ -191,10 +181,10 @@ export function SetupPlanner() {
 
             <TabsContent value={platform} className="outline-none">
               {!hasSelection ? (
-                <div className="flex flex-col items-start gap-3 p-6 sm:p-8">
+                <div className="flex flex-col items-start gap-3 p-5 sm:p-6">
                   <p className="text-sm font-medium text-foreground">선택된 제품이 없습니다.</p>
                   <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-                    도입할 제품을 하나 이상 고르면 전제 조건 확인부터 설치 명령, 검증 단계까지 순서대로 표시됩니다.
+                    도입할 제품을 하나 이상 고르면 전제 조건부터 설치 명령·검증 단계까지 표시됩니다.
                   </p>
                   <button
                     type="button"
@@ -206,25 +196,25 @@ export function SetupPlanner() {
                 </div>
               ) : (
                 <div className="divide-y divide-border/70">
-                  <div className="p-4 sm:p-6">
+                  <div className="p-4 sm:p-5">
                     <div className="flex items-baseline gap-2.5">
                       <span className="site-mono text-xs tabular-nums text-muted-foreground">00</span>
-                      <h3 className="text-base font-semibold text-foreground">전제 조건 확인</h3>
+                      <h3 className="text-sm font-semibold text-foreground sm:text-base">전제 조건</h3>
                     </div>
                     {filteredPrereqs.length === 0 ? (
-                      <p className="mt-3 text-sm text-muted-foreground">
+                      <p className="mt-2.5 text-sm text-muted-foreground">
                         추가 전제 없음 — Node/Bun·TS 환경이면 충분해요.
                       </p>
                     ) : (
-                      <ul className="mt-3.5 flex flex-col gap-2.5">
+                      <ul className="mt-3 flex flex-col gap-2">
                         {filteredPrereqs.map((prereq) => (
                           <li
                             key={`${prereq.product}-${prereq.label}`}
-                            className="flex flex-col gap-2 rounded-lg border border-border/80 bg-muted/20 p-3.5"
+                            className="flex flex-col gap-1.5 rounded-lg border border-border/80 bg-muted/20 p-3"
                           >
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                <Badge variant="secondary" className="site-mono shrink-0 text-[11px] font-normal">
+                                <Badge variant="outline" className="site-mono shrink-0 text-[11px] font-normal">
                                   {PRODUCT_LABELS[prereq.product]}
                                 </Badge>
                                 <span className="min-w-0 text-sm font-medium text-foreground">{prereq.label}</span>
@@ -251,8 +241,10 @@ export function SetupPlanner() {
 
                   {filteredSteps.map((step, index) => {
                     const blocks = parseStepBody(step.body);
+                    const primaryBlocks = blocks.filter((b) => b.kind !== 'text');
+                    const noteBlocks = blocks.filter((b): b is Extract<StepBlock, { kind: 'text' }> => b.kind === 'text');
                     return (
-                      <div key={`${step.product}-${step.title}`} className="p-4 sm:p-6">
+                      <div key={`${step.product}-${step.title}`} className="p-4 sm:p-5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="site-mono text-xs tabular-nums text-muted-foreground">
                             {String(index + 1).padStart(2, '0')}
@@ -260,47 +252,57 @@ export function SetupPlanner() {
                           <Badge variant="outline" className="site-mono shrink-0 text-[11px] font-normal">
                             {PRODUCT_LABELS[step.product]}
                           </Badge>
-                          <h3 className="text-base font-semibold text-foreground">{step.title}</h3>
+                          <h3 className="text-sm font-semibold text-foreground sm:text-base">{step.title}</h3>
                         </div>
-                        <div className="mt-3.5 flex flex-col gap-3">
-                          {blocks.map((block, blockIdx) => {
-                            if (block.kind === 'code') {
-                              return <CodeBlock key={blockIdx} code={block.code} lang={block.lang} />;
-                            }
-                            if (block.kind === 'warning') {
-                              return (
-                                <div
-                                  key={blockIdx}
-                                  className="flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-sm leading-relaxed text-foreground"
-                                >
-                                  <AlertTriangle
-                                    className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
-                                    aria-hidden
-                                  />
-                                  <p className="min-w-0">{renderInlineCode(block.text)}</p>
-                                </div>
-                              );
-                            }
-                            return (
-                              <p
+                        <div className="mt-3 flex flex-col gap-2.5">
+                          {primaryBlocks.map((block, blockIdx) =>
+                            block.kind === 'code' ? (
+                              <CodeBlock key={blockIdx} code={block.code} lang={block.lang} />
+                            ) : (
+                              <div
                                 key={blockIdx}
-                                className="max-w-prose text-sm leading-relaxed text-muted-foreground"
+                                className="flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-foreground"
                               >
-                                {renderInlineCode(block.text)}
-                              </p>
-                            );
-                          })}
+                                <AlertTriangle
+                                  className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                                  aria-hidden
+                                />
+                                <p className="min-w-0">{renderInlineCode(block.text)}</p>
+                              </div>
+                            ),
+                          )}
+                          {noteBlocks.length > 0 && (
+                            <details className="group">
+                              <summary className="site-focusable inline-flex cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground">
+                                <ChevronDown
+                                  className="size-3.5 shrink-0 transition-transform group-open:rotate-180"
+                                  aria-hidden
+                                />
+                                <span>세부 안내</span>
+                              </summary>
+                              <div className="mt-2 flex flex-col gap-2 border-l-2 border-border pl-3">
+                                {noteBlocks.map((block, noteIdx) => (
+                                  <p
+                                    key={noteIdx}
+                                    className="max-w-prose text-xs leading-relaxed text-muted-foreground sm:text-sm"
+                                  >
+                                    {renderInlineCode(block.text)}
+                                  </p>
+                                ))}
+                              </div>
+                            </details>
+                          )}
                         </div>
                       </div>
                     );
                   })}
 
                   {filteredVerify.length > 0 && (
-                    <div className="p-4 sm:p-6">
-                      <h3 className="text-base font-semibold text-foreground">검증 체크리스트</h3>
-                      <ul className="mt-3 flex flex-col gap-2.5">
+                    <div className="p-4 sm:p-5">
+                      <h3 className="text-sm font-semibold text-foreground sm:text-base">검증</h3>
+                      <ul className="mt-2.5 flex flex-col gap-2">
                         {filteredVerify.map((item) => (
-                          <li key={item.product} className="flex items-start gap-2.5 text-sm leading-relaxed">
+                          <li key={item.product} className="flex items-start gap-2 text-sm leading-relaxed">
                             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                             <p className="min-w-0 text-muted-foreground">
                               <span className="site-mono mr-2 text-xs font-medium text-foreground">
