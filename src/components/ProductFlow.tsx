@@ -7,9 +7,9 @@ import type { ProductId } from '../../packages/mcp/src/scenarios';
 import './product-flow.css';
 
 const DEMOS = {
-  ui: { title: '하나의 버튼, 두 화면', file: 'SaveButton.tsx', lang: 'tsx', code: 'import { Button } from\n  "@unikit-bridge/ui";\n\nconst save = <Button>저장</Button>;' },
-  rustra: { title: 'TypeScript에서 Rust 함수 호출', file: 'src/main.ts', lang: 'ts', code: 'import { addNumbers } from "./generated/node.js";\n\nconst { value } = await addNumbers({ a, b });' },
-  scriptca: { title: '컴파일한 TypeScript 코어 호출', file: 'src/main.ts', lang: 'ts', code: 'import { createClient } from\n  "@unikit-bridge/scriptca-client";\nconst client = await createClient();\nconst value = client.add(a, b);\nclient.dispose();' },
+  ui: { title: '웹과 React Native의 저장 버튼', file: 'SaveButton.tsx', lang: 'tsx', code: 'import { Button } from\n  "@unikit-bridge/ui";\n\nconst save = <Button>저장</Button>;' },
+  rustra: { title: '생성된 클라이언트로 Rust 함수 호출', file: 'src/main.ts', lang: 'ts', code: 'import { addNumbers } from "./generated/node.js";\n\nconst { value } = await addNumbers({ a, b });' },
+  scriptca: { title: '컴파일한 코어의 덧셈 함수 호출', file: 'src/main.ts', lang: 'ts', code: 'import { createClient } from\n  "@unikit-bridge/scriptca-client";\nconst client = await createClient();\nconst value = client.add(a, b);\nclient.dispose();' },
 };
 
 function SavePreview({ native = false }: { native?: boolean }) {

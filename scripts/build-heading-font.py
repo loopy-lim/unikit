@@ -13,7 +13,7 @@ options = subset.Options()
 options.hinting = False
 options.name_IDs = ['*']
 subsetter = subset.Subsetter(options=options)
-subsetter.populate(text='웹과 모바일에 같은 제품 비교 와 코어 설치 가이드 연결'.replace(' ', ''))
+subsetter.populate(text='웹과 모바일 하나의 제품 비교 설치 가이드 연결'.replace(' ', ''))
 subsetter.subset(font)
 source = font.getGlyphSet()
 transform = Transform().scale(1.27, 0.82)

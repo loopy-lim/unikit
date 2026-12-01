@@ -43,7 +43,6 @@
 .hero-content { min-width: 0; }
 .hero-title { max-inline-size: 14ch; font-size: clamp(2.125rem, 4.7vw, 4rem); line-height: 1.18; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; }
 .hero-description { max-width: 29rem; margin-top: .9rem; color: var(--body-ink); font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.65; }
-.hero-description strong { font-weight: 700; color: var(--body-ink); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.3rem; }
 .hero-primary, .hero-secondary { display: inline-flex; min-height: 3rem; align-items: center; gap: .6rem; border-radius: .2rem; padding: .6rem 1rem; font-size: .9rem; font-weight: 700; }
 .hero-primary { background: var(--accent-solid); color: var(--accent-on-solid); }

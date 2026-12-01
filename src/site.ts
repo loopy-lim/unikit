@@ -23,7 +23,7 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     id: 'ui', name: 'UniKit UI', role: '공유 UI',
-    tagline: '같은 버튼을 React 웹과 React Native에서 씁니다.',
+    tagline: '같은 컴포넌트 API와 테마 토큰으로 웹과 React Native 화면을 구성합니다.',
     runtime: 'React 웹 · React Native · Tauri 웹뷰', availability: 'npm 패키지 사용 가능',
     repo: 'loopy-lim/unikit-ui', site: 'https://ui.ll3.kr', docs: PRODUCT_DOCS.ui,
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
@@ -31,7 +31,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'rustra', name: 'rustra', role: 'Rust 코어',
-    tagline: '기존 Rust 함수를 TypeScript에서 호출합니다.',
+    tagline: 'Rust 함수를 호출할 TypeScript 클라이언트를 생성합니다.',
     runtime: 'Node.js · Bun · React Native · Tauri', availability: 'npm CLI 게시 · Rust 크레이트 미게시',
     repo: 'loopy-lim/unikit-bridge', site: 'https://rustra.ll3.kr', docs: PRODUCT_DOCS.rustra,
     packages: [
@@ -42,7 +42,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'scriptca', name: 'scriptca', role: 'TypeScript 코어',
-    tagline: 'TypeScript 함수를 네이티브 라이브러리나 WebAssembly로 빌드합니다.',
+    tagline: 'TypeScript 코어를 브라우저용 WebAssembly 모듈이나 네이티브 라이브러리로 컴파일합니다.',
     runtime: 'Node.js · Bun · React Native · Tauri · 브라우저', availability: '소스 예제 제공 · npm 미게시',
     repo: 'loopy-lim/scriptca', site: 'https://scriptca.ll3.kr', docs: PRODUCT_DOCS.scriptca,
     packages: [{ name: '@unikit-bridge/scriptca', registry: 'npm' }],
