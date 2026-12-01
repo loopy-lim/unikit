@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -26,16 +25,16 @@ import { CommandPalette } from './CommandPalette';
 export type SiteThemePreset = 'zinc' | 'blue' | 'emerald' | 'amber';
 export type SiteRadius = '0rem' | '0.3rem' | '0.5rem' | '0.75rem' | '1rem';
 
-export const PRESET_ORDER: SiteThemePreset[] = ['zinc', 'blue', 'emerald', 'amber'];
+const PRESET_ORDER: SiteThemePreset[] = ['zinc', 'blue', 'emerald', 'amber'];
 
-export const PRESET_META: Record<SiteThemePreset, { label: string; swatchHsl: string }> = {
+const PRESET_META: Record<SiteThemePreset, { label: string; swatchHsl: string }> = {
   zinc: { label: 'Zinc', swatchHsl: '240 5.9% 10%' },
   blue: { label: 'Blue', swatchHsl: '221.2 83.2% 53.3%' },
   emerald: { label: 'Emerald', swatchHsl: '162.9 93.5% 24.3%' },
   amber: { label: 'Amber', swatchHsl: '26 90.5% 37.1%' },
 };
 
-export function getSwatchHsl(key: SiteThemePreset, scheme: 'light' | 'dark'): string {
+function getSwatchHsl(key: SiteThemePreset, scheme: 'light' | 'dark'): string {
   return key === 'zinc' && scheme === 'dark' ? '0 0% 98%' : PRESET_META[key].swatchHsl;
 }
 
@@ -51,7 +50,6 @@ const COLOR_SCHEME_STORAGE_KEY = 'unikit-theme';
 const PRESET_STORAGE_KEY = 'unikit-theme-preset';
 const RADIUS_STORAGE_KEY = 'unikit-theme-radius';
 
-const SECTION_IDS = ['architecture', 'projects', 'setup', 'mcp'] as const;
 const TOKEN_KEYS = Object.keys(lightTokens) as Array<keyof typeof lightTokens>;
 
 type SiteThemeContextValue = {
@@ -60,7 +58,6 @@ type SiteThemeContextValue = {
   toggleColorScheme: () => void;
   preset: SiteThemePreset;
   setPreset: (next: SiteThemePreset) => void;
-  cyclePreset: () => void;
   radius: SiteRadius;
   setRadius: (next: SiteRadius) => void;
   resetTheme: () => void;
@@ -101,23 +98,11 @@ function applyRootTokens(preset: SiteThemePreset, radius: SiteRadius, scheme: 'l
   }
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT' ||
-    target.isContentEditable
-  );
-}
-
 function SiteThemeBridge({ children }: { children: ReactNode }) {
   const { colorScheme, setColorScheme, toggleColorScheme } = useUnikitTheme();
   const [preset, setPresetState] = useState<SiteThemePreset>('zinc');
   const [radius, setRadiusState] = useState<SiteRadius>('0.5rem');
   const [commandOpen, setCommandOpen] = useState(false);
-  const commandOpenRef = useRef(commandOpen);
-  commandOpenRef.current = commandOpen;
 
   useEffect(() => {
     try {
@@ -158,18 +143,6 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const cyclePreset = useCallback(() => {
-    setPresetState((prev) => {
-      const next = PRESET_ORDER[(PRESET_ORDER.indexOf(prev) + 1) % PRESET_ORDER.length];
-      try {
-        window.localStorage.setItem(PRESET_STORAGE_KEY, next);
-      } catch {
-        // storage 접근 불가 환경 무시
-      }
-      return next;
-    });
-  }, []);
-
   const setRadius = useCallback((next: SiteRadius) => {
     setRadiusState(next);
     try {
@@ -186,38 +159,13 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setCommandOpen((prev) => !prev);
-        return;
-      }
-      if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) {
-        return;
-      }
-      if (commandOpenRef.current) return;
-
-      if (event.key === '/') {
-        event.preventDefault();
-        setCommandOpen(true);
-        return;
-      }
-      const lower = event.key.toLowerCase();
-      if (lower === 'd') {
-        toggleColorScheme();
-        return;
-      }
-      if (lower === 't') {
-        cyclePreset();
-        return;
-      }
-      if (/^[1-4]$/.test(event.key)) {
-        const targetId = SECTION_IDS[Number(event.key) - 1];
-        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (event.repeat || event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      setCommandOpen(previous => !previous);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toggleColorScheme, cyclePreset]);
+  }, []);
 
   const value = useMemo<SiteThemeContextValue>(
     () => ({
@@ -226,7 +174,6 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
       toggleColorScheme,
       preset,
       setPreset,
-      cyclePreset,
       radius,
       setRadius,
       resetTheme,
@@ -239,7 +186,6 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
       toggleColorScheme,
       preset,
       setPreset,
-      cyclePreset,
       radius,
       setRadius,
       resetTheme,
@@ -399,7 +345,7 @@ export function ThemeToggle() {
       onClick={toggleColorScheme}
       aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
       aria-pressed={isDark}
-      className="site-focusable inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      className="site-focusable inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
     >
       {isDark ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
     </button>

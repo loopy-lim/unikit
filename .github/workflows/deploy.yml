@@ -43,6 +43,9 @@ jobs:
         run: bun run smoke
         working-directory: packages/mcp
 
+      - name: Test hub worker
+        run: bun test hub/src/index.test.js
+
       - name: Build static site
         run: bun run build
 

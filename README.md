@@ -1,7 +1,7 @@
 # unikit.ll3.kr — UniKit 패밀리 포털
 
 ll3.kr 툴체인 패밀리를 안내하는 정적 사이트. 세 프로젝트의 소개·배포
-사이트·패키지 링크와 인터랙티브 도입 플래너, MCP 서버 사용법을 한 곳에 보여준다.
+사이트·패키지 링크, 제품별 작동 방식 데모, 도입 플래너와 MCP 서버 사용법을 한 곳에 보여준다.
 
 | 프로젝트    | 저장소                                          | 사이트                    | 패키지                         |
 | ----------- | ----------------------------------------------- | ------------------------- | ------------------------------ |
@@ -17,19 +17,17 @@ grid canvas)는 apps/web·rustra 사이트를 계승한다.
 
 - React 19 + Vite 6 + Tailwind v4, 빌드 없음 수준의 가벼운 정적 배포
 - bun 워크스페이스(`packages/*`)
-- `src/site.ts` — 프로젝트 카탈로그·코어 비교·MCP 메타데이터(단일 출처). 저장소 추가는 `PROJECTS`만 고친다.
-- `src/components/SetupPlanner.tsx` — `packages/mcp/src/scenarios.ts`를 직접 읽어 플랫폼×제품별 도입 플랜을 생성·복사하는 인터랙티브 플래너
-- `src/components/ArchitectureSection.tsx` · `src/components/McpSection.tsx` — 패밀리 3계층 구조, `rustra` vs `scriptca` 선택 기준, `@unikit-bridge/mcp` 도구 5종 안내
-- `public/llms.txt` — `unikit.ll3.kr/llms.txt`로 서빙되는 제품군 도입 레시피(AI 에이전트 진입점).
-  웹·네이티브·Tauri 시나리오별 전제 조건→설치 명령→검증을 담고, 원천은
-  `packages/mcp/src/scenarios.ts` — `bun run sync:data`가 재생성한다(커밋 대상).
+- `src/site.ts` — 제품별 설명, 지원 환경, 설치 상태, 제품 문서와 패키지 링크.
+- `src/components/ProductFlow.tsx` — 실제 웹 버튼, 모바일 UI 미리보기, Rust·TypeScript 코어 호출 예시.
+- `src/components/SetupPlanner.tsx` — 브라우저·서버·모바일·Tauri 중 실행 환경과 프로젝트 상태를 선택해 설치 명령 또는 연결 가이드를 본다.
+- `src/components/ArchitectureSection.tsx` · `src/components/McpSection.tsx` — 코어 비교, MCP 클라이언트 연결과 첫 요청 예시.
+- `public/llms.txt` — 웹 플래너 및 MCP `plan_setup`과 같은 `packages/mcp/src/scenarios.ts`에서 생성한다. 레시피만 갱신하려면 `cd packages/mcp && bun run sync:recipes`를 실행한다.
 - `packages/mcp/` — `@unikit-bridge/mcp`: 제품군 MCP 서버(데이터 동봉형, 런타임
   네트워크 0). 형제 레포(unikit-ui·scriptca·rustra)의 레지스트리·llms.txt와
   포털 `src/site.ts`를 읽어 `packages/mcp`에서 `bun run sync:data`를 돌려
   `packages/mcp/src/data.ts`(레지스트리·문서 스냅샷)와 `public/llms.txt`를 재생성한다 —
   형제 체크아웃이 있는 로컬에서만 돌고, CI는 커밋된 산출물만 검증한다.
-  도구 5종: 레지스트리 검색·열람·설치 명령에 `plan_setup`(플랫폼×제품 선택 →
-  실행 가능 도입 플랜)과 `get_docs`(제품 llms.txt)를 더했다.
+  `plan_setup`은 플랫폼·제품·프로젝트 상태별로 설치, 소스 예제, 수동 연결, 지원하지 않는 조합을 나눠 안내한다.
 - `hub/` — unikit.ll3.kr 진입 워커(`unikit-hub`). dist/를 Workers Static
   Assets로 직접 서빙하고, 옛 허브의 단축 경로(`/ui`, `/scriptca`, `/rustra`
   302)를 `hub/src/index.js`가 처리한다. Pages 프로젝트는 쓰지 않는다.

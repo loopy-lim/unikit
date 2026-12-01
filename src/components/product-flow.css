@@ -1,0 +1,48 @@
+.demo-stage {
+  min-width: 0;
+  border: 1px solid #a48cd377;
+  border-radius: 1rem;
+  background: #191525;
+  box-shadow: 0 0 0 .35rem #d6baff12, 0 25px 60px #06020b80;
+}
+
+.demo-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; border-bottom: 1px solid #433653; padding: .75rem .9rem; }
+.demo-header h2 { display: flex; align-items: center; gap: .45rem; font-size: .875rem; font-weight: 750; }
+.demo-header h2 svg { color: var(--violet); }
+.demo-header-note { color: #c7b7dc; font-size: .68rem; }
+.demo-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin: .65rem .75rem .4rem; border-radius: .6rem; background: #100e1a; padding: .25rem; }
+.demo-tabs button { min-height: 2.75rem; min-width: 0; border-radius: .45rem; padding: .25rem; color: #d6c8e6; font-size: .79rem; cursor: pointer; }
+.demo-tabs button:hover { background: #302540; }
+.demo-tabs button[aria-selected='true'] { background: #44345e; color: #fff; font-weight: 750; }
+.demo-panel { margin: .55rem .75rem .75rem; border-radius: .55rem; }
+.demo-editor { border: 1px solid #443554; border-radius: .65rem; background: #100e1a; padding: .72rem; }
+.demo-editor p { color: var(--violet); font-size: .71rem; }
+.demo-editor pre { margin-top: .38rem; color: #e5dff3; font-size: .74rem; line-height: 1.56; white-space: pre-wrap; overflow-wrap: anywhere; }
+.demo-editor { --syn-keyword: #ffb9da; --syn-string: #d6f2af; --syn-number: #aedcff; --syn-function: #d6bafa; --syn-type: #aee9ea; }
+.device-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .65rem; }
+.device-preview { min-width: 0; border: 1px solid #47385c; border-radius: .65rem; background: #222035; }
+.device-label { display: flex; min-height: 2.05rem; align-items: center; gap: .32rem; border-bottom: 1px solid #47385c; padding: .25rem .5rem; color: #e2ddf1; font-size: .7rem; font-weight: 650; }
+.device-label svg { flex: none; color: var(--sky); }
+.device-content { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; padding: .5rem; }
+.device-caption { color: #c5b9d7; font-size: .67rem; }
+.device-content .demo-save { display: inline-flex; min-height: 2.5rem; min-width: 4.05rem; gap: .22rem; justify-content: center; border-radius: .48rem; background: var(--lime); padding-inline: .4rem; color: #1b2515; font-size: .75rem; font-weight: 800; cursor: pointer; }
+.demo-save .demo-save-label { color: #1b2515; }
+.device-content .demo-save:hover { background: #efffbf; }
+.device-content .demo-save:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+.core-preview { display: grid; gap: .45rem; margin-top: .58rem; }
+.core-preview form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.core-preview label { display: inline-flex; align-items: center; gap: .35rem; color: #dbd0eb; font-size: .78rem; }
+.core-preview input { width: 3.35rem; min-height: 2.5rem; border: 1px solid #6a5288; border-radius: .4rem; background: #100e1a; padding: .2rem .3rem; color: #fff; }
+.core-preview input:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.core-preview button { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .28rem; border-radius: .42rem; background: var(--lime); padding-inline: .48rem; color: #1b2515; font-size: .72rem; font-weight: 750; cursor: pointer; }
+.core-preview button:hover { background: #efffbf; }
+.core-output { display: flex; min-height: 2.15rem; align-items: center; justify-content: space-between; border-radius: .48rem; background: #28213b; padding-inline: .6rem; color: var(--sky); font-size: .72rem; }
+.core-output output { font-family: var(--font-mono); font-size: 1rem; font-weight: 750; }
+.core-preview p { color: #d4c6e5; font-size: .71rem; }
+.core-preview a { display: inline-flex; align-items: center; gap: .2rem; color: var(--sky); text-decoration: underline; text-underline-offset: .15rem; }
+
+@media (min-width: 40rem) {
+  .demo-header { padding-inline: 1rem; }
+  .demo-tabs, .demo-panel { margin-inline: 1rem; }
+  .device-content { flex-direction: row; align-items: center; justify-content: space-between; }
+}

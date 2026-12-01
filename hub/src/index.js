@@ -20,6 +20,10 @@ export default {
         return Response.redirect(dest.toString(), 302);
       }
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    if (url.pathname !== '/llms.txt' || !response.ok || !response.headers.get('content-type')?.startsWith('text/plain')) return response;
+    const headers = new Headers(response.headers);
+    headers.set('content-type', 'text/plain; charset=utf-8');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
 };

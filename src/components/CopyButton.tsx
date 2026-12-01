@@ -15,6 +15,7 @@ export async function copyText(value: string): Promise<boolean> {
     }
   }
   if (typeof document === 'undefined') return false;
+  const previousFocus = document.activeElement;
   const textarea = document.createElement('textarea');
   textarea.value = value;
   textarea.setAttribute('readonly', '');
@@ -29,6 +30,7 @@ export async function copyText(value: string): Promise<boolean> {
     return false;
   } finally {
     document.body.removeChild(textarea);
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
   }
 }
 
@@ -68,29 +70,27 @@ export function CopyButton({
   const statusText = state === 'copied' ? '복사됨' : state === 'error' ? '복사 실패' : label;
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      disabled={disabled}
-      aria-label={ariaLabel ?? statusText}
-      className={cn(
-        'site-focusable cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
-        buttonVariants({ variant: 'outline', size: 'sm' }),
-        'h-7 gap-1.5 px-2.5 text-xs',
-        state === 'copied' && 'border-foreground/40 text-foreground',
-        state === 'error' && 'border-destructive/50 text-destructive',
-        className,
-      )}
-    >
-      {state === 'copied' ? (
-        <Check className="size-3.5 shrink-0" aria-hidden />
-      ) : state === 'error' ? (
-        <AlertCircle className="size-3.5 shrink-0" aria-hidden />
-      ) : (
-        <Copy className="size-3.5 shrink-0" aria-hidden />
-      )}
-      <span>{statusText}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleCopy}
+        disabled={disabled}
+        aria-label={ariaLabel ?? label}
+        className={cn(
+          'site-focusable cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+          buttonVariants({ variant: 'outline', size: 'sm' }),
+          'min-h-10 gap-1.5 px-2.5 text-xs',
+          state === 'copied' && 'border-foreground/40 text-foreground',
+          state === 'error' && 'border-destructive/50 text-destructive',
+          className,
+        )}
+      >
+        {state === 'copied' ? <Check className="size-3.5 shrink-0" aria-hidden /> :
+          state === 'error' ? <AlertCircle className="size-3.5 shrink-0" aria-hidden /> : <Copy className="size-3.5 shrink-0" aria-hidden />}
+        <span aria-hidden>{statusText}</span>
+      </button>
+      <span className="sr-only" role="status">{state !== 'idle' ? `${ariaLabel ?? label}: ${statusText}` : ''}</span>
+    </>
   );
 }
 
@@ -99,20 +99,26 @@ export function CodeBlock({
   lang,
   title,
   className,
+  wrap = false,
 }: {
   code: string;
   lang?: string;
   title?: string;
   className?: string;
+  wrap?: boolean;
 }) {
-  const headerLabel = title ?? lang ?? 'text';
+  const [wrapped, setWrapped] = useState(wrap);
+  const headerLabel = title ?? lang ?? '텍스트';
   return (
     <div className={cn('min-w-0 overflow-hidden rounded-lg border border-border bg-card', className)}>
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-3 py-1.5">
-        <span className="site-mono min-w-0 truncate text-xs text-muted-foreground">{headerLabel}</span>
-        <CopyButton text={code} ariaLabel={`${headerLabel} 코드 복사`} className="shrink-0" />
+      <div className="code-header">
+        <span className="site-mono">{headerLabel}</span>
+        <div>
+          {!wrap && <button type="button" aria-pressed={wrapped} className="site-focusable code-wrap" onClick={() => setWrapped(value => !value)}>줄바꿈</button>}
+          <CopyButton text={code} ariaLabel={`${headerLabel} 복사`} className="shrink-0" />
+        </div>
       </div>
-      <pre className="overflow-x-auto bg-muted/20 px-3.5 py-3 text-xs leading-relaxed sm:text-[13px]">
+      <pre tabIndex={wrapped ? undefined : 0} aria-label={wrapped ? undefined : headerLabel} className={cn('site-focusable code-body', wrapped && 'code-body-wrapped')}>
         <code className="site-mono text-foreground">{highlightCode(code, lang)}</code>
       </pre>
     </div>

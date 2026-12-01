@@ -7,6 +7,7 @@
 import { spawn } from "node:child_process";
 import { accessSync, constants, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { recipesAreCurrent } from './recipe-file';
 
 const EXPECTED_TOOLS = [
   "search_items",
@@ -93,6 +94,7 @@ async function main() {
     process.exit(1);
   }, 30_000);
   timer.unref();
+  check('배포 문서 — public/llms.txt가 현재 레시피와 일치', recipesAreCurrent());
 
   // bin 배포 형태 — shebang이 없으면 npx가 셸 폴백으로 실패해요(사이클 100 리뷰).
   const firstLine = readFileSync("dist/index.js", "utf8").split("\n", 1)[0];
@@ -214,13 +216,17 @@ async function main() {
     "plan_setup — 웹 × ui+rustra 플랜 생성",
     planText.includes("도입 플랜") &&
       planText.includes("bun add @unikit-bridge/ui") &&
-      planText.includes("bunx --bun @unikit-bridge/rustra init") &&
-      planText.includes("rustc --version"),
+      planText.includes("react-hook-form@^7") &&
+      planText.includes("@tailwindcss/postcss") &&
+      planText.includes("app/globals.css") &&
+      planText.indexOf("상대 경로") < planText.indexOf('@source "../node_modules/') &&
+      planText.includes("rustra는 브라우저에서 직접 실행되지 않습니다") &&
+      !planText.includes("@unikit-bridge/rustra init"),
     planText.slice(0, 160),
   );
   check(
     "plan_setup — 미선택 제품(scriptca)은 전제·단계에서 제외",
-    !planText.includes("scriptca") && !planText.includes("clang"),
+    !planText.includes("### scriptca") && !planText.includes("clang"),
     planText.slice(0, 160),
   );
 
@@ -232,11 +238,35 @@ async function main() {
   check(
     "plan_setup — native 기본 전체(제품 생략 = 세 종)",
     nativeText.includes("withUniwindConfig") &&
-      nativeText.includes("--host react-native") &&
-      nativeText.includes("externalNativeBuild") &&
+      nativeText.includes("lucide-react-native react-hook-form@^7") &&
+      nativeText.includes('@import "uniwind";') &&
+      nativeText.includes("React Native 앱에 Rust 코어 연결") &&
+      nativeText.includes("### scriptca — 기존 앱에 TypeScript 코어 연결") &&
+      nativeText.includes("npm 미게시") && nativeText.includes("externalNativeBuild") &&
       nativeText.includes("expo start"),
     nativeText.slice(0, 160),
   );
+
+  const webWasm = textOf(await request("tools/call", {
+    name: "plan_setup",
+    arguments: { platform: "web", products: ["scriptca"], projectMode: "new" },
+  }));
+  check("plan_setup — 브라우저 WASM 데모와 소스 검증 기준", webWasm.includes("https://scriptca.ll3.kr/#demo") &&
+    webWasm.includes("examples/vite-app") && webWasm.includes('"sum":42') && webWasm.includes(".wasm") && !webWasm.includes('```sh'));
+
+  const server = textOf(await request("tools/call", {
+    name: "plan_setup",
+    arguments: { platform: "server", products: ["rustra", "scriptca"], projectMode: "new" },
+  }));
+  check("plan_setup — 검증된 Node 소스 예제와 나머지 수동 안내", server.includes("bun run build && bun run test:runtime:node") &&
+    server.includes("examples/bun-app") && !server.includes("@unikit-bridge/rustra init") && !server.includes("--host bun"));
+
+  const tauri = textOf(await request("tools/call", {
+    name: "plan_setup",
+    arguments: { platform: "tauri", products: ["rustra"], projectMode: "new" },
+  }));
+  check("plan_setup — Tauri는 스캐폴드 대신 로컬 소스 연결 안내", tauri.includes("extending/tauri-setup.md") &&
+    tauri.includes("로컬 경로") && !tauri.includes("--host tauri"));
 
   const planBad = await request("tools/call", {
     name: "plan_setup",

@@ -23,7 +23,7 @@ import {
 } from "shadcn/registry";
 
 import { PROJECTS } from "../../../src/site";
-import { renderLlmsTxt } from "../src/scenarios";
+import { syncRecipes } from "./recipe-file";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PORTAL_ROOT = path.resolve(SCRIPT_DIR, "..", "..", "..");
@@ -94,12 +94,7 @@ function parseComponentUsage(markdown: string): Record<string, string> {
 }
 
 async function main() {
-  // 포털 llms.txt — 형제 레포 의존이 없으므로 먼저 재생성한다.
-  writeFileSync(
-    path.join(PORTAL_ROOT, "public", "llms.txt"),
-    `<!-- bun run sync:data 재생성 산출물 — 원천은 packages/mcp/src/scenarios.ts(직접 편집 금지) -->\n${renderLlmsTxt()}`,
-    "utf8",
-  );
+  syncRecipes();
 
   const catalog = await loadRegistry(options);
   const entries: Record<string, unknown> = {};
@@ -122,7 +117,7 @@ async function main() {
     const available = Boolean(llmsPath) && existsSync(llmsPath);
     products.push({
       id: project.id,
-      name: project.name,
+      name: project.id === "ui" ? "unikit-ui" : project.name,
       tagline: project.tagline,
       site: project.site,
       repo: `https://github.com/${project.repo}`,
