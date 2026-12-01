@@ -2,7 +2,6 @@ import { PRODUCT_DOCS, type PlatformId, type ProductId, type ProjectMode } from 
 
 export const GITHUB_URL = 'https://github.com/loopy-lim/unikit';
 export const SHELL = 'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12';
-export const LINK_BTN = 'site-focusable inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm font-medium hover:bg-accent';
 
 const npmUrl = (pkg: string) => `https://www.npmjs.com/package/${pkg}`;
 export const repoUrl = (repo: string) => `https://github.com/${repo}`;
@@ -69,9 +68,9 @@ export const MCP_TOOLS = [
 ];
 
 export const SECTIONS = [
-  { id: 'projects', label: '제품', keywords: ['projects', 'ui', 'rustra', 'scriptca'] },
-  { id: 'architecture', label: '코어 비교', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
-  { id: 'setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
-  { id: 'mcp', label: 'MCP', keywords: ['agent', 'AI', 'claude'] },
-  { id: 'demo', label: '제품 예제', keywords: ['demo', '예제'] },
+  { id: 'projects', href: '/#projects', label: '제품', keywords: ['projects', 'ui', 'rustra', 'scriptca'] },
+  { id: 'architecture', href: '/#architecture', label: '코어 비교', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
+  { id: 'setup', href: '/setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
+  { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude'] },
+  { id: 'demo', href: '/#demo', label: '제품 예제', keywords: ['demo', '예제'] },
 ] as const;

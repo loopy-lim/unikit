@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Search, X } from 'lucide-react';
-import { navigateToSection } from '../navigation';
+import { followSection, useNavigationHref } from '../navigation';
 import { PROJECTS, SECTIONS } from '../site';
 import { useSiteTheme } from './site-theme';
 
@@ -21,6 +21,7 @@ export function CommandPaletteTrigger() {
 }
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const href = useNavigationHref();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLUListElement>(null);
@@ -61,13 +62,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         }} /></label>
         <ul ref={results} className="command-results">
           {sections.map(section => (
-            <li key={section.id}><a className="site-focusable" href={`#${section.id}`} onClick={event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
+            <li key={section.id}><a className="site-focusable" href={href(section.href)} onClick={event => followSection(event, () => {
               dialog.current?.close();
               onOpenChange(false);
-              navigateToSection(section.id);
-            }}>{section.label}<ArrowDownRight className="size-4" aria-hidden /></a></li>
+            })}>{section.label}<ArrowDownRight className="size-4" aria-hidden /></a></li>
           ))}
           {projects.map(project => (
             <li key={project.id}><a className="site-focusable" href={project.docs}>{project.name} 제품 문서 <ArrowUpRight className="size-4" aria-hidden /></a></li>

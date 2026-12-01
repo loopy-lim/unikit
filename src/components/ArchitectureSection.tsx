@@ -1,6 +1,7 @@
-import { PROJECTS, SHELL, type Project } from '../site';
+import { guideHref } from '../guide-links';
+import { PROJECTS, SHELL } from '../site';
 
-export function ArchitectureSection({ onStart }: { onStart: (project: Project) => void }) {
+export function ArchitectureSection() {
   const cores = PROJECTS.filter(project => project.id !== 'ui');
 
   return (
@@ -14,7 +15,7 @@ export function ArchitectureSection({ onStart }: { onStart: (project: Project) =
           {cores.map(project => (
             <article key={project.id} className="comparison-choice">
               <div><h3 className="site-display">{project.name}</h3><p>{project.input}</p></div>
-              <button type="button" className="site-focusable product-start" onClick={() => onStart(project)} aria-label={`${project.name} 설치 가이드`}>설치 가이드</button>
+              <a href={guideHref('setup', { product: project.id, ...project.start })} className="site-focusable product-start" aria-label={`${project.name} 설치 가이드`}>설치 가이드</a>
             </article>
           ))}
         </div>

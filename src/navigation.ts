@@ -1,4 +1,33 @@
-import type { MouseEvent } from 'react';
+import { useSyncExternalStore, type MouseEvent } from 'react';
+import { guideHref, readSelection, type SetupSelection } from './guide-links';
+
+function subscribeSearch(notify: () => void) {
+  window.addEventListener('popstate', notify);
+  window.addEventListener('guide-selection', notify);
+  return () => {
+    window.removeEventListener('popstate', notify);
+    window.removeEventListener('guide-selection', notify);
+  };
+}
+
+export function usePageSearch() {
+  return useSyncExternalStore(subscribeSearch, () => location.search);
+}
+
+export function chooseSetup(selection: SetupSelection) {
+  history.replaceState(null, '', guideHref('setup', selection));
+  window.dispatchEvent(new Event('guide-selection'));
+}
+
+export function useNavigationHref() {
+  const search = usePageSearch();
+  const path = location.pathname.replace(/(?:\.html|\/)$/, '');
+  return (href: string) => {
+    if ((path !== '/setup' && path !== '/mcp') || (href !== '/setup' && href !== '/mcp')) return href;
+    if (path === href) return href + search;
+    return guideHref(href === '/setup' ? 'setup' : 'mcp', readSelection(search));
+  };
+}
 
 export function navigateToSection(id: string) {
   if (!document.getElementById(id)) return;
@@ -14,7 +43,9 @@ export function navigateToSection(id: string) {
 
 export function followSection(event: MouseEvent<HTMLAnchorElement>, onNavigate?: () => void) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
+  const target = event.currentTarget;
   onNavigate?.();
-  navigateToSection(event.currentTarget.hash.slice(1));
+  if (!target.hash || target.pathname !== location.pathname || target.search !== location.search) return;
+  event.preventDefault();
+  navigateToSection(target.hash.slice(1));
 }

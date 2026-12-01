@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'dist',
+    rollupOptions: { input: ['index.html', 'setup.html', 'mcp.html'] },
     target: 'es2022',
   },
   optimizeDeps: {

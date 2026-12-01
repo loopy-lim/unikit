@@ -17,21 +17,7 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://unikit.ll3.kr" />
-    <script>
-      // Pre-paint: restore saved color scheme and radius before first frame.
-      try {
-        var d = document.documentElement;
-        if (localStorage.getItem('unikit-theme') === 'dark') {
-          d.classList.add('dark');
-        }
-        var r = localStorage.getItem('unikit-theme-radius');
-        if (r === '0rem' || r === '0.3rem' || r === '0.5rem' || r === '0.75rem' || r === '1rem') {
-          d.style.setProperty('--radius', r);
-        }
-      } catch (e) {
-        /* storage unavailable — defaults apply */
-      }
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

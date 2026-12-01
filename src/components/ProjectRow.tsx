@@ -1,6 +1,7 @@
+import { guideHref } from '../guide-links';
 import { repoUrl, type Project } from '../site';
 
-export function ProjectRow({ project, onStart }: { project: Project; onStart: (project: Project) => void }) {
+export function ProjectRow({ project }: { project: Project }) {
   return (
     <li className="product-row">
       <div>
@@ -15,7 +16,7 @@ export function ProjectRow({ project, onStart }: { project: Project; onStart: (p
         </dl>
       </div>
       <div className="product-actions">
-        <button type="button" className="site-focusable product-start" aria-label={`${project.name} 설치 가이드`} onClick={() => onStart(project)}>설치 가이드</button>
+        <a href={guideHref('setup', { product: project.id, ...project.start })} className="site-focusable product-start" aria-label={`${project.name} 설치 가이드`}>설치 가이드</a>
         <div className="product-links">
           <a href={project.docs} className="site-focusable" aria-label={`${project.name} 제품 문서`}>문서</a>
           <a href={repoUrl(project.repo)} className="site-focusable" aria-label={`${project.name} GitHub`}>GitHub</a>
