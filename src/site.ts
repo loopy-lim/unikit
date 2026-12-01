@@ -11,7 +11,6 @@ export type Project = {
   id: ProductId;
   name: string;
   tagline: string;
-  body: string;
   role: string;
   input: string;
   runtime: string;
@@ -27,7 +26,6 @@ export const PROJECTS: Project[] = [
   {
     id: 'ui', name: 'UniKit UI', role: '공유 UI', input: 'React 컴포넌트',
     tagline: '웹과 모바일에 같은 React 컴포넌트를 사용합니다.',
-    body: '버튼, 폼, 다이얼로그를 플랫폼마다 다시 만들지 마세요. 같은 컴포넌트를 웹과 React Native에서 불러옵니다.',
     runtime: 'React 웹 · React Native · Tauri 웹뷰', availability: 'npm 패키지 사용 가능',
     repo: 'loopy-lim/unikit-ui', site: 'https://ui.ll3.kr', docs: PRODUCT_DOCS.ui,
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
@@ -36,7 +34,6 @@ export const PROJECTS: Project[] = [
   {
     id: 'rustra', name: 'rustra', role: 'Rust 코어', input: 'Rust 함수',
     tagline: 'Rust 코어를 호출하는 TypeScript 클라이언트를 생성합니다.',
-    body: '기존 Rust 로직을 앱에서 직접 호출합니다. 생성된 TypeScript 클라이언트가 입력과 반환 타입을 연결합니다.',
     runtime: 'Node.js · Bun · React Native · Tauri', availability: 'npm CLI 게시 · Rust 크레이트 미게시',
     repo: 'loopy-lim/unikit-bridge', site: 'https://rustra.ll3.kr', docs: PRODUCT_DOCS.rustra,
     packages: [
@@ -48,7 +45,6 @@ export const PROJECTS: Project[] = [
   {
     id: 'scriptca', name: 'scriptca', role: 'TypeScript 코어', input: 'TypeScript 함수',
     tagline: 'TypeScript 코어를 네이티브 라이브러리 또는 WebAssembly로 빌드합니다.',
-    body: '코어를 TypeScript로 유지하세요. 네이티브 호스트에는 라이브러리를, 브라우저에는 WebAssembly를 연결합니다.',
     runtime: 'Node.js · Bun · React Native · Tauri · 브라우저', availability: '소스 예제 제공 · npm 미게시',
     repo: 'loopy-lim/scriptca', site: 'https://scriptca.ll3.kr', docs: PRODUCT_DOCS.scriptca,
     packages: [{ name: '@unikit-bridge/scriptca', registry: 'npm' }],
@@ -77,5 +73,5 @@ export const SECTIONS = [
   { id: 'architecture', label: '코어 비교', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
   { id: 'setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
   { id: 'mcp', label: 'MCP', keywords: ['agent', 'AI', 'claude'] },
-  { id: 'demo', label: '제품 데모', keywords: ['demo', '예제'] },
+  { id: 'demo', label: '제품 예제', keywords: ['demo', '예제'] },
 ] as const;

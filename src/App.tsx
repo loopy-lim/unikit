@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu } from 'lucide-react';
+import { ArrowUpRight, Menu } from 'lucide-react';
 import { GITHUB_URL, PROJECTS, SECTIONS, SHELL, type Project } from './site';
 import { followSection, navigateToSection } from './navigation';
 import { ArchitectureSection } from './components/ArchitectureSection';
@@ -45,7 +45,7 @@ function SiteNav() {
               <div className="mobile-nav-theme"><ThemeToggle /></div>
             </nav>
           </details>
-          <a href="#setup" className="site-focusable header-cta hidden sm:inline-flex" onClick={followSection}>설치 가이드 <ArrowRight className="size-4" aria-hidden /></a>
+          <a href="#setup" className="site-focusable header-cta hidden sm:inline-flex" onClick={followSection}>설치 가이드</a>
         </div>
       </div>
     </header>
@@ -57,12 +57,11 @@ function Hero() {
     <section id="top" className="landing-hero">
       <div className={`${SHELL} hero-grid`}>
         <div className="hero-content">
-          <p className="hero-eyebrow site-mono"><span aria-hidden /> UI · Rust · TypeScript</p>
-          <h1 className="hero-title" data-section-heading tabIndex={-1}>UI는 공유하고,<br /> <span>코어는 원하는 언어로.</span></h1>
-          <p className="hero-description">웹과 React Native에서 같은 UI를 쓰고, Rust나 TypeScript로 만든 코어를 앱에 연결하세요.</p>
+          <h1 className="hero-title" data-section-heading tabIndex={-1}>웹과 모바일에<br />같은 React UI</h1>
+          <p className="hero-description">웹과 React Native에서 컴포넌트를 공유하세요. Rust로 작성한 코어는 rustra로, TypeScript 코어는 scriptca로 연결할 수 있습니다.</p>
           <div className="hero-actions">
-            <a href="#projects" onClick={followSection} className="site-focusable hero-primary">내게 맞는 제품 고르기 <ArrowDown className="size-4" aria-hidden /></a>
-            <a href="#setup" onClick={followSection} className="site-focusable hero-secondary">설치 가이드 <ArrowRight className="size-4" aria-hidden /></a>
+            <a href="#setup" onClick={followSection} className="site-focusable hero-primary">설치 가이드</a>
+            <a href="#projects" onClick={followSection} className="site-focusable hero-secondary">제품 비교</a>
           </div>
         </div>
         <ProductFlow />

@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpRight, Check, Code2, Monitor, Play, Smartphone } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Button } from '@unikit-bridge/ui';
 import { PROJECTS } from '../site';
 import { highlightCode } from '../highlight';
@@ -14,24 +14,20 @@ const DEMO_CODE = {
 
 function SavePreview({ native = false }: { native?: boolean }) {
   const [saved, setSaved] = useState(false);
-  const Icon = native ? Smartphone : Monitor;
   return (
     <div className="device-preview">
-      <p className="device-label"><Icon className="size-4" aria-hidden />{native ? 'React Native UI' : '웹 UI'}</p>
-      <div className="device-content">
-        <span className="device-caption">{native ? '웹 미리보기' : '실제 컴포넌트'}</span>
-        <Button className="demo-save" accessibilityLabel={native ? '모바일 미리보기 저장' : '웹 미리보기 저장'} onPress={() => setSaved(true)}>
-          {saved && <Check className="size-4" aria-hidden />}<span className="demo-save-label">{saved ? '저장됨' : '저장'}</span>
-        </Button>
-        <span className="sr-only" role="status">{saved ? '미리보기에서 저장했습니다.' : ''}</span>
-      </div>
+      <p>{native ? 'React Native 미리보기' : '웹'}</p>
+      <Button className="demo-save site-focusable" accessibilityLabel={native ? '모바일 미리보기 저장' : '웹 미리보기 저장'} onPress={() => setSaved(true)}>
+        {saved && <Check className="size-4" aria-hidden />}<span>{saved ? '저장됨' : '저장'}</span>
+      </Button>
+      <span className="sr-only" role="status">{saved ? '미리보기에서 저장했습니다.' : ''}</span>
     </div>
   );
 }
 
 function CorePreview({ product }: { product: 'rustra' | 'scriptca' }) {
   const [result, setResult] = useState<number>(42);
-  const project = PROJECTS.find(item => item.id === product);
+  const example = product === 'scriptca' ? 'https://scriptca.ll3.kr/#demo' : 'https://github.com/loopy-lim/unikit-bridge/tree/main/examples/calculator';
   return (
     <div className="core-preview">
       <form onSubmit={event => {
@@ -41,10 +37,10 @@ function CorePreview({ product }: { product: 'rustra' | 'scriptca' }) {
       }}>
         <label><span>a</span><input type="number" name="a" required defaultValue={20} min={-9999} max={9999} /></label>
         <label><span>b</span><input type="number" name="b" required defaultValue={22} min={-9999} max={9999} /></label>
-        <button type="submit" className="site-focusable"><Play className="size-3.5" aria-hidden />호출 예시 실행</button>
+        <button type="submit" className="site-focusable">합계 계산</button>
       </form>
-      <div className="core-output"><span className="site-mono">반환값</span><output aria-label="코어 호출 예시 결과">{result}</output></div>
-      <p>브라우저에서 계산을 흉내 낸 예시입니다. <a className="site-focusable" href={project?.site}>실제 제품 예제 <ArrowUpRight className="size-3.5" aria-hidden /></a></p>
+      <div className="core-output"><span>반환값</span><output aria-label="코어 호출 예시 결과">{result}</output></div>
+      <p>이 예제는 JavaScript로 계산합니다. <a className="site-focusable" href={example}>실제 코어 예제</a></p>
     </div>
   );
 }
@@ -73,10 +69,7 @@ export function ProductFlow() {
 
   return (
     <section id="demo" className="demo-stage" aria-labelledby={`${id}-heading`}>
-      <div className="demo-header">
-        <h2 id={`${id}-heading`} data-section-heading tabIndex={-1}><Code2 className="size-4" aria-hidden /> 제품 데모</h2>
-        <span className="demo-header-note site-mono">코드와 실행 결과</span>
-      </div>
+      <h2 id={`${id}-heading`} className="demo-heading" data-section-heading tabIndex={-1}>제품 예제</h2>
       <div ref={tabs} className="demo-tabs" role="tablist" aria-label="제품 데모 선택">
         {PROJECTS.map((project, index) => (
           <button key={project.id} id={`${id}-${project.id}-tab`} className="site-focusable" type="button" role="tab"

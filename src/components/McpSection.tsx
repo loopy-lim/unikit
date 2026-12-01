@@ -17,9 +17,8 @@ export function McpSection() {
     <section id="mcp" className="landing-section mcp-section">
       <div className={`${SHELL} mcp-layout`}>
         <div className="section-intro">
-          <p className="section-kicker site-mono">04 / MCP</p>
-          <h2 className="section-title" data-section-heading tabIndex={-1}>에이전트에게 설치 플랜을 요청하세요.</h2>
-          <p>MCP는 UniKit 사용법과 프로젝트별 설치 플랜을 반환합니다. 서버가 앱에 파일을 쓰거나 설치를 실행하지는 않습니다.</p>
+          <h2 className="section-title" data-section-heading tabIndex={-1}>MCP 연결</h2>
+          <p>코딩 에이전트에서 UniKit 문서와 설치 절차를 조회할 수 있습니다. MCP 서버가 직접 파일을 수정하거나 명령을 실행하지는 않습니다.</p>
           <div className="mcp-links">
             <a className={LINK_BTN} href="/llms.txt">llms.txt</a>
             <a className={LINK_BTN} href={MCP_PACKAGE.url}>npm <ArrowUpRight className="size-4" aria-hidden /></a>

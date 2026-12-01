@@ -56,9 +56,8 @@ export function SetupPlanner({ selection, onChange }: { selection: SetupSelectio
     <section id="setup" className="landing-section setup-section">
       <div className={SHELL}>
         <div className="section-intro">
-          <p className="section-kicker site-mono">03 / 설치 가이드</p>
-          <h2 className="section-title" data-section-heading tabIndex={-1}>내 앱에 맞는 설치 방법.</h2>
-          <p>실행 환경과 제품을 고르면 설치 명령, 소스 예제 또는 수동 연결 문서를 안내합니다.</p>
+          <h2 className="section-title" data-section-heading tabIndex={-1}>설치 가이드</h2>
+          <p>실행 환경과 제품을 고르세요. 패키지가 없으면 소스 예제나 연결 문서를 안내합니다.</p>
         </div>
         <div className="planner-grid">
           <div className="planner-controls">

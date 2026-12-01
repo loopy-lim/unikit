@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { PROJECTS, SHELL, type Project } from '../site';
 
 export function ArchitectureSection({ onStart }: { onStart: (project: Project) => void }) {
@@ -8,16 +7,14 @@ export function ArchitectureSection({ onStart }: { onStart: (project: Project) =
     <section id="architecture" className="landing-section comparison-section">
       <div className={`${SHELL} comparison-layout`}>
         <div className="section-intro">
-          <p className="section-kicker site-mono">02 / 코어 비교</p>
-          <h2 className="section-title" data-section-heading tabIndex={-1}>코어는 어디서 실행하나요?</h2>
-          <p>이미 Rust 코드가 있다면 rustra를 고르세요. 브라우저 안에서 코어를 실행해야 한다면 scriptca의 WebAssembly 경로가 맞습니다.</p>
+          <h2 className="section-title" data-section-heading tabIndex={-1}>Rust와 TypeScript 코어</h2>
+          <p>기존 Rust 코어에는 rustra를 쓰세요. 브라우저에서 코어가 직접 실행돼야 한다면 scriptca로 TypeScript를 WebAssembly로 빌드하세요.</p>
         </div>
         <div className="comparison-choices">
           {cores.map(project => (
-            <article key={project.id} className="comparison-choice" data-product={project.id}>
-              <div><p className="site-mono">{project.input}</p><h3 className="site-display">{project.name}</h3></div>
-              <div><p>{project.tagline}</p><p className="comparison-runtime">{project.runtime}</p></div>
-              <button type="button" className="site-focusable" onClick={() => onStart(project)} aria-label={`${project.name} 플랜 열기`}>플랜 열기 <ArrowRight className="size-4 shrink-0" aria-hidden /></button>
+            <article key={project.id} className="comparison-choice">
+              <div><h3 className="site-display">{project.name}</h3><p>{project.input}</p></div>
+              <button type="button" className="site-focusable product-start" onClick={() => onStart(project)} aria-label={`${project.name} 설치 가이드`}>설치 가이드</button>
             </article>
           ))}
         </div>
