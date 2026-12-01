@@ -1,7 +1,7 @@
 /**
  * unikit.ll3.kr 진입 워커 — dist/ 정적 자산 서빙 + 옛 허브의 경로 alias.
  * 자산 본체는 [assets](wrangler.toml)가, 없는 경로의 SPA 폴백은
- * not_found_handling이 처리한다. 여기선 alias 302만 담당한다.
+ * not_found_handling이 처리한다.
  */
 const ALIASES = {
   '/ui': 'https://ui.ll3.kr',
