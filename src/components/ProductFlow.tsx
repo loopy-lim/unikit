@@ -6,10 +6,10 @@ import { highlightCode } from '../highlight';
 import type { ProductId } from '../../packages/mcp/src/scenarios';
 import './product-flow.css';
 
-const DEMO_CODE = {
-  ui: { file: 'SaveButton.tsx', lang: 'tsx', code: 'import { Button } from "@unikit-bridge/ui";\n\nexport const SaveButton = () => <Button>저장</Button>;' },
-  rustra: { file: 'src/main.ts', lang: 'ts', code: 'import { addNumbers } from "./generated/node.js";\n\nconst { value } = await addNumbers({ a, b });' },
-  scriptca: { file: 'src/main.ts', lang: 'ts', code: 'import { createClient } from "@unikit-bridge/scriptca-client";\n\nconst client = await createClient();\nconst value = client.add(a, b);\nclient.dispose();' },
+const DEMOS = {
+  ui: { title: '하나의 버튼, 두 화면', file: 'SaveButton.tsx', lang: 'tsx', code: 'import { Button } from\n  "@unikit-bridge/ui";\n\nconst save = <Button>저장</Button>;' },
+  rustra: { title: 'TypeScript에서 Rust 함수 호출', file: 'src/main.ts', lang: 'ts', code: 'import { addNumbers } from "./generated/node.js";\n\nconst { value } = await addNumbers({ a, b });' },
+  scriptca: { title: '컴파일한 TypeScript 코어 호출', file: 'src/main.ts', lang: 'ts', code: 'import { createClient } from\n  "@unikit-bridge/scriptca-client";\nconst client = await createClient();\nconst value = client.add(a, b);\nclient.dispose();' },
 };
 
 function SavePreview({ native = false }: { native?: boolean }) {
@@ -18,7 +18,7 @@ function SavePreview({ native = false }: { native?: boolean }) {
     <div className="device-preview">
       <p>{native ? 'React Native 미리보기' : '웹'}</p>
       <Button className="demo-save site-focusable" accessibilityLabel={native ? '모바일 미리보기 저장' : '웹 미리보기 저장'} onPress={() => setSaved(true)}>
-        {saved && <Check className="size-4" aria-hidden />}<span>{saved ? '저장됨' : '저장'}</span>
+        {saved && <Check className="demo-check size-4" aria-hidden />}<span>{saved ? '저장됨' : '저장'}</span>
       </Button>
       <span className="sr-only" role="status">{saved ? '미리보기에서 저장했습니다.' : ''}</span>
     </div>
@@ -30,27 +30,29 @@ function CorePreview({ product }: { product: 'rustra' | 'scriptca' }) {
   const example = product === 'scriptca' ? 'https://scriptca.ll3.kr/#demo' : 'https://github.com/loopy-lim/unikit-bridge/tree/main/examples/calculator';
   return (
     <div className="core-preview">
-      <form onSubmit={event => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        setResult(Number(data.get('a')) + Number(data.get('b')));
-      }}>
-        <label><span>a</span><input type="number" name="a" required defaultValue={20} min={-9999} max={9999} /></label>
-        <label><span>b</span><input type="number" name="b" required defaultValue={22} min={-9999} max={9999} /></label>
-        <button type="submit" className="site-focusable">합계 계산</button>
-      </form>
-      <div className="core-output"><span>반환값</span><output aria-label="코어 호출 예시 결과">{result}</output></div>
+      <div className="core-controls">
+        <form onSubmit={event => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          setResult(Number(data.get('a')) + Number(data.get('b')));
+        }}>
+          <label><span>a</span><input type="number" name="a" required defaultValue={20} min={-9999} max={9999} /></label>
+          <label><span>b</span><input type="number" name="b" required defaultValue={22} min={-9999} max={9999} /></label>
+          <button type="submit" className="site-focusable">합계 계산</button>
+        </form>
+        <div className="core-output"><span>반환값</span><output aria-label="코어 호출 예시 결과"><span key={result} className="core-value">{result}</span></output></div>
+      </div>
       <p>이 예제는 JavaScript로 계산합니다. <a className="site-focusable" href={example}>실제 코어 예제</a></p>
     </div>
   );
 }
 
 export function ProductFlow() {
-  const [active, setActive] = useState(0);
+  const [selection, setSelection] = useState<number | null>(null);
+  const active = selection ?? 0;
   const tabs = useRef<HTMLDivElement>(null);
   const id = useId();
   const product: ProductId = PROJECTS[active].id;
-  const snippet = DEMO_CODE[product];
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = PROJECTS.length - 1;
@@ -63,7 +65,7 @@ export function ProductFlow() {
       default: return;
     }
     event.preventDefault();
-    setActive(next);
+    if (next !== active) setSelection(next);
     tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
 
@@ -74,17 +76,26 @@ export function ProductFlow() {
         {PROJECTS.map((project, index) => (
           <button key={project.id} id={`${id}-${project.id}-tab`} className="site-focusable" type="button" role="tab"
             tabIndex={active === index ? 0 : -1} aria-selected={active === index} aria-controls={`${id}-${project.id}-panel`}
-            onClick={() => setActive(index)} onKeyDown={event => onKeyDown(event, index)}>{project.name}</button>
+            onClick={() => { if (index !== active) setSelection(index); }} onKeyDown={event => onKeyDown(event, index)}>{project.name}</button>
         ))}
       </div>
-      {PROJECTS.map(project => (
-        <div key={project.id} id={`${id}-${project.id}-panel`} role="tabpanel" aria-labelledby={`${id}-${project.id}-tab`} hidden={product !== project.id} tabIndex={0} className="site-focusable demo-panel">
-          {product === project.id && <>
-            <div className="demo-editor"><p className="site-mono">{snippet.file}</p><pre className="site-mono"><code>{highlightCode(snippet.code, snippet.lang)}</code></pre></div>
-            {product === 'ui' ? <div className="device-grid"><SavePreview /><SavePreview native /></div> : <CorePreview product={product} />}
-          </>}
-        </div>
-      ))}
+      <div className="demo-panels">
+        {PROJECTS.map(project => {
+          const demo = DEMOS[project.id];
+          const selected = product === project.id;
+          return (
+            <div key={project.id} id={`${id}-${project.id}-panel`} role="tabpanel" aria-labelledby={`${id}-${project.id}-tab`}
+              inert={!selected} data-enter={selected && selection !== null} tabIndex={selected ? 0 : -1} className="site-focusable demo-panel">
+              <div className="demo-editor">
+                <h3>{demo.title}</h3>
+                <p className="site-mono">{demo.file}</p>
+                <pre className="site-mono"><code>{highlightCode(demo.code, demo.lang)}</code></pre>
+              </div>
+              {project.id === 'ui' ? <div className="device-grid"><SavePreview /><SavePreview native /></div> : <CorePreview product={project.id} />}
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

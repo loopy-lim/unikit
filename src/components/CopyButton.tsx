@@ -79,7 +79,7 @@ export function CopyButton({
         className={cn(
           'site-focusable cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
           buttonVariants({ variant: 'outline', size: 'sm' }),
-          'min-h-10 gap-1.5 px-2.5 text-xs',
+          'min-h-11 gap-1.5 px-2.5 text-sm',
           state === 'copied' && 'border-foreground/40 text-foreground',
           state === 'error' && 'border-destructive/50 text-destructive',
           className,
@@ -100,19 +100,21 @@ export function CodeBlock({
   title,
   className,
   wrap = false,
+  defaultWrap = false,
 }: {
   code: string;
   lang?: string;
   title?: string;
   className?: string;
   wrap?: boolean;
+  defaultWrap?: boolean;
 }) {
-  const [wrapped, setWrapped] = useState(wrap);
+  const [wrapped, setWrapped] = useState(wrap || defaultWrap);
   const headerLabel = title ?? lang ?? '텍스트';
   return (
     <div className={cn('min-w-0 overflow-hidden rounded-lg border border-border bg-card', className)}>
       <div className="code-header">
-        <span className="site-mono">{headerLabel}</span>
+        <span>{headerLabel}</span>
         <div>
           {!wrap && <button type="button" aria-pressed={wrapped} className="site-focusable code-wrap" onClick={() => setWrapped(value => !value)}>줄바꿈</button>}
           <CopyButton text={code} ariaLabel={`${headerLabel} 복사`} className="shrink-0" />

@@ -57,8 +57,11 @@ function Hero() {
     <section id="top" className="landing-hero">
       <div className={`${SHELL} hero-grid`}>
         <div className="hero-content">
-          <h1 className="hero-title" data-section-heading tabIndex={-1}>웹과 모바일에<br />같은 React UI</h1>
-          <p className="hero-description">웹과 React Native에서 컴포넌트를 공유하세요. Rust로 작성한 코어는 rustra로, TypeScript 코어는 scriptca로 연결할 수 있습니다.</p>
+          <h1 className="hero-title" data-section-heading tabIndex={-1}>웹과 모바일에 같은 React UI</h1>
+          <div className="hero-description">
+            <p>UniKit UI로 웹과 <span className="whitespace-nowrap">React Native</span>에서 같은 컴포넌트를 쓰세요.</p>
+            <p>Rust 코어는 <strong>rustra</strong>로, <span className="whitespace-nowrap">TypeScript 코어는</span> <strong>scriptca</strong>로 앱에 연결합니다.</p>
+          </div>
           <div className="hero-actions">
             <a href="#setup" onClick={followSection} className="site-focusable hero-primary">설치 가이드</a>
             <a href="#projects" onClick={followSection} className="site-focusable hero-secondary">제품 비교</a>

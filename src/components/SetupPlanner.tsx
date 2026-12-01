@@ -85,7 +85,7 @@ export function SetupPlanner({ selection, onChange }: { selection: SetupSelectio
               {delivery === 'manual' || recipe.status === 'unavailable' ? (
                 <div className="recipe-blocks" key={summaryKey}>
                   {recipe.blocks.map((block, index) => {
-                    if (block.kind === 'code') return <CodeBlock key={index} title={block.title} lang={block.lang} code={block.code} />;
+                    if (block.kind === 'code') return <CodeBlock key={index} className="guide-code" title={block.title} lang={block.lang} code={block.code} defaultWrap />;
                     if (block.kind === 'link') return <a key={index} className="site-focusable detail-link" href={block.url}><BookOpen className="size-4 shrink-0" aria-hidden />{block.label}<ArrowUpRight className="size-4 shrink-0" aria-hidden /></a>;
                     return <p key={index}>{inlineCode(block.text)}</p>;
                   })}
