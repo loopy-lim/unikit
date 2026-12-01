@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { guideHref } from '../guide-links';
 import { repoUrl, type Project } from '../site';
 
@@ -16,7 +17,7 @@ export function ProjectRow({ project }: { project: Project }) {
         </dl>
       </div>
       <div className="product-actions">
-        <a href={guideHref('setup', { product: project.id, ...project.start })} className="site-focusable product-start" aria-label={`${project.name} 설치 가이드`}>설치 가이드</a>
+        <a href={guideHref('setup', { product: project.id, ...project.start })} className="site-focusable product-start" aria-label={`${project.name} 설치 가이드`}>설치 가이드 <ArrowRight size={16} aria-hidden /></a>
         <div className="product-links">
           <a href={project.docs} className="site-focusable" aria-label={`${project.name} 제품 문서`}>문서</a>
           <a href={repoUrl(project.repo)} className="site-focusable" aria-label={`${project.name} GitHub`}>GitHub</a>

@@ -71,13 +71,15 @@ export function ProductFlow() {
 
   return (
     <section id="demo" className="demo-stage" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} className="demo-heading" data-section-heading tabIndex={-1}>제품 예제</h2>
-      <div ref={tabs} className="demo-tabs" role="tablist" aria-label="제품 데모 선택">
-        {PROJECTS.map((project, index) => (
-          <button key={project.id} id={`${id}-${project.id}-tab`} className="site-focusable" type="button" role="tab"
-            tabIndex={active === index ? 0 : -1} aria-selected={active === index} aria-controls={`${id}-${project.id}-panel`}
-            onClick={() => { if (index !== active) setSelection(index); }} onKeyDown={event => onKeyDown(event, index)}>{project.name}</button>
-        ))}
+      <div className="demo-index">
+        <h2 id={`${id}-heading`} className="demo-heading" data-section-heading tabIndex={-1}>제품 예제</h2>
+        <div ref={tabs} className="demo-tabs" role="tablist" aria-label="제품 데모 선택">
+          {PROJECTS.map((project, index) => (
+            <button key={project.id} id={`${id}-${project.id}-tab`} className="site-focusable" type="button" role="tab"
+              tabIndex={active === index ? 0 : -1} aria-selected={active === index} aria-controls={`${id}-${project.id}-panel`}
+              onClick={() => { if (index !== active) setSelection(index); }} onKeyDown={event => onKeyDown(event, index)}>{project.name}</button>
+          ))}
+        </div>
       </div>
       <div className="demo-panels">
         {PROJECTS.map(project => {
@@ -86,7 +88,7 @@ export function ProductFlow() {
           return (
             <div key={project.id} id={`${id}-${project.id}-panel`} role="tabpanel" aria-labelledby={`${id}-${project.id}-tab`}
               inert={!selected} data-enter={selected && selection !== null} tabIndex={selected ? 0 : -1} className="site-focusable demo-panel">
-              <div className="demo-editor">
+              <div className="demo-editor ink-code">
                 <h3>{demo.title}</h3>
                 <p className="site-mono">{demo.file}</p>
                 <pre className="site-mono"><code>{highlightCode(demo.code, demo.lang)}</code></pre>

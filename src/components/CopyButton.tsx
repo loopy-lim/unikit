@@ -112,7 +112,7 @@ export function CodeBlock({
   const [wrapped, setWrapped] = useState(wrap || defaultWrap);
   const headerLabel = title ?? lang ?? '텍스트';
   return (
-    <div className={cn('min-w-0 overflow-hidden rounded-lg border border-border bg-card', className)}>
+    <div className={cn('min-w-0 border-y border-border', className)}>
       <div className="code-header">
         <span>{headerLabel}</span>
         <div>
@@ -120,8 +120,8 @@ export function CodeBlock({
           <CopyButton text={code} ariaLabel={`${headerLabel} 복사`} className="shrink-0" />
         </div>
       </div>
-      <pre tabIndex={wrapped ? undefined : 0} aria-label={wrapped ? undefined : headerLabel} className={cn('site-focusable code-body', wrapped && 'code-body-wrapped')}>
-        <code className="site-mono text-foreground">{highlightCode(code, lang)}</code>
+      <pre tabIndex={wrapped ? undefined : 0} aria-label={wrapped ? undefined : headerLabel} className={cn('site-focusable code-body', lang && 'ink-code', wrapped && 'code-body-wrapped')}>
+        <code className="site-mono">{highlightCode(code, lang)}</code>
       </pre>
     </div>
   );

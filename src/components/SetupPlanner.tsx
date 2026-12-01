@@ -38,7 +38,7 @@ export function SetupPlanner() {
   }, []);
   const summary = `${PRODUCT_LABELS[product]} · ${SHORT_PLATFORM[platform]} · ${PROJECT_MODE_LABELS[mode]}`;
   return (
-    <GuidePage title="설치 가이드" description="제품과 실행 환경을 고르면 내 프로젝트에 맞는 절차가 표시됩니다." sidebar={
+    <GuidePage title="설치 가이드" sidebar={
       <details ref={controls} className="guide-settings">
         <summary className="site-focusable"><span>프로젝트 설정</span><ChevronDown size={16} aria-hidden /><small>{summary}</small></summary>
         <div className="planner-controls">
@@ -50,8 +50,11 @@ export function SetupPlanner() {
     }>
       <div className="planner-result-title">
         <div aria-live="polite" aria-atomic="true">
-          <span className="recipe-status" data-status={recipe.status}>{STATUS_LABELS[recipe.status]}</span>
-          <h2 ref={recipeHeading} tabIndex={-1} data-section-heading>{recipe.title}</h2>
+          <div className="recipe-identity">
+            <h2 className="site-display product-name" ref={recipeHeading} tabIndex={-1} data-section-heading>{PRODUCT_LABELS[product]}</h2>
+            <span className="recipe-status" data-status={recipe.status}>{STATUS_LABELS[recipe.status]}</span>
+          </div>
+          <h3 className="product-description">{recipe.title}</h3>
           <p>{recipe.summary}</p>
         </div>
         {recipe.status !== 'unavailable' && <div className="guide-actions"><CopyButton key={summary} text={renderPlan(platform, [product], mode)} label="설치 플랜 복사" />

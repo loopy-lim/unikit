@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Menu } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu } from 'lucide-react';
 import { GITHUB_URL, SECTIONS, SHELL } from './site';
 import { followSection, useNavigationHref } from './navigation';
-import { ArchitectureSection } from './components/ArchitectureSection';
 import { CommandPaletteTrigger } from './components/CommandPalette';
 import { McpSection } from './components/McpSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -21,8 +20,7 @@ function SiteNav({ path }: { path: string }) {
       <a href="#main-content" className="skip-link site-focusable" onClick={followSection}>본문 바로 가기</a>
       <div className={`${SHELL} flex min-h-16 items-center justify-between gap-3`}>
         <a href="/" aria-label="UniKit 홈" className="site-focusable inline-flex min-h-11 shrink-0 items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="size-8 rounded-lg" />
-          <span className="site-display text-xl font-bold tracking-tight">UniKit</span>
+          <span className="site-display text-2xl font-extrabold tracking-tight">UniKit</span>
         </a>
         <nav aria-label="주요 메뉴" className="hidden items-center gap-6 lg:flex">
           {navigation.filter(section => section.id !== 'setup').map(section => (
@@ -58,13 +56,10 @@ function Hero() {
     <section id="top" className="landing-hero">
       <div className={`${SHELL} hero-grid`}>
         <div className="hero-content">
-          <h1 className="hero-title" data-section-heading tabIndex={-1}>웹과 모바일에 같은 React UI</h1>
-          <div className="hero-description">
-            <p>UniKit UI로 웹과 <span className="whitespace-nowrap">React Native</span>에서 같은 컴포넌트를 쓰세요.</p>
-            <p>Rust 코어는 <strong>rustra</strong>로, <span className="whitespace-nowrap">TypeScript 코어는</span> <strong>scriptca</strong>로 앱에 연결합니다.</p>
-          </div>
+          <h1 className="site-display hero-title" data-section-heading tabIndex={-1}>웹과 모바일에 같은 React UI</h1>
+          <p className="hero-description">화면은 UniKit UI로 공유하세요. 앱 로직만 필요하다면 Rust용 <strong>rustra</strong>나 TypeScript용 <strong>scriptca</strong>를 쓰세요.</p>
           <div className="hero-actions">
-            <a href="/setup" className="site-focusable hero-primary">설치 가이드</a>
+            <a href="/setup" className="site-focusable hero-primary">설치 가이드 <ArrowRight size={17} aria-hidden /></a>
             <a href="#projects" onClick={followSection} className="site-focusable hero-secondary">제품 비교</a>
           </div>
         </div>
@@ -79,7 +74,7 @@ function Footer() {
   return (
     <footer className="landing-footer border-t border-border py-6">
       <div className={`${SHELL} flex flex-wrap items-center justify-between gap-4`}>
-        <a href="/" className="site-focusable site-display text-lg font-bold">UniKit</a>
+        <a href="/" className="site-focusable site-display text-lg font-extrabold">UniKit</a>
         <nav aria-label="하단 메뉴" className="flex flex-wrap items-center gap-4 text-sm">
           <a href={href('/setup')} className="site-focusable">설치 가이드</a>
           <a href={href('/mcp')} className="site-focusable">MCP 연결</a>
@@ -100,7 +95,9 @@ export default function App() {
       if (path === '/' && (location.hash === '#setup' || location.hash === '#mcp')) {
         location.replace(`/${location.hash.slice(1)}${location.search}`);
       } else if (location.hash) {
-        document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+        const target = document.getElementById(location.hash.slice(1));
+        if (target?.hasAttribute('data-section-heading')) target.focus({ preventScroll: true });
+        target?.scrollIntoView({ behavior: 'instant' });
       }
     }
     followHash();
@@ -115,7 +112,6 @@ export default function App() {
         {path === '/setup' ? <SetupPlanner /> : path === '/mcp' ? <McpSection /> : <>
           <Hero />
           <ProjectsSection />
-          <ArchitectureSection />
         </>}
       </main>
       <Footer />

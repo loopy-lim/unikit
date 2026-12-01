@@ -10,8 +10,13 @@ ll3.kr 툴체인 패밀리를 안내하는 정적 사이트. 세 프로젝트의
 | scriptca    | [loopy-lim/scriptca](https://github.com/loopy-lim/scriptca)     | scriptca.ll3.kr  | `@unikit-bridge/scriptca` |
 
 UI는 패밀리 제품인 `@unikit-bridge/ui`(zinc 프리셋)를 직접 쓴다 — 포털
-스스로가 UI 킷의 소비자다. 디자인 언어(Syne · Public Sans · IBM Plex Mono,
-grid canvas)는 apps/web·rustra 사이트를 계승한다.
+스스로가 UI 킷의 소비자다. 제품명과 큰 제목에는 영문 Syne 800과 한글 제목용 서체 UniKit Wide Hangul을 쓴다. 본문은 Public Sans·시스템 한글 글꼴, 코드는 IBM Plex Mono를 유지한다.
+
+UniKit Wide Hangul은 [도현체 원본 TTF](https://github.com/google/fonts/blob/c6f97839901e4707d3792b1c50f3f92eb66b3d2f/ofl/dohyeon/DoHyeon-Regular.ttf)의 제목용 파생본이다. 글리프와 글자 폭을 가로 127%, 글리프 높이를 82%로 조정했다. CSS로 텍스트 상자를 늘리지 않아 실제 글자 폭에 맞춰 줄이 바뀐다. [원저작권과 OFL 1.1](public/fonts/unikit-wide-hangul/OFL.txt)은 웹폰트와 함께 배포한다. 제목 문구가 바뀌면 생성 스크립트의 글자 목록을 갱신한 뒤 FontTools와 Brotli가 설치된 환경에서 다시 생성한다.
+
+```sh
+python scripts/build-heading-font.py DoHyeon-Regular.ttf
+```
 
 ## 구조
 
@@ -20,7 +25,8 @@ grid canvas)는 apps/web·rustra 사이트를 계승한다.
 - `src/site.ts` — 제품별 설명, 지원 환경, 설치 상태, 제품 문서와 패키지 링크.
 - `src/components/ProductFlow.tsx` — 실제 웹 버튼, 모바일 UI 미리보기, Rust·TypeScript 코어 호출 예시.
 - `src/components/SetupPlanner.tsx` — 브라우저·서버·모바일·Tauri 중 실행 환경과 프로젝트 상태를 선택해 설치 명령 또는 연결 가이드를 본다.
-- `src/components/ArchitectureSection.tsx` · `src/components/McpSection.tsx` — 코어 비교, MCP 클라이언트 연결과 첫 요청 예시.
+- `src/components/ProjectsSection.tsx` — 제품 비교. 기존 `/#architecture` 링크는 rustra와 scriptca 비교 목록으로 연결된다.
+- `src/components/McpSection.tsx` — MCP 클라이언트 연결과 첫 요청 예시.
 - `public/llms.txt` — 웹 플래너 및 MCP `plan_setup`과 같은 `packages/mcp/src/scenarios.ts`에서 생성한다. 레시피만 갱신하려면 `cd packages/mcp && bun run sync:recipes`를 실행한다.
 - `packages/mcp/` — `@unikit-bridge/mcp`: 제품군 MCP 서버(데이터 동봉형, 런타임
   네트워크 0). 형제 레포(unikit-ui·scriptca·rustra)의 레지스트리·llms.txt와

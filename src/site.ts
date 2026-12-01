@@ -11,7 +11,6 @@ export type Project = {
   name: string;
   tagline: string;
   role: string;
-  input: string;
   runtime: string;
   availability: string;
   repo: string;
@@ -23,16 +22,16 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    id: 'ui', name: 'UniKit UI', role: '공유 UI', input: 'React 컴포넌트',
-    tagline: '웹과 모바일에 같은 React 컴포넌트를 사용합니다.',
+    id: 'ui', name: 'UniKit UI', role: '공유 UI',
+    tagline: '같은 버튼을 React 웹과 React Native에서 씁니다.',
     runtime: 'React 웹 · React Native · Tauri 웹뷰', availability: 'npm 패키지 사용 가능',
     repo: 'loopy-lim/unikit-ui', site: 'https://ui.ll3.kr', docs: PRODUCT_DOCS.ui,
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
     start: { platform: 'web', mode: 'existing' },
   },
   {
-    id: 'rustra', name: 'rustra', role: 'Rust 코어', input: 'Rust 함수',
-    tagline: 'Rust 코어를 호출하는 TypeScript 클라이언트를 생성합니다.',
+    id: 'rustra', name: 'rustra', role: 'Rust 코어',
+    tagline: '기존 Rust 함수를 TypeScript에서 호출합니다.',
     runtime: 'Node.js · Bun · React Native · Tauri', availability: 'npm CLI 게시 · Rust 크레이트 미게시',
     repo: 'loopy-lim/unikit-bridge', site: 'https://rustra.ll3.kr', docs: PRODUCT_DOCS.rustra,
     packages: [
@@ -42,8 +41,8 @@ export const PROJECTS: Project[] = [
     start: { platform: 'server', mode: 'new' },
   },
   {
-    id: 'scriptca', name: 'scriptca', role: 'TypeScript 코어', input: 'TypeScript 함수',
-    tagline: 'TypeScript 코어를 네이티브 라이브러리 또는 WebAssembly로 빌드합니다.',
+    id: 'scriptca', name: 'scriptca', role: 'TypeScript 코어',
+    tagline: 'TypeScript 함수를 네이티브 라이브러리나 WebAssembly로 빌드합니다.',
     runtime: 'Node.js · Bun · React Native · Tauri · 브라우저', availability: '소스 예제 제공 · npm 미게시',
     repo: 'loopy-lim/scriptca', site: 'https://scriptca.ll3.kr', docs: PRODUCT_DOCS.scriptca,
     packages: [{ name: '@unikit-bridge/scriptca', registry: 'npm' }],

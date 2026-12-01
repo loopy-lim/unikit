@@ -21,7 +21,7 @@ claude mcp add unikit-bridge -- npx -y @unikit-bridge/mcp
 
 버튼을 렌더링해 Tailwind와 테마 연결을 확인합니다.
 
-React 앱에 Tailwind CSS v4가 설정되어 있어야 합니다. Vite에서는 `index.css`를 앱에서 불러오는지, Next.js에서는 `app/layout.tsx`가 `app/globals.css`를 불러오는지 확인하세요.
+Tailwind CSS v4가 필요합니다. Vite는 앱 진입점에서 `index.css`를, Next.js는 `app/layout.tsx`에서 `app/globals.css`를 불러오세요.
 
 앱 루트 · UI 패키지 설치
 
@@ -37,7 +37,7 @@ bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-re
 bunx shadcn@latest add https://ui.ll3.kr/r/theme.json
 ```
 
-Next.js에서만 Tailwind의 PostCSS 플러그인을 등록합니다. 기존 `postcss.config.*`가 있으면 플러그인만 추가하고 두 번째 설정 파일을 만들지 마세요.
+Next.js만 해당합니다. `postcss.config.*`가 있으면 새 파일을 만들지 말고 기존 설정에 플러그인을 추가하세요.
 
 Next.js 앱 루트 · PostCSS 설치
 
@@ -61,7 +61,7 @@ app/globals.css 또는 src/index.css
 @source "../node_modules/@unikit-bridge/ui/src";
 ```
 
-Next.js에서만 `next.config.ts`의 기존 설정 객체에 `transpilePackages` 항목을 추가합니다. 목록이 있다면 패키지 이름만 추가하세요.
+Next.js에서는 `next.config.ts`의 `transpilePackages`에 패키지를 추가하세요. 기존 목록은 유지합니다.
 
 next.config.ts · 설정 예시
 
@@ -108,7 +108,7 @@ bun run dev
 
 ### scriptca — 기존 웹 앱에 WASM 코어 연결
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 [공식 브라우저 WASM 데모 열기](https://scriptca.ll3.kr/#demo)
 
@@ -140,7 +140,7 @@ bunx create-next-app@latest my-app --ts --tailwind --app --no-src-dir --use-bun 
 
 이후 명령은 생성된 `my-app` 디렉터리에서 실행합니다.
 
-React 앱에 Tailwind CSS v4가 설정되어 있어야 합니다. Vite에서는 `index.css`를 앱에서 불러오는지, Next.js에서는 `app/layout.tsx`가 `app/globals.css`를 불러오는지 확인하세요.
+Tailwind CSS v4가 필요합니다. Vite는 앱 진입점에서 `index.css`를, Next.js는 `app/layout.tsx`에서 `app/globals.css`를 불러오세요.
 
 앱 루트 · UI 패키지 설치
 
@@ -156,7 +156,7 @@ bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-re
 bunx shadcn@latest add https://ui.ll3.kr/r/theme.json
 ```
 
-Next.js에서만 Tailwind의 PostCSS 플러그인을 등록합니다. 기존 `postcss.config.*`가 있으면 플러그인만 추가하고 두 번째 설정 파일을 만들지 마세요.
+Next.js만 해당합니다. `postcss.config.*`가 있으면 새 파일을 만들지 말고 기존 설정에 플러그인을 추가하세요.
 
 Next.js 앱 루트 · PostCSS 설치
 
@@ -180,7 +180,7 @@ app/globals.css 또는 src/index.css
 @source "../node_modules/@unikit-bridge/ui/src";
 ```
 
-Next.js에서만 `next.config.ts`의 기존 설정 객체에 `transpilePackages` 항목을 추가합니다. 목록이 있다면 패키지 이름만 추가하세요.
+Next.js에서는 `next.config.ts`의 `transpilePackages`에 패키지를 추가하세요. 기존 목록은 유지합니다.
 
 next.config.ts · 설정 예시
 
@@ -227,7 +227,7 @@ bun run dev
 
 ### scriptca — 브라우저에서 WASM 예제 확인
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 [공식 브라우저 WASM 데모 열기](https://scriptca.ll3.kr/#demo)
 
@@ -255,7 +255,7 @@ React 화면에 연결하려면 브라우저를 선택합니다. 서버의 코�
 
 현재는 소스 기반 수동 연결이 필요합니다.
 
-npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.
+npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
 
 Rust 크레이트는 소스 체크아웃의 로컬 경로로 연결하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.
 
@@ -263,7 +263,7 @@ Rust 크레이트는 소스 체크아웃의 로컬 경로로 연결하고, `unik
 
 ### scriptca — 기존 앱에 TypeScript 코어 연결
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.
 
@@ -285,11 +285,11 @@ React 화면에 연결하려면 브라우저를 선택합니다. 서버의 코�
 
 ### rustra — Rust 계산기 예제로 시작
 
-저장소의 Node.js 예제가 로컬 Rust 바이너리를 호출합니다.
+Node.js에서 Rust 덧셈 함수를 호출해 결과 42를 확인합니다.
 
-npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.
+npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
 
-Rust 툴체인, Node.js, Bun을 준비합니다. 아래 명령은 기존 앱이 아닌 예제 저장소에서 실행합니다.
+준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.
 
 작업 디렉터리 · 소스 예제 실행
 
@@ -304,7 +304,7 @@ git clone https://github.com/loopy-lim/unikit-bridge rustra-src
 
 ### scriptca — 호스트 예제로 TypeScript 코어 살펴보기
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.
 
@@ -365,7 +365,7 @@ global.css · 앱 루트
 
 현재는 소스 기반 수동 연결이 필요합니다.
 
-npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.
+npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
 
 iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니다. 생성된 클라이언트를 연결한 뒤 개발 빌드에서 실제 Rust 호출을 확인합니다.
 
@@ -373,7 +373,7 @@ iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니�
 
 ### scriptca — 기존 앱에 TypeScript 코어 연결
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.
 
@@ -446,7 +446,7 @@ global.css · 앱 루트
 
 현재는 소스 기반 수동 연결이 필요합니다.
 
-npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.
+npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
 
 제품 저장소의 예제로 연결 구조를 먼저 확인합니다.
 
@@ -458,7 +458,7 @@ iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니�
 
 ### scriptca — 호스트 예제로 TypeScript 코어 살펴보기
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.
 
@@ -480,7 +480,7 @@ Tauri v2에서 React 프론트엔드를 선택하고 Tailwind CSS v4를 설정�
 
 [Tailwind CSS v4 · Vite 설정](https://tailwindcss.com/docs/installation/using-vite)
 
-React 앱에 Tailwind CSS v4가 설정되어 있어야 합니다. Vite에서는 `index.css`를 앱에서 불러오는지, Next.js에서는 `app/layout.tsx`가 `app/globals.css`를 불러오는지 확인하세요.
+Tailwind CSS v4가 필요합니다. Vite는 앱 진입점에서 `index.css`를, Next.js는 `app/layout.tsx`에서 `app/globals.css`를 불러오세요.
 
 앱 루트 · UI 패키지 설치
 
@@ -496,7 +496,7 @@ bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-re
 bunx shadcn@latest add https://ui.ll3.kr/r/theme.json
 ```
 
-Next.js에서만 Tailwind의 PostCSS 플러그인을 등록합니다. 기존 `postcss.config.*`가 있으면 플러그인만 추가하고 두 번째 설정 파일을 만들지 마세요.
+Next.js만 해당합니다. `postcss.config.*`가 있으면 새 파일을 만들지 말고 기존 설정에 플러그인을 추가하세요.
 
 Next.js 앱 루트 · PostCSS 설치
 
@@ -520,7 +520,7 @@ app/globals.css 또는 src/index.css
 @source "../node_modules/@unikit-bridge/ui/src";
 ```
 
-Next.js에서만 `next.config.ts`의 기존 설정 객체에 `transpilePackages` 항목을 추가합니다. 목록이 있다면 패키지 이름만 추가하세요.
+Next.js에서는 `next.config.ts`의 `transpilePackages`에 패키지를 추가하세요. 기존 목록은 유지합니다.
 
 next.config.ts · 설정 예시
 
@@ -565,7 +565,7 @@ bun run dev
 
 현재는 소스 기반 수동 연결이 필요합니다.
 
-npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.
+npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
 
 가이드의 crates.io 버전 의존성 대신 소스 체크아웃의 로컬 경로를 사용하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
 
@@ -573,7 +573,7 @@ npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge
 
 ### scriptca — 기존 앱에 TypeScript 코어 연결
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.
 
@@ -603,7 +603,7 @@ Tauri v2에서 React 프론트엔드를 선택하고 Tailwind CSS v4를 설정�
 
 [Tailwind CSS v4 · Vite 설정](https://tailwindcss.com/docs/installation/using-vite)
 
-React 앱에 Tailwind CSS v4가 설정되어 있어야 합니다. Vite에서는 `index.css`를 앱에서 불러오는지, Next.js에서는 `app/layout.tsx`가 `app/globals.css`를 불러오는지 확인하세요.
+Tailwind CSS v4가 필요합니다. Vite는 앱 진입점에서 `index.css`를, Next.js는 `app/layout.tsx`에서 `app/globals.css`를 불러오세요.
 
 앱 루트 · UI 패키지 설치
 
@@ -619,7 +619,7 @@ bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-re
 bunx shadcn@latest add https://ui.ll3.kr/r/theme.json
 ```
 
-Next.js에서만 Tailwind의 PostCSS 플러그인을 등록합니다. 기존 `postcss.config.*`가 있으면 플러그인만 추가하고 두 번째 설정 파일을 만들지 마세요.
+Next.js만 해당합니다. `postcss.config.*`가 있으면 새 파일을 만들지 말고 기존 설정에 플러그인을 추가하세요.
 
 Next.js 앱 루트 · PostCSS 설치
 
@@ -643,7 +643,7 @@ app/globals.css 또는 src/index.css
 @source "../node_modules/@unikit-bridge/ui/src";
 ```
 
-Next.js에서만 `next.config.ts`의 기존 설정 객체에 `transpilePackages` 항목을 추가합니다. 목록이 있다면 패키지 이름만 추가하세요.
+Next.js에서는 `next.config.ts`의 `transpilePackages`에 패키지를 추가하세요. 기존 목록은 유지합니다.
 
 next.config.ts · 설정 예시
 
@@ -688,7 +688,7 @@ bun run dev
 
 현재는 소스 기반 수동 연결이 필요합니다.
 
-npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.
+npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
 
 제품 저장소의 예제로 연결 구조를 먼저 확인합니다.
 
@@ -700,7 +700,7 @@ npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge
 
 ### scriptca — 호스트 예제로 TypeScript 코어 살펴보기
 
-npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.
+npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 
 소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.
 

@@ -52,16 +52,16 @@ const code = (title: string, value: string, lang = 'sh'): PlanBlock => ({ kind: 
 const link = (label: string, url: string): PlanBlock => ({ kind: 'link', label, url });
 
 const uiWeb: PlanBlock[] = [
-  text('React 앱에 Tailwind CSS v4가 설정되어 있어야 합니다. Vite에서는 `index.css`를 앱에서 불러오는지, Next.js에서는 `app/layout.tsx`가 `app/globals.css`를 불러오는지 확인하세요.'),
+  text('Tailwind CSS v4가 필요합니다. Vite는 앱 진입점에서 `index.css`를, Next.js는 `app/layout.tsx`에서 `app/globals.css`를 불러오세요.'),
   code('앱 루트 · UI 패키지 설치', 'bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-react react-hook-form@^7'),
   text('`components.json`이 없는 앱은 `bunx shadcn@latest init`으로 먼저 초기화합니다. 기존 앱에서는 CLI가 제안하는 스타일 변경을 적용하기 전에 확인하세요.'),
   code('앱 루트 · 테마 토큰 받기', 'bunx shadcn@latest add https://ui.ll3.kr/r/theme.json'),
-  text('Next.js에서만 Tailwind의 PostCSS 플러그인을 등록합니다. 기존 `postcss.config.*`가 있으면 플러그인만 추가하고 두 번째 설정 파일을 만들지 마세요.'),
+  text('Next.js만 해당합니다. `postcss.config.*`가 있으면 새 파일을 만들지 말고 기존 설정에 플러그인을 추가하세요.'),
   code('Next.js 앱 루트 · PostCSS 설치', 'bun add -d @tailwindcss/postcss postcss'),
   code('postcss.config.mjs · Next.js 예시', 'export default { plugins: { "@tailwindcss/postcss": {} } };', 'js'),
   text('전역 CSS에 아래 설정을 추가합니다. 이미 정의된 `dark` 변형은 중복해서 넣지 마세요. `@source`는 CSS 파일에서 `node_modules`까지의 상대 경로입니다. 아래 경로는 `app/globals.css` 또는 `src/index.css` 기준입니다.'),
   code('app/globals.css 또는 src/index.css', '@custom-variant dark (&:where(.dark, .dark *));\n@custom-variant web (&:where(:root, :root *));\n@source "../node_modules/@unikit-bridge/ui/src";', 'css'),
-  text('Next.js에서만 `next.config.ts`의 기존 설정 객체에 `transpilePackages` 항목을 추가합니다. 목록이 있다면 패키지 이름만 추가하세요.'),
+  text('Next.js에서는 `next.config.ts`의 `transpilePackages`에 패키지를 추가하세요. 기존 목록은 유지합니다.'),
   code('next.config.ts · 설정 예시', 'import type { NextConfig } from "next";\n\nconst config: NextConfig = {\n  transpilePackages: ["@unikit-bridge/ui"],\n};\nexport default config;', 'ts'),
   code('app/page.tsx 또는 src/App.tsx · 확인용 화면', '"use client";\n\nimport { Button, UnikitThemeProvider } from "@unikit-bridge/ui";\n\nexport default function Page() {\n  return (\n    <UnikitThemeProvider>\n      <Button>저장</Button>\n    </UnikitThemeProvider>\n  );\n}', 'tsx'),
   code('앱 루트 · 개발 서버 실행', 'bun run dev'),
@@ -82,7 +82,7 @@ const uiNative: PlanBlock[] = [
   link('UniKit UI 설치 문서', PRODUCT_DOCS.ui),
 ];
 
-const rustraAvailability = text('npm의 CLI는 게시됐지만 CLI가 생성하는 Cargo 의존성 `unikit-bridge`는 crates.io에 없습니다. `init --setup` 패키지 경로 대신 소스 예제나 수동 연결 가이드를 사용합니다.');
+const rustraAvailability = text('npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.');
 
 export function recommendedProduct(platform: PlatformId): ProductId {
   return platform === 'server' ? 'rustra' : 'ui';
@@ -126,10 +126,10 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
       return {
         status: 'source',
         title: 'Rust 계산기 예제로 시작',
-        summary: '저장소의 Node.js 예제가 로컬 Rust 바이너리를 호출합니다.',
+        summary: 'Node.js에서 Rust 덧셈 함수를 호출해 결과 42를 확인합니다.',
         blocks: [
           rustraAvailability,
-          text('Rust 툴체인, Node.js, Bun을 준비합니다. 아래 명령은 기존 앱이 아닌 예제 저장소에서 실행합니다.'),
+          text('준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.'),
           code('작업 디렉터리 · 소스 예제 실행', `git clone ${RUSTRA_SOURCE} rustra-src\n(cd rustra-src && bun install --frozen-lockfile --ignore-scripts && bun run build && bun run test:runtime:node)`),
           text('터미널에 `node runtime result: 42`가 표시되는지 확인합니다. Bun FFI 경로는 저장소의 `bun run test:runtime:bun`을 사용합니다.'),
           link('rustra 시작 가이드', PRODUCT_DOCS.rustra),
@@ -159,7 +159,7 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
   return {
     status: 'guide',
     title: browser ? (mode === 'new' ? '브라우저에서 WASM 예제 확인' : '기존 웹 앱에 WASM 코어 연결') : (mode === 'new' ? '호스트 예제로 TypeScript 코어 살펴보기' : '기존 앱에 TypeScript 코어 연결'),
-    summary: 'npm 미게시입니다. 실행 가능한 설치 명령 대신 공식 소스 예제와 연결 문서를 제공합니다.',
+    summary: 'npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.',
     blocks: [
       ...(browser ? [
         link('공식 브라우저 WASM 데모 열기', 'https://scriptca.ll3.kr/#demo'),

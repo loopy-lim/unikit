@@ -15,5 +15,5 @@ export function guideHref(page: 'setup' | 'mcp', selection: SetupSelection) {
 }
 
 export function setupPrompt({ platform, product, mode }: SetupSelection) {
-  return `UniKit 설치 플랜을 먼저 보여줘. 대상은 ${PLATFORM_LABELS[platform]}, 제품은 ${PRODUCT_LABELS[product]}, 프로젝트 상태는 ${PROJECT_MODE_LABELS[mode]}야. UniKit MCP에 projectMode 인자를 지원하는 서버가 연결되어 있으면 plan_setup({"platform":"${platform}","products":["${product}"],"projectMode":"${mode}"})을 사용하고, 아니면 https://unikit.ll3.kr/llms.txt에서 해당 절차를 찾아줘. 지원 여부와 전제 조건을 확인하고 파일 변경이나 명령 실행은 내가 승인하기 전에는 하지 마.`;
+  return `${PLATFORM_LABELS[platform]} · ${PROJECT_MODE_LABELS[mode]}: ${PRODUCT_LABELS[product]} 설치 절차와 전제 조건을 알려줘.\nplan_setup({"platform":"${platform}","products":["${product}"],"projectMode":"${mode}"})을 사용해. MCP가 없거나 projectMode를 지원하지 않으면 https://unikit.ll3.kr/llms.txt를 참고해.\n내 승인 전에는 파일을 바꾸거나 명령을 실행하지 마.`;
 }
