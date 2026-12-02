@@ -20,6 +20,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { registerStarter } from './starter';
 
 import {
   CATALOG_JSON,
@@ -329,6 +330,11 @@ server.tool(
 );
 
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.length) {
+    if (args.length !== 2 || args[0] !== '--starter-root') throw new Error('Usage: unikit-mcp [--starter-root /absolute/workspace/directory]');
+    registerStarter(server, args[1]);
+  }
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(

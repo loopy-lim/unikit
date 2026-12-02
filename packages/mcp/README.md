@@ -24,6 +24,10 @@ claude mcp add unikit-bridge -- npx -y @unikit-bridge/mcp
 
 Run `claude mcp list` to verify the connection. For other clients, run `npx -y @unikit-bridge/mcp` as a stdio server and verify that the tools appear in your client. If the installed server does not expose `projectMode`, refer to the portal's [`llms.txt`](https://unikit.ll3.kr/llms.txt) for the current recipes.
 
+## Starter CLI tools (opt-in)
+
+Start `npx -y @unikit-bridge/mcp@0.3.0 --starter-root /absolute/path/to/workspaces` with an existing trusted parent directory. `starter_new` and `starter_add` use `create-unikit@0.1.0` to preview the proposed files by default. In a client supporting form elicitation, `mode: "apply"` asks the user to confirm the command, target and files before writing. Without approval no changes are made. Neither tool installs dependencies, initializes Git, or forces an overwrite. Without `--starter-root` the server exposes only its original tools.
+
 ## Regenerate bundled data
 
 The sync reads sibling checkouts, so run it on a machine with the family repos side by side (`.../ll3/{unikit,unikit-ui,scriptca,rustra}`). CI never regenerates — it verifies the committed `src/data.ts` only (typecheck + smoke test against the bundled data):
