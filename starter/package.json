@@ -1,0 +1,28 @@
+{
+  "name": "create-unikit",
+  "version": "0.1.0",
+  "description": "Create and extend UniKit application workspaces",
+  "repository": { "type": "git", "url": "git+https://github.com/loopy-lim/unikit.git", "directory": "starter" },
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "engines": {
+    "node": "^22.18 || ^24.11 || >=26"
+  },
+  "bin": {
+    "create-unikit": "bin/create.mjs",
+    "unikit": "bin/starter.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "native",
+    "next",
+    "registry",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

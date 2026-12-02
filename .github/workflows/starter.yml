@@ -1,0 +1,38 @@
+name: Starter consumers
+on:
+  pull_request:
+    paths: ['starter/**', '.github/workflows/starter.yml']
+  schedule:
+    - cron: '27 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+      - run: npm test
+        working-directory: starter
+  consumers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+      - run: npm test
+        working-directory: starter
+        env:
+          UNIKIT_WEB_INTEGRATION: '1'
+          UNIKIT_NATIVE_E2E: '1'
+          UNIKIT_REGISTRY_LIVE: '1'

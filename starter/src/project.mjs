@@ -1,0 +1,205 @@
+import { json } from "./files.mjs";
+import { registryFiles } from "../registry/index.mjs";
+import { nextFiles } from "../next/index.mjs";
+import { nativeFiles } from "../native/index.mjs";
+import { platformFiles } from "./platforms.mjs";
+import { webFiles } from "../templates/web.mjs";
+
+export function slug(value) {
+  if (
+    typeof value !== "string" ||
+    !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value) ||
+    value.length > 80 ||
+    /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(value)
+  )
+    throw Error("Expected a lowercase kebab-case name (1–80 characters)");
+  return value;
+}
+export function validate(c) {
+  if (
+    !c ||
+    typeof c !== "object" ||
+    Object.keys(c).some(
+      (k) =>
+        ![
+          "schemaVersion",
+          "templateVersion",
+          "migrationVersion",
+          "name",
+          "toolchain",
+          "packageManager",
+          "platforms",
+          "ui",
+          "example",
+          "rustra",
+          "scriptca",
+          "features",
+          "libraries",
+          "layout",
+        ].includes(k),
+    )
+  )
+    throw Error("Invalid manifest fields");
+  slug(c.name);
+  if (
+    c.schemaVersion !== 1 ||
+    c.migrationVersion !== 1 ||
+    c.templateVersion !== "0.1.0"
+  )
+    throw Error("Unsupported manifest/template revision");
+  if (
+    !["vite", "vite-plus"].includes(c.toolchain) ||
+    !["npm", "bun"].includes(c.packageManager) ||
+    !["none", "unikit", "registry"].includes(c.ui) ||
+    typeof c.example !== "boolean" ||
+    !c.platforms ||
+    Object.entries(c.platforms).some(
+      ([k, v]) =>
+        !{
+          web: ["vite-react", "nextjs"],
+          mobile: ["expo"],
+          desktop: ["tauri"],
+        }[k]?.includes?.(v),
+    ) ||
+    ["rustra", "scriptca", "features"].some(
+      (k) => k in c && typeof c[k] !== "boolean",
+    ) ||
+    !c.platforms.web ||
+    (c.platforms.web === "nextjs" &&
+      (c.platforms.desktop || c.toolchain === "vite-plus")) ||
+    (c.libraries !== undefined &&
+      (!Array.isArray(c.libraries) ||
+        c.libraries.some((k) => !["query", "zustand", "zod"].includes(k)) ||
+        new Set(c.libraries).size !== c.libraries.length))
+  )
+    throw Error("Unsupported project configuration");
+  if (
+    c.layout !== undefined &&
+    (c.layout !== "existing" ||
+      c.ui !== "none" ||
+      c.platforms.web !== "vite-react" ||
+      c.platforms.desktop ||
+      c.example ||
+      c.features ||
+      c.libraries ||
+      c.toolchain !== "vite")
+  )
+    throw Error(
+      "Existing layouts support add mobile, rustra and scriptca only",
+    );
+  return c;
+}
+export function files(c) {
+  validate(c);
+  if (c.layout === "existing")
+    return {
+      ...platformFiles(c),
+      ...nativeFiles(c),
+      "unikit.config.json": json(c),
+    };
+  const scripts = Object.fromEntries(
+    ["dev", "build", "test", "check"].map((key) => [
+      key,
+      `cd apps/web && ${c.packageManager} run ${key}`,
+    ]),
+  );
+  const web =
+    c.platforms.web === "nextjs"
+      ? nextFiles(c)
+      : webFiles({ ...c, ui: c.ui === "registry" ? "unikit" : c.ui });
+  if (c.ui === "registry") Object.assign(web, registryFiles(c, web));
+  if (c.features || c.libraries?.length) {
+    const key = "packages/features/package.json";
+    const pkg = JSON.parse(
+      web[key] ??
+        json({
+          name: "@starter/features",
+          version: "0.0.0",
+          private: true,
+          type: "module",
+          exports: { "./*": "./src/*/index.ts" },
+          peerDependencies: { react: "^19.0.0" },
+        }),
+    );
+    for (const library of c.libraries ?? []) {
+      const [name, version] = {
+        query: ["@tanstack/react-query", "5.108.4"],
+        zustand: ["zustand", "5.1.0"],
+        zod: ["zod", "4.6.7"],
+      }[library];
+      (pkg.dependencies ??= {})[name] = version;
+    }
+    web[key] = json(pkg);
+    const app = JSON.parse(web["apps/web/package.json"]);
+    app.dependencies["@starter/features"] = "0.0.0";
+    web["apps/web/package.json"] = json(app);
+  }
+  return {
+    ...web,
+    ...platformFiles(c),
+    ...nativeFiles(c),
+    "package.json": json({
+      name: c.name,
+      private: true,
+      type: "module",
+      workspaces: ["apps/*", "packages/*"],
+      scripts,
+    }),
+    ".gitignore":
+      "node_modules/\ndist/\n.vite/\n" +
+      (c.platforms.web === "nextjs"
+        ? ".next/\nnext-env.d.ts\n*.tsbuildinfo\n"
+        : ""),
+    "README.md": `# ${c.name}\n\nRun \`${c.packageManager} install\`, then \`${c.packageManager} run dev\`. Run check, test and build before shipping. Commit the generated lockfile.\n`,
+    "AGENTS.md": `# ${c.name}\n\napps/web owns DOM rendering, routing, providers and browser APIs. ${c.example ? "The Notes feature owns business rules; inject storage at the app boundary." : "Add shared logic only when a feature needs it."} Keep feature imports on public entry points. Never import an app from shared code.\n\nUse unikit g feature chat, then unikit g component message --feature chat. Keep JSX out of domain functions. ${c.ui === "unikit" ? "Use @unikit-bridge/ui directly for universal components." : c.ui === "registry" ? "Use unikit ui add button for owned component source." : "Use semantic DOM for web UI; no UI library selected."} Handle unavailable platform capabilities explicitly. ${c.platforms.mobile ? "apps/mobile owns Expo Router and React Native UI. " : ""}${c.platforms.desktop ? "apps/desktop owns the Tauri shell; it bundles the web UI locally. " : ""}${c.rustra ? "Use native/rustra for the Rust core and official bridge codegen. " : ""}${c.scriptca ? "Use native/scriptca for bounded compiled compute only. " : ""}Do not introduce native dependencies without an enabled integration or edit generated bindings. Starter-created source belongs to the developer.\n\nVerify with ${c.packageManager} run check, test and build at the root.\n`,
+    "unikit.config.json": json(c),
+  };
+}
+const symbol = (name) =>
+  name
+    .split("-")
+    .map((x) => x[0].toUpperCase() + x.slice(1))
+    .join("");
+export function generate(kind, name, feature) {
+  slug(name);
+  if (feature !== undefined) slug(feature);
+  if (
+    ![
+      "module",
+      "feature",
+      "component",
+      "service",
+      "hook",
+      "screen",
+      "repository",
+    ].includes(kind)
+  )
+    throw Error(`Unsupported generator: ${kind}`);
+  const scope = feature ?? name,
+    base = `packages/features/src/${scope}`,
+    id = symbol(name);
+  if (kind === "feature" || kind === "module") {
+    if (feature) throw Error("--feature is only valid for feature members");
+    return {
+      [`${base}/${name}.module.ts`]: `export const ${id}Module = { id: '${name}' } as const;\n`,
+      [`${base}/index.ts`]: `export { ${id}Module } from './${name}.module';\n`,
+    };
+  }
+  if (kind === "component" || kind === "screen") {
+    const dir = kind === "screen" ? "screens" : "components";
+    return {
+      [`${base}/${dir}/${name}.tsx`]: `export function ${id}({ title }: { title: string }) {\n  return <${kind === "screen" ? "main" : "span"}>{title}</${kind === "screen" ? "main" : "span"}>;\n}\n`,
+    };
+  }
+  if (kind === "repository")
+    return {
+      [`${base}/${name}.repository.ts`]: `export interface ${id}Repository<T> {\n  findById(id: string): Promise<T | undefined>;\n}\n`,
+    };
+  if (kind === "hook")
+    return {
+      [`${base}/hooks/${name}.ts`]: `import { useState } from 'react';\n\nexport function use${id.replace(/^Use/, "")}<T>(initial: T) {\n  return useState(initial);\n}\n`,
+    };
+  return {
+    [`${base}/${name}.service.ts`]: `export function create${id}Service<T>(load: (id: string) => Promise<T>) {\n  return { load };\n}\n`,
+  };
+}
