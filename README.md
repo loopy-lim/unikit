@@ -18,6 +18,36 @@ UniKit Wide Hangul은 [도현체 원본 TTF](https://github.com/google/fonts/blo
 python scripts/build-heading-font.py DoHyeon-Regular.ttf
 ```
 
+## Expo와 Tauri에서 같은 편집기 보기
+
+홈의 **Expo + Tauri 함께 보기**를 누르면 [실제 실행 화면과 단계별 가이드](https://unikit.ll3.kr/setup?product=ui&platform=expo-tauri&mode=new)를 볼 수 있다. 예제는 포털이 아니라 [unikit-ui](https://github.com/loopy-lim/unikit-ui)에 있다. `apps/mobile`(Expo)과 `apps/desktop`(Tauri)이 `@unikit-bridge/ui/editor`를 공유하며, 문서는 각 앱에 따로 저장한다.
+
+Git, Bun, 호환되는 Node.js와 [Tauri의 OS별 준비물](https://v2.tauri.app/start/prerequisites/)을 설치한 뒤 실행한다.
+
+```sh
+git clone --depth 1 https://github.com/loopy-lim/unikit-ui.git
+cd unikit-ui
+bun install --frozen-lockfile
+bunx mprocs@0.9.6 --names Expo,Tauri "bun run --cwd apps/mobile start --go" "bun run --cwd apps/desktop tauri dev"
+```
+
+- **Expo:** 같은 Wi-Fi에서 [앱 SDK에 맞는 Expo Go](https://expo.dev/go)로 QR을 스캔한다. ‘새 문서’에 글을 쓰고 목록에서 다시 열어 확인한다.
+- **Tauri:** 첫 Rust 빌드 뒤 열린 창에서 `.md`를 저장하고 다시 연다. Vite를 별도로 시작할 필요는 없다. 1420 포트를 바꿀 때는 `apps/desktop/vite.config.ts`와 `apps/desktop/src-tauri/tauri.conf.json`의 `devUrl`을 맞춘다.
+- **종료와 진단:** mprocs 목록에서 `q`로 함께 종료한다. 한쪽만 재현하려면 루트에서 해당 따옴표 안의 명령만 실행한다. 기존 앱의 경로, 개발 빌드, 코어 연결은 설치 가이드의 ‘기존 앱에 추가’에서 확인한다.
+
+`public/screens/`의 캡처는 unikit-ui `58e9b59`의 Android Expo Go와 Linux Tauri 창이다. 브라우저 모형이나 실시간 기기 스트림이 아니다.
+
+### 같은 Rust 함수까지 확인하기 (Linux + Android)
+
+[실행 환경과 준비물](packages/mcp/README.md#rust-pair-runner)을 갖춘 뒤 x86_64 에뮬레이터를 켠다. 이 저장소 루트에서 아래 명령으로 로컬 MCP를 한 번 등록한다(Claude Code 예시). `emulator-5554`는 `adb devices`에 나온 번호로 바꾼다.
+
+```sh
+bun install --frozen-lockfile && bun run --cwd packages/mcp bundle
+claude mcp add unikit-rust-pair -- node "$PWD/packages/mcp/dist/index.js" --rust-pair emulator-5554
+```
+
+이제 **“Expo와 Tauri에서 같은 Rust 계산기를 실행하고 두 결과를 확인해 줘”**라고 요청한다. `run_rust_pair`가 설치 대상을 먼저 보여주고, 승인 후 `start` 한 번으로 두 앱을 빌드한다. `status`에서 두 호스트 모두 `addNumbers(42,58) = 100`이어야 `verified`다. 실패하면 중단된 단계와 빌드 로그 경로를 확인한다. 일반 MCP 연결은 그대로 읽기 전용이며, 이 예제는 Expo Go가 아닌 네이티브 APK를 사용한다.
+
 ## 구조
 
 - React 19 + Vite 6 + Tailwind v4, 빌드 없음 수준의 가벼운 정적 배포
@@ -28,7 +58,7 @@ python scripts/build-heading-font.py DoHyeon-Regular.ttf
 - `src/components/ProjectsSection.tsx` — 제품 비교. 기존 `/#architecture` 링크는 rustra와 scriptca 비교 목록으로 연결된다.
 - `src/components/McpSection.tsx` — MCP 클라이언트 연결과 첫 요청 예시.
 - `public/llms.txt` — 웹 플래너 및 MCP `plan_setup`과 같은 `packages/mcp/src/scenarios.ts`에서 생성한다. 레시피만 갱신하려면 `cd packages/mcp && bun run sync:recipes`를 실행한다.
-- `packages/mcp/` — `@unikit-bridge/mcp`: 제품군 MCP 서버(데이터 동봉형, 런타임
+- `packages/mcp/` — `@unikit-bridge/mcp`: 제품군 MCP 서버(기본 도구는 데이터 동봉형, 런타임
   네트워크 0). 형제 레포(unikit-ui·scriptca·rustra)의 레지스트리·llms.txt와
   포털 `src/site.ts`를 읽어 `packages/mcp`에서 `bun run sync:data`를 돌려
   `packages/mcp/src/data.ts`(레지스트리·문서 스냅샷)와 `public/llms.txt`를 재생성한다 —

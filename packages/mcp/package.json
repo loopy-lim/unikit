@@ -1,7 +1,7 @@
 {
   "name": "@unikit-bridge/mcp",
   "version": "0.3.0",
-  "description": "MCP server for the unikit-bridge family — search, inspect, and install UniKit UI (web + React Native) components, plan setup by platform (UI, rustra, scriptca), and read per-product docs. Bundles the registry snapshot, zero network at runtime.",
+  "description": "MCP server for the unikit-bridge family — search, inspect, and install UniKit UI (web + React Native) components, plan setup by platform (UI, rustra, scriptca), and read per-product docs. Offline by default, with opt-in Starter CLI and Linux/Android Rust demo runners.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -26,6 +26,7 @@
   },
   "files": [
     "dist",
+    "runner/rust_pair.py",
     "README.md",
     "LICENSE"
   ],
@@ -38,7 +39,7 @@
     "typecheck": "tsc --noEmit",
     "bundle": "bun build src/index.ts --target=node --outfile=dist/index.js && chmod +x dist/index.js",
     "build": "bun run sync:data && bun run bundle",
-    "smoke": "bun run bundle && bun scripts/smoke.ts && node --test scripts/starter.test.mjs",
+    "smoke": "bun run bundle && bun scripts/smoke.ts && node --test scripts/rust-pair.test.mjs scripts/starter.test.mjs",
     "prepack": "bun run build",
     "prepublishOnly": "tsc --noEmit"
   },

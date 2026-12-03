@@ -268,6 +268,21 @@ async function main() {
   check("plan_setup — Tauri는 스캐폴드 대신 로컬 소스 연결 안내", tauri.includes("extending/tauri-setup.md") &&
     tauri.includes("로컬 경로") && !tauri.includes("--host tauri"));
 
+  const pair = async (product: string, projectMode: string) => textOf(await request('tools/call', {
+    name: 'plan_setup', arguments: { platform: 'expo-tauri', products: [product], projectMode },
+  }));
+  const pairedExample = await pair('ui', 'new');
+  check('plan_setup — 같은 작업공간에서 Expo·Tauri 편집기 시작', pairedExample.includes('cd unikit-ui') &&
+    pairedExample.includes('--names Expo,Tauri "bun run --cwd apps/mobile start --go" "bun run --cwd apps/desktop tauri dev"'));
+  const pairedExisting = await pair('ui', 'existing');
+  check('plan_setup — 기존 앱은 복제 대신 각 호스트의 설치 가이드 사용', !pairedExisting.includes('git clone') &&
+    pairedExisting.includes('platform=native&mode=existing') && pairedExisting.includes('platform=tauri&mode=existing'));
+  for (const product of ['rustra', 'scriptca']) {
+    const pairedCore = await pair(product, 'new');
+    check(`plan_setup — ${product} 코어에는 두 호스트의 연결 경로 제공`, !pairedCore.includes('mprocs') &&
+      ['native', 'tauri'].every(platform => pairedCore.includes(`product=${product}&platform=${platform}&mode=new`)));
+  }
+
   const planBad = await request("tools/call", {
     name: "plan_setup",
     arguments: { platform: "no-such" },

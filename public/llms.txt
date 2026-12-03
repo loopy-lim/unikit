@@ -11,7 +11,7 @@
 claude mcp add unikit-bridge -- npx -y @unikit-bridge/mcp
 ```
 
-`projectMode`를 지원하는 MCP 서버에서는 `plan_setup({platform:"web", products:["ui"], projectMode:"existing"})`을 호출하세요. 해당 인자가 없으면 아래 레시피를 기준으로 요청하세요. MCP 서버는 플랜을 반환하며 설치를 실행하지 않습니다.
+`projectMode`를 지원하는 MCP 서버에서는 `plan_setup({platform:"web", products:["ui"], projectMode:"existing"})`을 호출하세요. 해당 인자가 없으면 아래 레시피를 기준으로 요청하세요. 기본 MCP 서버는 플랜만 반환합니다. 별도로 켠 실행 모드의 `run_rust_pair`만 Rust 계산기 예제를 빌드하고 실행합니다.
 
 ## UniKit 도입 플랜 — 브라우저 (Vite · Next.js)
 
@@ -707,6 +707,188 @@ npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.
 [데스크톱 (Tauri) 소스 예제](https://github.com/loopy-lim/scriptca/tree/main/examples/tauri-app)
 
 [scriptca 호스트 연결 문서](https://github.com/loopy-lim/scriptca/blob/main/docs/getting-started.md)
+
+## UniKit 도입 플랜 — Expo + Tauri 함께 실행
+
+기존 앱에 추가
+
+### UniKit UI — 기존 Expo·Tauri 앱을 나란히 실행하기
+
+UniKit Markdown은 편집기와 서식 도구를 공유합니다. 모바일 문서와 데스크톱 파일은 따로 저장하며 서로 동기화하지 않습니다.
+
+#### 실행 전 준비
+
+공식 예제에는 Git, Bun, Node.js(예: 24.3 이상인 24.x), Rust와 데스크톱 창을 열 수 있는 환경이 필요합니다. 휴대폰에는 `apps/mobile/package.json`의 Expo SDK와 호환되는 Expo Go를 설치하고 컴퓨터와 같은 Wi-Fi에 연결하세요.
+
+[Expo Go · SDK와 기기 선택](https://expo.dev/go)
+
+[Tauri v2 · OS별 필수 도구 (Linux WebKitGTK, Windows 빌드 도구 등)](https://v2.tauri.app/start/prerequisites/)
+
+#### 내 앱에서 실행하기
+
+[Expo에 UniKit UI 연결하기](https://unikit.ll3.kr/setup?product=ui&platform=native&mode=existing)
+
+[Tauri에 UniKit UI 연결하기](https://unikit.ll3.kr/setup?product=ui&platform=tauri&mode=existing)
+
+두 앱을 각각 실행할 수 있는 상태에서 시작하세요. 아래 명령의 `apps/mobile`과 `apps/desktop`은 공식 예제 경로입니다. 내 앱의 경로와 package.json 스크립트로 바꾸고, 개발 빌드가 필요한 앱은 `--go` 대신 설치한 개발 클라이언트를 사용하세요.
+
+워크스페이스 루트 · Expo와 Tauri 함께 시작
+
+```sh
+bunx mprocs@0.9.6 --names Expo,Tauri "bun run --cwd apps/mobile start --go" "bun run --cwd apps/desktop tauri dev"
+```
+
+Expo 로그의 QR을 스캔하세요. 데스크톱에서는 Rust 빌드가 끝나면 Tauri 창이 열립니다. 한쪽에서 실패하면 mprocs 목록에서 해당 로그를 선택하세요. 목록에서 `q`로 두 프로세스를 종료할 수 있습니다.
+
+#### 양쪽에서 저장 확인
+
+공식 예제 확인: Expo에서 ‘새 문서’를 열고 글을 입력한 뒤 목록으로 돌아가 다시 여세요. Tauri에서는 본문을 편집하고 ‘저장’으로 새 .md 파일을 만든 뒤 ‘열기’로 확인하세요.
+
+[모바일 · 편집 화면과 앱 내부 저장소](https://github.com/loopy-lim/unikit-ui/tree/main/apps/mobile)
+
+[데스크톱 · 파일 열기·저장과 Tauri 설정](https://github.com/loopy-lim/unikit-ui/tree/main/apps/desktop)
+
+#### 한쪽만 안 될 때
+
+QR 연결이 안 되면 같은 네트워크인지, Metro 포트(기본 8081)에 접근할 수 있는지 확인하세요. Tauri의 기본 포트는 1420입니다. 충돌 시 다른 프로젝트를 종료하지 말고 예제의 `vite.config.ts`와 `src-tauri/tauri.conf.json`의 `devUrl` 포트를 함께 바꾸세요.
+
+Linux에서 Tauri 창만 비어 있으면 먼저 Vite 주소를 브라우저에서 열어 보세요. 거기서 편집기가 보이면 프론트엔드 대신 WebKitGTK의 그래픽 설정을 점검하세요. Xvfb에서는 `WEBKIT_DISABLE_DMABUF_RENDERER=1`과 소프트웨어 렌더링으로 화면을 확인했습니다.
+
+로그를 분리하려면 mprocs를 종료한 뒤 워크스페이스 루트의 터미널 두 개에서 각각 실행하세요.
+
+터미널 A · Expo
+
+```sh
+bun run --cwd apps/mobile start --go
+```
+
+터미널 B · Tauri
+
+```sh
+bun run --cwd apps/desktop tauri dev
+```
+
+### rustra — rustra 코어를 두 호스트에 연결
+
+공유하는 것은 코어입니다. 모바일과 데스크톱의 네이티브 연결은 각각 준비해야 합니다.
+
+Expo Go에는 사용자 Rust 모듈을 넣을 수 없습니다. Expo 개발 빌드에는 생성된 네이티브 패키지를, Tauri에는 Rust 명령 핸들러를 연결하세요.
+
+#### 예제에서 같은 Rust 호출 확인
+
+Linux 데스크톱과 x86_64 Android 에뮬레이터가 있다면 실행 모드 MCP를 연결하세요. `run_rust_pair`의 `preview`로 설치 대상을 확인한 뒤 `start` 한 번으로 두 앱을 빌드합니다. `status`의 양쪽 결과가 모두 `addNumbers(42,58) = 100`인지 확인하세요. 이 도구는 내 앱을 변경하지 않습니다.
+
+[실행 모드 MCP 등록 · 준비물과 종료 방법](https://github.com/loopy-lim/unikit/tree/main/packages/mcp#rust-pair-runner)
+
+[Expo에 rustra 연결하기](https://unikit.ll3.kr/setup?product=rustra&platform=native&mode=existing)
+
+[Tauri에 rustra 연결하기](https://unikit.ll3.kr/setup?product=rustra&platform=tauri&mode=existing)
+
+각 호스트에서 같은 입력으로 코어를 호출해 반환값을 비교하세요. UniKit UI 편집기 예제는 이 코어들을 설치하거나 호출하지 않습니다.
+
+### scriptca — scriptca 코어를 두 호스트에 연결
+
+공유하는 것은 코어입니다. 모바일과 데스크톱의 네이티브 연결은 각각 준비해야 합니다.
+
+소스 예제를 기준으로 Expo 개발 빌드에는 config plugin과 네이티브 라이브러리를 연결하세요. Tauri 예제는 완성된 데스크톱 앱이 아니므로 앱에서 Rust 호출 경계도 구현해야 합니다.
+
+[Expo에 scriptca 연결하기](https://unikit.ll3.kr/setup?product=scriptca&platform=native&mode=existing)
+
+[Tauri에 scriptca 연결하기](https://unikit.ll3.kr/setup?product=scriptca&platform=tauri&mode=existing)
+
+각 호스트에서 같은 입력으로 코어를 호출해 반환값을 비교하세요. UniKit UI 편집기 예제는 이 코어들을 설치하거나 호출하지 않습니다.
+
+## UniKit 도입 플랜 — Expo + Tauri 함께 실행
+
+새 프로젝트로 시작
+
+### UniKit UI — 한 편집기를 모바일과 데스크톱에서 열기
+
+UniKit Markdown은 편집기와 서식 도구를 공유합니다. 모바일 문서와 데스크톱 파일은 따로 저장하며 서로 동기화하지 않습니다.
+
+#### 실행 전 준비
+
+공식 예제에는 Git, Bun, Node.js(예: 24.3 이상인 24.x), Rust와 데스크톱 창을 열 수 있는 환경이 필요합니다. 휴대폰에는 `apps/mobile/package.json`의 Expo SDK와 호환되는 Expo Go를 설치하고 컴퓨터와 같은 Wi-Fi에 연결하세요.
+
+[Expo Go · SDK와 기기 선택](https://expo.dev/go)
+
+[Tauri v2 · OS별 필수 도구 (Linux WebKitGTK, Windows 빌드 도구 등)](https://v2.tauri.app/start/prerequisites/)
+
+#### 예제 내려받고 실행하기
+
+작업 폴더 · UniKit UI 예제 준비
+
+```sh
+git clone --depth 1 https://github.com/loopy-lim/unikit-ui.git
+cd unikit-ui
+bun install --frozen-lockfile
+```
+
+워크스페이스 루트 · Expo와 Tauri 함께 시작
+
+```sh
+bunx mprocs@0.9.6 --names Expo,Tauri "bun run --cwd apps/mobile start --go" "bun run --cwd apps/desktop tauri dev"
+```
+
+Expo 로그의 QR을 스캔하세요. 데스크톱에서는 Rust 빌드가 끝나면 Tauri 창이 열립니다. 한쪽에서 실패하면 mprocs 목록에서 해당 로그를 선택하세요. 목록에서 `q`로 두 프로세스를 종료할 수 있습니다.
+
+#### 양쪽에서 저장 확인
+
+공식 예제 확인: Expo에서 ‘새 문서’를 열고 글을 입력한 뒤 목록으로 돌아가 다시 여세요. Tauri에서는 본문을 편집하고 ‘저장’으로 새 .md 파일을 만든 뒤 ‘열기’로 확인하세요.
+
+[모바일 · 편집 화면과 앱 내부 저장소](https://github.com/loopy-lim/unikit-ui/tree/main/apps/mobile)
+
+[데스크톱 · 파일 열기·저장과 Tauri 설정](https://github.com/loopy-lim/unikit-ui/tree/main/apps/desktop)
+
+#### 한쪽만 안 될 때
+
+QR 연결이 안 되면 같은 네트워크인지, Metro 포트(기본 8081)에 접근할 수 있는지 확인하세요. Tauri의 기본 포트는 1420입니다. 충돌 시 다른 프로젝트를 종료하지 말고 예제의 `vite.config.ts`와 `src-tauri/tauri.conf.json`의 `devUrl` 포트를 함께 바꾸세요.
+
+Linux에서 Tauri 창만 비어 있으면 먼저 Vite 주소를 브라우저에서 열어 보세요. 거기서 편집기가 보이면 프론트엔드 대신 WebKitGTK의 그래픽 설정을 점검하세요. Xvfb에서는 `WEBKIT_DISABLE_DMABUF_RENDERER=1`과 소프트웨어 렌더링으로 화면을 확인했습니다.
+
+로그를 분리하려면 mprocs를 종료한 뒤 워크스페이스 루트의 터미널 두 개에서 각각 실행하세요.
+
+터미널 A · Expo
+
+```sh
+bun run --cwd apps/mobile start --go
+```
+
+터미널 B · Tauri
+
+```sh
+bun run --cwd apps/desktop tauri dev
+```
+
+### rustra — rustra 코어를 두 호스트에 연결
+
+공유하는 것은 코어입니다. 모바일과 데스크톱의 네이티브 연결은 각각 준비해야 합니다.
+
+Expo Go에는 사용자 Rust 모듈을 넣을 수 없습니다. Expo 개발 빌드에는 생성된 네이티브 패키지를, Tauri에는 Rust 명령 핸들러를 연결하세요.
+
+#### 예제에서 같은 Rust 호출 확인
+
+Linux 데스크톱과 x86_64 Android 에뮬레이터가 있다면 실행 모드 MCP를 연결하세요. `run_rust_pair`의 `preview`로 설치 대상을 확인한 뒤 `start` 한 번으로 두 앱을 빌드합니다. `status`의 양쪽 결과가 모두 `addNumbers(42,58) = 100`인지 확인하세요. 이 도구는 내 앱을 변경하지 않습니다.
+
+[실행 모드 MCP 등록 · 준비물과 종료 방법](https://github.com/loopy-lim/unikit/tree/main/packages/mcp#rust-pair-runner)
+
+[Expo에 rustra 연결하기](https://unikit.ll3.kr/setup?product=rustra&platform=native&mode=new)
+
+[Tauri에 rustra 연결하기](https://unikit.ll3.kr/setup?product=rustra&platform=tauri&mode=new)
+
+각 호스트에서 같은 입력으로 코어를 호출해 반환값을 비교하세요. UniKit UI 편집기 예제는 이 코어들을 설치하거나 호출하지 않습니다.
+
+### scriptca — scriptca 코어를 두 호스트에 연결
+
+공유하는 것은 코어입니다. 모바일과 데스크톱의 네이티브 연결은 각각 준비해야 합니다.
+
+소스 예제를 기준으로 Expo 개발 빌드에는 config plugin과 네이티브 라이브러리를 연결하세요. Tauri 예제는 완성된 데스크톱 앱이 아니므로 앱에서 Rust 호출 경계도 구현해야 합니다.
+
+[Expo에 scriptca 연결하기](https://unikit.ll3.kr/setup?product=scriptca&platform=native&mode=new)
+
+[Tauri에 scriptca 연결하기](https://unikit.ll3.kr/setup?product=scriptca&platform=tauri&mode=new)
+
+각 호스트에서 같은 입력으로 코어를 호출해 반환값을 비교하세요. UniKit UI 편집기 예제는 이 코어들을 설치하거나 호출하지 않습니다.
 
 ## 제품별 설치 문서
 

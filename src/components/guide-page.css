@@ -11,6 +11,11 @@
 .guide-settings summary > span, .client-picker h2 { font-size: 1rem; font-weight: 750; }
 .guide-settings small { grid-column: 1 / -1; color: var(--hint); font-size: .875rem; }
 .guide-settings[open] small { display: none; }
+.recipe-blocks > h4 { margin-top: .75rem; font-size: 1.125rem; font-weight: 750; }
+.paired-screens { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .8rem; align-items: start; margin: 1.25rem 0; }
+.paired-screens a { display: block; border: 1px solid var(--border); }
+.paired-screens img { width: 100%; height: auto; }
+.paired-screens figcaption { margin-top: .45rem; color: var(--body-ink); font-size: .875rem; font-weight: 650; }
 .guide-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
 .client-picker ul { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 .75rem; margin-top: .65rem; }
 .client-picker a { display: flex; min-height: 2.75rem; justify-content: space-between; align-items: center; gap: .3rem; padding: .45rem .15rem; border-bottom: 1px solid var(--border); font-size: .9375rem; }

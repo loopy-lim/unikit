@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Menu } from 'lucide-react';
 import { GITHUB_URL, SECTIONS, SHELL } from './site';
 import { followSection, useNavigationHref } from './navigation';
+import { guideHref } from './guide-links';
 import { CommandPaletteTrigger } from './components/CommandPalette';
 import { McpSection } from './components/McpSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -59,7 +60,7 @@ function Hero() {
           <h1 className="site-display hero-title" data-section-heading tabIndex={-1}>웹과 모바일, 하나의 <span className="whitespace-nowrap">React UI</span></h1>
           <p className="hero-description">컴포넌트와 테마는 UniKit UI로 공유하고, Rust나 TypeScript로 작성한 코어는 앱에 연결하세요.</p>
           <div className="hero-actions">
-            <a href="/setup" className="site-focusable hero-primary">설치 가이드 <ArrowRight size={17} aria-hidden /></a>
+            <a href={guideHref('setup', { product: 'ui', platform: 'expo-tauri', mode: 'new' })} className="site-focusable hero-primary">Expo + Tauri 함께 보기 <ArrowRight size={17} aria-hidden /></a>
             <a href="#projects" onClick={followSection} className="site-focusable hero-secondary">제품 비교</a>
           </div>
         </div>

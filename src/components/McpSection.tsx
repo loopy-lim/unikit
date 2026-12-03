@@ -32,12 +32,13 @@ export function McpSection() {
         <li><h3>연결 확인</h3><p>{client.verify}</p></li>
         <li id="first-request"><h3 data-section-heading tabIndex={-1}>첫 요청</h3>
           <CodeBlock title="채팅에 붙여넣기" code={setupPrompt(selection)} wrap />
+          {selection.platform === 'expo-tauri' && selection.product === 'rustra' && <p>위 기본 연결은 읽기 전용입니다. 두 앱을 직접 빌드하려면 <a className="site-focusable underline" href={`${MCP_PACKAGE.repoUrl}#rust-pair-runner`}>실행 모드 등록과 준비물</a>을 확인하세요.</p>}
           {fromGuide && <a className="detail-link site-focusable" href={guideHref('setup', selection)}><ArrowLeft size={16} aria-hidden />선택한 설치 가이드로</a>}
         </li>
       </ol>
       <div className="mcp-disclosures"><details>
         <summary className="site-focusable">사용 가능한 도구 {MCP_TOOLS.length}개 <ChevronDown size={16} aria-hidden /></summary>
-        <p>설치된 서버에 projectMode 인자가 없으면 최신 절차는 <a className="site-focusable underline" href="/llms.txt">llms.txt</a>에서 확인하세요.</p>
+        <p>설치된 서버에 선택한 플랫폼이나 projectMode 인자가 없으면 최신 절차는 <a className="site-focusable underline" href="/llms.txt">llms.txt</a>에서 확인하세요.</p>
         <ul className="mcp-tools">{MCP_TOOLS.map(tool => <li key={tool.name}><code className="site-mono">{tool.name} {tool.params}</code><p>{tool.description}</p></li>)}</ul>
       </details></div>
       <div className="mcp-links"><a className="detail-link site-focusable" href="/llms.txt">MCP 없이 설치 문서 보기</a><a className="detail-link site-focusable" href={MCP_PACKAGE.url}>npm 패키지 <ArrowUpRight size={16} aria-hidden /></a><a className="detail-link site-focusable" href={MCP_PACKAGE.repoUrl}>GitHub <ArrowUpRight size={16} aria-hidden /></a></div>

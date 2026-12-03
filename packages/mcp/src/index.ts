@@ -3,12 +3,12 @@
  * @unikit-bridge/mcp — unikit-bridge 제품군 MCP 서버(stdio).
  *
  * 정적 데이터 번들 방식: UniKit UI 레지스트리 카탈로그·아이템 전문·제품별
- * llms.txt를 src/data.ts로 동봉해 런타임 네트워크 접근이 0이에요. 데이터는 npm
+ * llms.txt를 src/data.ts로 동봉해 기본 도구는 네트워크 접근이 없어요. 데이터는 npm
  * 게시 주기에 맞춰 갱신돼요(포털 저장소에서 bun run sync:data 재생성 ·
  * ui.ll3.kr/r/<name>.json과 동일 원천). 서버 소스는 제품군 포털 저장소
  * (github.com/loopy-lim/unikit)의 packages/mcp에 있어요.
  *
- * 도구 5종:
+ * 기본 도구 5종:
  *   search_items         — UniKit UI 레지스트리 이름·제목·설명 검색(빈 쿼리 = 전체)
  *   view_item            — 아이템 전문(files[].content 포함) + 설치 명령
  *   get_install_command  — npm 모드 · 소스 복사(shadcn CLI) 모드 설치 명령 생성
@@ -20,6 +20,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { registerRustPair } from './rust-pair';
 import { registerStarter } from './starter';
 
 import {
@@ -262,7 +263,7 @@ server.tool(
   "plan_setup",
   "UniKit 제품별 설치 절차를 안내합니다. 제품과 플랫폼에 따라 설치 명령, 소스 예제, 수동 연결 가이드 또는 지원하지 않는 조합을 구분합니다.",
   {
-    platform: z.enum(PLATFORMS).describe("web(브라우저), server(Node.js·Bun), native(Expo·React Native), tauri"),
+    platform: z.enum(PLATFORMS).describe("web(브라우저), server(Node.js·Bun), native(Expo·React Native), tauri, expo-tauri(모바일과 데스크톱 함께 실행)"),
     products: z.array(z.enum(ALL_PRODUCTS)).optional().describe("도입할 제품 목록. 생략하면 세 제품의 지원 여부와 절차를 표시합니다."),
     projectMode: z.enum(PROJECT_MODES).optional().describe("existing(기존 앱, 기본값) 또는 new(새 프로젝트나 소스 예제)"),
   },
@@ -331,9 +332,14 @@ server.tool(
 
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length) {
-    if (args.length !== 2 || args[0] !== '--starter-root') throw new Error('Usage: unikit-mcp [--starter-root /absolute/workspace/directory]');
-    registerStarter(server, args[1]);
+  const seen = new Set<string>();
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i], value = args[i + 1];
+    if (!value || seen.has(flag)) throw new Error(`Missing value or repeated option: ${flag}`);
+    seen.add(flag);
+    if (flag === '--starter-root') registerStarter(server, value);
+    else if (flag === '--rust-pair') registerRustPair(server, value);
+    else throw new Error('사용법: unikit-mcp [--starter-root 절대경로] [--rust-pair emulator-번호]');
   }
   const transport = new StdioServerTransport();
   await server.connect(transport);

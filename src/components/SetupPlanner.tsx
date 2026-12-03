@@ -9,7 +9,7 @@ import { chooseSetup, usePageSearch } from '../navigation';
 import { CodeBlock, CopyButton } from './CopyButton';
 import { GuidePage } from './GuidePage';
 
-const SHORT_PLATFORM: Record<PlatformId, string> = { web: '브라우저', server: 'Node.js · Bun', native: 'React Native', tauri: 'Tauri' };
+const SHORT_PLATFORM: Record<PlatformId, string> = { web: '브라우저', server: 'Node.js · Bun', native: 'Expo · RN', tauri: 'Tauri', 'expo-tauri': 'Expo + Tauri' };
 const STATUS_LABELS = { published: 'npm 설치', source: '소스에서 실행', guide: '수동 연결', unavailable: '지원하지 않는 조합' };
 
 function Choices<T extends string>({ legend, options, value, labels, onChange }: {
@@ -60,8 +60,13 @@ export function SetupPlanner() {
         {recipe.status !== 'unavailable' && <div className="guide-actions"><CopyButton key={summary} text={renderPlan(platform, [product], mode)} label="설치 플랜 복사" />
           <a className="detail-link site-focusable" href={guideHref('mcp', selection)}>AI에 요청 <ArrowRight size={16} aria-hidden /></a></div>}
       </div>
+      {platform === 'expo-tauri' && product === 'ui' && <div className="paired-screens" aria-label="UniKit Markdown 실행 화면" role="group">
+        <figure><a className="site-focusable" href="/screens/expo-markdown.webp"><img src="/screens/expo-markdown.webp" width={780} height={1440} alt="Expo Go에서 연 UniKit Markdown 편집 화면 확대" /></a><figcaption>Expo · Android</figcaption></figure>
+        <figure><a className="site-focusable" href="/screens/tauri-markdown.webp"><img src="/screens/tauri-markdown.webp" width={1080} height={720} alt="Tauri 창에서 연 UniKit Markdown 편집 화면 확대" /></a><figcaption>Tauri · Linux</figcaption></figure>
+      </div>}
       <div className="recipe-blocks" key={summary}>
         {recipe.blocks.map((block, index) => {
+          if (block.kind === 'heading') return <h4 key={index}>{block.text}</h4>;
           if (block.kind === 'code') return <CodeBlock key={index} className="guide-code" title={block.title} lang={block.lang} code={block.code} defaultWrap />;
           if (block.kind === 'link') return <a key={index} className="site-focusable detail-link" href={block.url}><BookOpen size={16} aria-hidden />{block.label}<ArrowUpRight size={16} aria-hidden /></a>;
           return <p key={index}>{block.text.split(/(`[^`]+`)/g).map((part, i) => part.startsWith('`') ? <code key={i} className="inline-code site-mono">{part.slice(1, -1)}</code> : part)}</p>;
