@@ -67,9 +67,10 @@ export const MCP_TOOLS = [
 ];
 
 export const SECTIONS = [
-  { id: 'projects', href: '/#projects', label: '제품', keywords: ['projects', 'ui', 'rustra', 'scriptca'] },
-  { id: 'architecture', href: '/#architecture', label: '코어 비교', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
+  { id: 'proof', href: '/#proof', label: '실행 화면', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷'] },
+  { id: 'projects', href: '/#projects', label: '제품 비교', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품'] },
+  { id: 'architecture', href: '/#architecture', label: '코어 선택', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
+  { id: 'quickstart', href: '/#quickstart', label: '빠른 시작', keywords: ['quickstart', 'install', 'cli', '시작'] },
   { id: 'setup', href: '/setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
-  { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude'] },
-  { id: 'demo', href: '/#demo', label: '제품 예제', keywords: ['demo', '예제'] },
+  { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude', 'mcp'] },
 ] as const;

@@ -25,7 +25,8 @@ import { CommandPalette } from './CommandPalette';
 export type SiteThemePreset = 'zinc' | 'blue' | 'emerald' | 'amber';
 export type SiteRadius = '0rem' | '0.3rem' | '0.5rem' | '0.75rem' | '1rem';
 
-const PRESET_ORDER: SiteThemePreset[] = ['zinc', 'blue', 'emerald', 'amber'];
+const PRESET_ORDER: SiteThemePreset[] = ['emerald', 'zinc', 'blue', 'amber'];
+const DEFAULT_PRESET: SiteThemePreset = 'emerald';
 
 const PRESET_META: Record<SiteThemePreset, { label: string; swatchHsl: string }> = {
   zinc: { label: 'Zinc', swatchHsl: '240 5.9% 10%' },
@@ -86,7 +87,7 @@ function getTokensForPreset(preset: SiteThemePreset, scheme: 'light' | 'dark') {
 function applyRootTokens(preset: SiteThemePreset, radius: SiteRadius, scheme: 'light' | 'dark') {
   if (typeof document === 'undefined') return;
   const rootStyle = document.documentElement.style;
-  if (preset === 'zinc' && radius === '0.5rem') {
+  if (preset === DEFAULT_PRESET && radius === '0.5rem') {
     for (const key of TOKEN_KEYS) {
       rootStyle.removeProperty(key);
     }
@@ -100,7 +101,7 @@ function applyRootTokens(preset: SiteThemePreset, radius: SiteRadius, scheme: 'l
 
 function SiteThemeBridge({ children }: { children: ReactNode }) {
   const { colorScheme, setColorScheme, toggleColorScheme } = useUnikitTheme();
-  const [preset, setPresetState] = useState<SiteThemePreset>('zinc');
+  const [preset, setPresetState] = useState<SiteThemePreset>(DEFAULT_PRESET);
   const [radius, setRadiusState] = useState<SiteRadius>('0.5rem');
   const [commandOpen, setCommandOpen] = useState(false);
 
@@ -153,7 +154,7 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
   }, []);
 
   const resetTheme = useCallback(() => {
-    setPreset('zinc');
+    setPreset(DEFAULT_PRESET);
     setRadius('0.5rem');
   }, [setPreset, setRadius]);
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Search, X } from 'lucide-react';
+import { Kbd } from '@unikit-bridge/ui';
 import { followSection, useNavigationHref } from '../navigation';
 import { PROJECTS, SECTIONS } from '../site';
 import { useSiteTheme } from './site-theme';
@@ -15,7 +16,7 @@ export function CommandPaletteTrigger() {
     <button type="button" onClick={() => setCommandOpen(true)} aria-label="빠른 탐색 열기" aria-keyshortcuts="Control+K Meta+K" className="site-focusable command-trigger">
       <Search className="size-4" aria-hidden />
       <span className="hidden sm:inline">검색</span>
-      <kbd className="hidden xl:inline" aria-hidden>{shortcut}</kbd>
+      <Kbd className="hidden xl:inline-flex">{shortcut}</Kbd>
     </button>
   );
 }

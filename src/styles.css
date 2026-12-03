@@ -20,7 +20,7 @@
 @custom-variant web (&:where(:root, :root *));
 @source '../node_modules/@unikit-bridge/ui/src';
 
-/* UniKit design tokens — default zinc preset (WCAG-verified in @unikit-bridge/ui lightTokens / darkTokens). */
+/* UniKit design tokens — official emerald preset (WCAG-verified in @unikit-bridge/ui themePresets.emerald). */
 :root {
   --background: hsl(0 0% 100%);
   --foreground: hsl(240 10% 3.9%);
@@ -28,8 +28,8 @@
   --card-foreground: hsl(240 10% 3.9%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(240 10% 3.9%);
-  --primary: hsl(240 5.9% 10%);
-  --primary-foreground: hsl(0 0% 98%);
+  --primary: hsl(162.9 93.5% 24.3%);
+  --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(240 4.8% 95.9%);
   --secondary-foreground: hsl(240 5.9% 10%);
   --muted: hsl(240 4.8% 95.9%);
@@ -40,7 +40,7 @@
   --destructive-foreground: hsl(0 0% 98%);
   --border: hsl(240 5.9% 90%);
   --input: hsl(240 5.9% 90%);
-  --ring: hsl(240 5.9% 10%);
+  --ring: hsl(162.9 93.5% 24.3%);
   --radius: 0.5rem;
 
   /* 구문 강조(GitHub 라이트 계열) */
@@ -59,8 +59,8 @@
   --card-foreground: hsl(0 0% 98%);
   --popover: hsl(240 10% 3.9%);
   --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(0 0% 98%);
-  --primary-foreground: hsl(240 5.9% 10%);
+  --primary: hsl(160.1 84.1% 39.4%);
+  --primary-foreground: hsl(240 10% 3.9%);
   --secondary: hsl(240 3.7% 15.9%);
   --secondary-foreground: hsl(0 0% 98%);
   --muted: hsl(240 3.7% 15.9%);
@@ -71,7 +71,7 @@
   --destructive-foreground: hsl(0 0% 98%);
   --border: hsl(240 3.7% 15.9%);
   --input: hsl(240 3.7% 15.9%);
-  --ring: hsl(240 4.9% 83.9%);
+  --ring: hsl(160.1 84.1% 39.4%);
 
   /* 구문 강조(GitHub 다크 계열) */
   --syn-keyword: hsl(6 100% 72%);
@@ -83,8 +83,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Syne', 'UniKit Wide Hangul', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Syne', 'Public Sans', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --color-background: var(--background);
