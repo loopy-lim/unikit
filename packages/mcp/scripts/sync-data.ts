@@ -37,9 +37,24 @@ const REPO_DIRS: Record<string, string> = {
   rustra: "rustra",
 };
 
+function resolveRepoDir(id: string): string {
+  const dir = REPO_DIRS[id];
+  if (!dir) return "";
+  if (id === "ui" && process.env.UNIKIT_UI_DIR) {
+    return path.resolve(process.env.UNIKIT_UI_DIR);
+  }
+  const candidates = [
+    path.join(LL3_ROOT, dir),
+    path.resolve(LL3_ROOT, "..", "ll3", dir),
+  ];
+  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0];
+}
+
+const UNIKIT_UI_ROOT = resolveRepoDir("ui");
+
 /** ui.ll3.kr/r/<name>.json 과 같은 원천에서 아이템을 로드한다 */
 const options: LoadRegistryOptions = {
-  cwd: path.join(LL3_ROOT, "unikit-ui", "packages", "unikit"),
+  cwd: path.join(UNIKIT_UI_ROOT, "packages", "unikit"),
 };
 
 /**
@@ -108,12 +123,11 @@ async function main() {
 
   const products: unknown[] = [];
   const docs: Record<string, string> = {};
-  const usagePath = path.join(LL3_ROOT, "unikit-ui", "docs", "components.md");
+  const usagePath = path.join(UNIKIT_UI_ROOT, "docs", "components.md");
   const usage = parseComponentUsage(readFileSync(usagePath, "utf8"));
   for (const project of PROJECTS) {
-    const llmsPath = REPO_DIRS[project.id]
-      ? path.join(LL3_ROOT, REPO_DIRS[project.id], "llms.txt")
-      : "";
+    const repoDir = resolveRepoDir(project.id);
+    const llmsPath = repoDir ? path.join(repoDir, "llms.txt") : "";
     const available = Boolean(llmsPath) && existsSync(llmsPath);
     products.push({
       id: project.id,
