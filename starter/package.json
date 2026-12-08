@@ -17,6 +17,7 @@
     "src",
     "templates",
     "native",
+    "ota",
     "next",
     "registry",
     "docs",

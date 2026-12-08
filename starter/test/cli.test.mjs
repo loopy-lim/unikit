@@ -42,6 +42,7 @@ test("dry-run has the same file plan, no directory, git or install", (t) => {
     "node_modules",
     "apps/mobile",
     "apps/desktop",
+    "apps/nsh",
     "native",
     "packages",
   ])
@@ -67,7 +68,7 @@ test("incremental composition protects edits, supports scoped members and detect
   );
   assert.equal(call(app, ["info"]).ui, "none");
   writeFileSync(ui, before);
-  for (const a of ["ui", "mobile", "desktop", "rustra", "scriptca"]) {
+  for (const a of ["ui", "mobile", "desktop", "nsh", "rustra", "scriptca"]) {
     call(app, ["add", a, "--skip-install"]);
     assert.deepEqual(call(app, ["add", a, "--skip-install"]).files, []);
   }

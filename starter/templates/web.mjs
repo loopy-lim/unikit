@@ -4,7 +4,7 @@ const source = (name) =>
   readFileSync(new URL(`./web/${name}.tpl`, import.meta.url), "utf8");
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
-export function webFiles({ toolchain, example, ui }) {
+export function webFiles({ toolchain, example, ui, updater }) {
   const plus = toolchain === "vite-plus";
   const kit = ui === "unikit";
   const dependencies = { react: "19.3.1", "react-dom": "19.3.1" };
@@ -17,6 +17,12 @@ export function webFiles({ toolchain, example, ui }) {
       "tailwind-merge": "^3.0.0",
       "lucide-react": "^1.71.0",
       "react-hook-form": "^7.0.0",
+    });
+  if (updater)
+    Object.assign(dependencies, {
+      "@tauri-apps/api": "2.13.0",
+      "@tauri-apps/plugin-process": "2.4.0",
+      "@tauri-apps/plugin-updater": "2.14.1",
     });
   const devDependencies = {
     "@types/react": "^19.3.0",
@@ -97,5 +103,39 @@ export function webFiles({ toolchain, example, ui }) {
         'export default { plugins: { "@tailwindcss/postcss": {} } };\n',
       "apps/web/src/unikit.css": source("unikit.css"),
     });
+  if (updater)
+    files["apps/web/src/updater.ts"] =
+      `import { isTauri } from "@tauri-apps/api/core";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
+
+export type UpdateCheck =
+  | { available: false }
+  | { available: true; version: string; notes?: string; date?: string };
+
+/** Asks the updates worker about a release newer than the running build. Does nothing outside the desktop shell. */
+export async function checkForUpdates(): Promise<UpdateCheck> {
+  if (!isTauri()) return { available: false };
+  const update = await check();
+  return update
+    ? { available: true, version: update.version, notes: update.body, date: update.date }
+    : { available: false };
+}
+
+/** Downloads, verifies against the embedded public key, installs, then relaunches. Resolves false when nothing is available. */
+export async function installUpdate(onProgress?: (percent: number | null) => void): Promise<boolean> {
+  const update = await check();
+  if (!update) return false;
+  let received = 0;
+  let total: number | null = null;
+  await update.downloadAndInstall((event) => {
+    if (event.event === "Started") total = event.data.contentLength ?? null;
+    if (event.event === "Progress") received += event.data.chunkLength;
+    if (event.event !== "Finished") onProgress?.(total ? Math.round((received / total) * 100) : null);
+  });
+  await relaunch();
+  return true;
+}
+`;
   return files;
 }

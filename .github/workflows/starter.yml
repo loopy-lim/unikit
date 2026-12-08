@@ -36,3 +36,4 @@ jobs:
           UNIKIT_WEB_INTEGRATION: '1'
           UNIKIT_NATIVE_E2E: '1'
           UNIKIT_REGISTRY_LIVE: '1'
+          UNIKIT_OTA_E2E: '1'

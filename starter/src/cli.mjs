@@ -1,9 +1,18 @@
 import { parseArgs } from "node:util";
-import { spawnSync } from "node:child_process";
 import { realpathSync, readFileSync, readdirSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { resolve } from "node:path";
-import { plan, apply, json, projectRoot, readProject, stat } from "./files.mjs";
+import {
+  plan,
+  apply,
+  json,
+  projectRoot,
+  readProject,
+  result,
+  run,
+  stat,
+} from "./files.mjs";
+import { otaKeys, PLACEHOLDER_PUBKEY } from "../ota/index.mjs";
 import { uiAdd } from "../registry/index.mjs";
 import { transition } from "./transition.mjs";
 import { adopt } from "./adopt.mjs";
@@ -11,13 +20,16 @@ import { resourceFiles } from "./resource.mjs";
 import { files, generate, slug, validate } from "./project.mjs";
 
 const help = `create-unikit [name] | unikit new [name]
-  --toolchain vite|vite-plus --web vite|next [--libraries query,zustand,zod] [--mobile expo] [--desktop tauri] --package-manager npm|bun --ui none|unikit|registry
+  --toolchain vite|vite-plus --web vite|next [--libraries query,zustand,zod] [--mobile expo] [--desktop tauri] [--nsh]
+  [--ota-url https://updates.example.com] --package-manager npm|bun --ui none|unikit|registry
   [--bridge rustra] [--scriptca] --example | --no-example --config <manifest.json> --skip-git --skip-install
-unikit add ui|mobile|desktop|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus
+unikit add ui|mobile|desktop|nsh|ota --url https://updates.example.com|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus
+unikit ota keys [tauri|nsh] [--force] | deploy | publish|list|activate expo|tauri|nsh [--platform android|ios] [--channel NAME] [--build N] [--id ID] [--notes TEXT] [--dry-run]
 unikit generate|g feature|module|component|screen|hook|service|repository|resource|query|store NAME [--feature NAME]
-unikit ui add button\nunikit init | info | config | doctor | codegen [rustra|scriptca]\nunikit dev|build [web|mobile|desktop] | test | check
+unikit ui add button\nunikit init | info | config | doctor | codegen [rustra|scriptca]\nunikit dev|build [web|mobile|desktop|nsh] | test | check
   --dry-run --no-interactive --json; --force permits overwriting conflicting template files`;
 const bools = [
+  "nsh",
   "scriptca",
   "skip-git",
   "skip-install",
@@ -27,6 +39,8 @@ const bools = [
   "json",
   "example",
   "no-example",
+  "no-activate",
+  "skip-export",
   "help",
 ];
 const strings = [
@@ -40,18 +54,17 @@ const strings = [
   "ui",
   "feature",
   "config",
+  "ota-url",
+  "url",
+  "platform",
+  "channel",
+  "dir",
+  "notes",
+  "version",
+  "build",
+  "arch",
+  "id",
 ];
-function run(program, args, cwd, machine) {
-  const r = spawnSync(program, args, {
-    cwd,
-    stdio: machine ? ["inherit", 2, 2] : "inherit",
-    shell: process.platform === "win32" && program === "npm",
-  });
-  if (r.error || r.status !== 0)
-    throw Error(
-      `${program} ${args.join(" ")} failed: ${r.error?.message ?? r.status ?? r.signal}`,
-    );
-}
 async function newConfig(name, v) {
   const seed = v.config
     ? validate(JSON.parse(readFileSync(v.config, "utf8")))
@@ -118,6 +131,19 @@ async function newConfig(name, v) {
       )
         extras[key] = adapter;
     }
+    if (
+      await yes(
+        "Include NSH native app? yes / no",
+        v.nsh || extras.nsh ? "yes" : undefined,
+        false,
+      )
+    )
+      extras.nsh = "nsh";
+    const otaUrl = await get(
+      "OTA updates origin (https://host, blank to skip)",
+      v["ota-url"] ?? seed.ota?.url,
+      "",
+    );
     const rustra = await yes(
       "Include Rustra native consumer? yes / no",
       v.bridge || seed.rustra ? "yes" : undefined,
@@ -133,6 +159,7 @@ async function newConfig(name, v) {
       ...(libraries.length && { libraries }),
       ...(rustra && { rustra }),
       ...(scriptca && { scriptca }),
+      ...(otaUrl && { ota: { url: otaUrl } }),
       schemaVersion: 1,
       templateVersion: "0.1.0",
       migrationVersion: 1,
@@ -203,6 +230,7 @@ export async function main(args) {
         "scriptca",
         "mobile",
         "desktop",
+        "nsh",
         "config",
         "package-manager",
         "web",
@@ -212,8 +240,22 @@ export async function main(args) {
         "no-example",
         "skip-install",
         "skip-git",
+        "ota-url",
       ],
-      add: ["skip-install", "force", "ui"],
+      add: ["skip-install", "force", "ui", "url"],
+      ota: [
+        "force",
+        "skip-export",
+        "no-activate",
+        "platform",
+        "channel",
+        "dir",
+        "notes",
+        "version",
+        "build",
+        "arch",
+        "id",
+      ],
       migrate: ["toolchain", "skip-install", "force"],
       generate: ["feature", "force", "skip-install"],
       g: ["feature", "force", "skip-install"],
@@ -223,9 +265,16 @@ export async function main(args) {
       ![
         "no-interactive",
         "json",
-        ...(["ui", "new", "init", "add", "migrate", "generate", "g"].includes(
-          command,
-        )
+        ...([
+          "ui",
+          "new",
+          "init",
+          "add",
+          "migrate",
+          "generate",
+          "g",
+          "ota",
+        ].includes(command)
           ? ["dry-run"]
           : []),
         ...allowed,
@@ -263,6 +312,7 @@ export async function main(args) {
         "migrate",
         "g",
         "generate",
+        "ota",
       ].includes(command)
     )
       throw Error(`Unsupported command: ${command}`);
@@ -271,6 +321,49 @@ export async function main(args) {
     c = validate(JSON.parse(raw));
     if (command === "ui" && parts.length === 2 && parts[0] === "add")
       return out(await uiAdd(root, c, parts[1], v));
+    if (command === "ota") {
+      const [action, target] = parts;
+      if (!c.ota)
+        throw Error("Run unikit add ota --url https://<origin> first");
+      if (
+        action === "keys" &&
+        (parts.length === 1 ||
+          (parts.length === 2 && ["tauri", "nsh"].includes(target)))
+      )
+        return out(
+          otaKeys(root, c, { force: v.force, target }, machine),
+        );
+      const managed = ["publish", "list", "activate"].includes(action);
+      if (
+        !(action === "deploy" && parts.length === 1) &&
+        !(managed && parts.length === 2 && ["expo", "tauri", "nsh"].includes(target))
+      )
+        throw Error(
+          "Expected unikit ota keys [tauri|nsh], deploy, or publish|list|activate expo|tauri|nsh",
+        );
+      const pass = [];
+      for (const key of [
+        "platform",
+        "channel",
+        "dir",
+        "notes",
+        "version",
+        "build",
+        "arch",
+        "id",
+      ])
+        if (v[key] !== undefined) pass.push(`--${key}`, v[key]);
+      for (const key of ["skip-export", "no-activate", "dry-run"])
+        if (v[key]) pass.push(`--${key}`);
+      const args = ["run", action, "--", ...(managed ? [target] : []), ...pass];
+      if (!managed || !machine)
+        return run(c.packageManager, args, resolve(root, "updates"), machine);
+      return out(
+        result(
+          run(c.packageManager, args, resolve(root, "updates"), false, true),
+        ),
+      );
+    }
     if (["info", "config"].includes(command) && !parts.length) return out(c);
     if (command === "doctor" && !parts.length) {
       const expectedFiles = files(c);
@@ -285,6 +378,27 @@ export async function main(args) {
         ).workspaces?.includes("apps/*")
       )
         issues.push("package.json: missing apps/* workspace");
+      if (c.ota && c.platforms.desktop) {
+        const config = JSON.parse(
+          readProject(root, "apps/desktop/src-tauri/tauri.conf.json") ?? "{}",
+        );
+        if (config.plugins?.updater?.pubkey === PLACEHOLDER_PUBKEY)
+          issues.push(
+            "apps/desktop/src-tauri/tauri.conf.json: updater pubkey is the template placeholder (run unikit ota keys)",
+          );
+      }
+      if (c.ota && c.platforms.nsh) {
+        const config = JSON.parse(
+          readProject(root, "apps/nsh/nsh.json") ?? "{}",
+        );
+        if (
+          config.updater?.publicKey === PLACEHOLDER_PUBKEY ||
+          config.updater?.packages?.roots?.includes(PLACEHOLDER_PUBKEY)
+        )
+          issues.push(
+            "apps/nsh/nsh.json: updater public key or package root is the template placeholder (run unikit ota keys)",
+          );
+      }
       for (const path of Object.keys(expectedFiles).filter(
         (k) => k === "package.json" || k.endsWith("/package.json"),
       )) {
@@ -317,7 +431,7 @@ export async function main(args) {
     if (
       ["dev", "build"].includes(command) &&
       parts.length === 1 &&
-      ["mobile", "desktop"].includes(parts[0]) &&
+      ["mobile", "desktop", "nsh"].includes(parts[0]) &&
       c.platforms[parts[0]]
     )
       return run(
@@ -353,7 +467,9 @@ export async function main(args) {
         [
           "mobile",
           "desktop",
+          "nsh",
           "ui",
+          "ota",
           "rustra",
           "scriptca",
           "query",
@@ -364,6 +480,8 @@ export async function main(args) {
     ) {
       if (v.ui && (parts[0] !== "ui" || !["unikit", "registry"].includes(v.ui)))
         throw Error("--ui unikit|registry applies only to add ui");
+      if (v.url && parts[0] !== "ota")
+        throw Error("--url applies only to add ota");
       const old = files(c);
       if (command === "migrate") c = { ...c, toolchain: "vite-plus" };
       else if (["query", "zustand", "zod"].includes(parts[0]))
@@ -375,12 +493,41 @@ export async function main(args) {
         c = { ...c, [parts[0]]: true };
       else if (parts[0] === "ui")
         c = { ...c, ui: v.ui ?? (c.ui === "registry" ? "registry" : "unikit") };
-      else
+      else if (parts[0] === "ota") {
+        let url = v.url;
+        if (
+          !url &&
+          process.stdin.isTTY &&
+          process.stdout.isTTY &&
+          !v["no-interactive"] &&
+          !v.json
+        ) {
+          const prompt = createInterface({
+            input: process.stdin,
+            output: process.stdout,
+          });
+          try {
+            url = (
+              await prompt.question("OTA updates origin (https://host): ")
+            ).trim();
+          } finally {
+            prompt.close();
+          }
+        }
+        if (!url)
+          throw Error("add ota requires --url https://<updates-origin>");
+        c = { ...c, ota: { url } };
+      } else
         c = {
           ...c,
           platforms: {
             ...c.platforms,
-            [parts[0]]: parts[0] === "desktop" ? "tauri" : "expo",
+            [parts[0]]:
+              parts[0] === "desktop"
+                ? "tauri"
+                : parts[0] === "nsh"
+                  ? "nsh"
+                  : "expo",
           },
         };
       changes = transition(root, old, files(c), raw, {}, v.force);

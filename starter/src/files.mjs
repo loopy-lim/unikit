@@ -9,11 +9,38 @@ import {
   renameSync,
   linkSync,
 } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
 
 export const json = (value) => JSON.stringify(value, null, 2) + "\n";
 export const stat = (path) => lstatSync(path, { throwIfNoEntry: false });
+export function run(program, args, cwd, machine, capture = false) {
+  const r = spawnSync(program, args, {
+    cwd,
+    stdio: machine
+      ? ["inherit", capture ? "pipe" : 2, 2]
+      : ["inherit", capture ? "pipe" : "inherit", "inherit"],
+    encoding: capture ? "utf8" : undefined,
+    maxBuffer: 16 * 1024 * 1024,
+    shell: process.platform === "win32" && program === "npm",
+  });
+  if (r.error || r.status !== 0)
+    throw Error(
+      `${program} ${args.join(" ")} failed: ${r.error?.message ?? r.status ?? r.signal}`,
+    );
+  return capture ? r.stdout : undefined;
+}
+export function result(stdout) {
+  const lines = String(stdout).split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i] !== "{") continue;
+    try {
+      return JSON.parse(lines.slice(i).join("\n"));
+    } catch {}
+  }
+  return {};
+}
 function inspect(root, key) {
   const file = resolve(root, key);
   const rel = relative(root, file);
