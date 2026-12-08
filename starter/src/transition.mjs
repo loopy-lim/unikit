@@ -35,16 +35,17 @@ export function transition(root, old, next, raw, overlay, force) {
     Object.entries(next).filter(([k, v]) => v !== old[k]),
   );
   for (const key of Object.keys(delta)) {
-    if (!key.endsWith("package.json") || !old[key] || force) continue;
+    if (!key.endsWith(".json") || !old[key] || force) continue;
     const current = readProject(root, key);
     if (current === null || current === old[key]) continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(current);
+    } catch {
+      throw Error(`Conflict: ${key} is not valid JSON (no files changed)`);
+    }
     delta[key] = json(
-      merge(
-        JSON.parse(old[key]),
-        JSON.parse(next[key]),
-        JSON.parse(current),
-        key,
-      ),
+      merge(JSON.parse(old[key]), JSON.parse(next[key]), parsed, key),
     );
     expected[key] = current;
   }

@@ -26,7 +26,7 @@ Run `claude mcp list` to verify the connection. For other clients, run `npx -y @
 
 ## Starter CLI tools (opt-in)
 
-Start `npx -y @unikit-bridge/mcp@0.3.0 --starter-root /absolute/path/to/workspaces` with an existing trusted parent directory. `starter_new` and `starter_add` use `create-unikit@0.1.0` to preview the proposed files by default. In a client supporting form elicitation, `mode: "apply"` asks the user to confirm the command, target and files before writing. Without approval no changes are made. Neither tool installs dependencies, initializes Git, or forces an overwrite. Without `--starter-root` the server exposes only its original tools.
+Start `npx -y @unikit-bridge/mcp@0.3.0 --starter-root /absolute/path/to/workspaces` with an existing trusted parent directory. `starter_new` and `starter_add` use `create-unikit@0.1.0` to preview the proposed files by default; `starter_new` takes optional `nsh` and `otaUrl` options and `starter_add` accepts `integration: "nsh"` as well as `integration: "ota"` with `url`, the https origin of the updates Worker configured for enabled native apps. In a client supporting form elicitation, `mode: "apply"` asks the user to confirm the command, target and files before writing. Without approval no changes are made. Neither tool installs dependencies, initializes Git, or forces an overwrite. Without `--starter-root` the server exposes only its original tools.
 
 ## Rust pair runner
 

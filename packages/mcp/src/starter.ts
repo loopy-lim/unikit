@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 const exec = promisify(execFile);
 const name = z.string().max(80).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+const url = z.string().url().regex(/^https:\/\/[^/?#]+$/).optional();
 const mode = z.enum(['preview', 'apply']).default('preview');
 const summary = z.object({root: z.string(), dryRun: z.boolean(), files: z.array(z.string()), install: z.literal(false), git: z.literal(false), nativeInstalls: z.array(z.string()).length(0)});
 const result = (data: unknown) => ({content: [{type: 'text' as const, text: JSON.stringify(data, null, 2)}]});
@@ -66,10 +67,10 @@ export function registerStarter(server: McpServer, directory: string) {
 
   server.registerTool('starter_new', {
     description: 'Preview a new UniKit workspace in the configured parent directory. Apply asks the user to confirm this exact file plan. No install or git init.',
-    inputSchema: {project: name, mode, toolchain: z.enum(['vite','vite-plus']).default('vite'), web: z.enum(['vite','next']).default('vite'), ui: z.enum(['none','unikit','registry']).default('none'), packageManager: z.enum(['npm','bun']).default('npm'), example: z.boolean().default(false), mobile: z.boolean().default(false), desktop: z.boolean().default(false)},
-  }, opts => execute(opts.project, ['new', opts.project, '--skip-git', '--toolchain', opts.toolchain, '--web', opts.web, '--ui', opts.ui, '--package-manager', opts.packageManager, opts.example ? '--example' : '--no-example', ...(opts.mobile ? ['--mobile','expo'] : []), ...(opts.desktop ? ['--desktop','tauri'] : [])], opts.mode === 'apply'));
+    inputSchema: {project: name, mode, toolchain: z.enum(['vite','vite-plus']).default('vite'), web: z.enum(['vite','next']).default('vite'), ui: z.enum(['none','unikit','registry']).default('none'), packageManager: z.enum(['npm','bun']).default('npm'), example: z.boolean().default(false), mobile: z.boolean().default(false), desktop: z.boolean().default(false), nsh: z.boolean().default(false), otaUrl: url},
+  }, opts => execute(opts.project, ['new', opts.project, '--skip-git', '--toolchain', opts.toolchain, '--web', opts.web, '--ui', opts.ui, '--package-manager', opts.packageManager, opts.example ? '--example' : '--no-example', ...(opts.mobile ? ['--mobile','expo'] : []), ...(opts.desktop ? ['--desktop','tauri'] : []), ...(opts.nsh ? ['--nsh'] : []), ...(opts.otaUrl ? ['--ota-url', opts.otaUrl] : [])], opts.mode === 'apply'));
   server.registerTool('starter_add', {
-    description: 'Preview adding a platform or integration to a named Starter workspace. Apply requires user confirmation. Dependencies are not installed.',
-    inputSchema: {project: name, mode, integration: z.enum(['ui','mobile','desktop','rustra','scriptca','query','zustand','zod'])},
-  }, opts => execute(opts.project, ['add', opts.integration], opts.mode === 'apply'));
+    description: 'Preview adding a platform or integration to a named Starter workspace. Apply requires user confirmation. Dependencies are not installed. integration ota also needs url, the https origin of the updates worker.',
+    inputSchema: {project: name, mode, integration: z.enum(['ui','mobile','desktop','nsh','ota','rustra','scriptca','query','zustand','zod']), url},
+  }, opts => execute(opts.project, ['add', opts.integration, ...(opts.url ? ['--url', opts.url] : [])], opts.mode === 'apply'));
 }

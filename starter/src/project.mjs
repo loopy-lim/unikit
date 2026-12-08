@@ -3,6 +3,7 @@ import { registryFiles } from "../registry/index.mjs";
 import { nextFiles } from "../next/index.mjs";
 import { nativeFiles } from "../native/index.mjs";
 import { platformFiles } from "./platforms.mjs";
+import { otaFiles } from "../ota/index.mjs";
 import { webFiles } from "../templates/web.mjs";
 
 export function slug(value) {
@@ -36,11 +37,39 @@ export function validate(c) {
           "features",
           "libraries",
           "layout",
+          "ota",
         ].includes(k),
     )
   )
     throw Error("Invalid manifest fields");
   slug(c.name);
+  if (c.ota !== undefined) {
+    if (!c.platforms?.mobile && !c.platforms?.desktop && !c.platforms?.nsh)
+      throw Error(
+        "ota requires platforms.mobile (expo), platforms.desktop (tauri), or platforms.nsh (nsh)",
+      );
+    if (
+      typeof c.ota !== "object" ||
+      c.ota === null ||
+      Object.keys(c.ota).join() !== "url" ||
+      typeof c.ota.url !== "string"
+    )
+      throw Error('ota must be { "url": "https://updates.example.com" }');
+    const message =
+      "ota.url must be an https origin without a path, query or credentials";
+    let url;
+    try {
+      url = new URL(c.ota.url);
+    } catch {
+      throw Error(message);
+    }
+    if (
+      url.protocol !== "https:" ||
+      url.origin !== c.ota.url ||
+      !url.hostname.includes(".")
+    )
+      throw Error(message);
+  }
   if (
     c.schemaVersion !== 1 ||
     c.migrationVersion !== 1 ||
@@ -59,6 +88,7 @@ export function validate(c) {
           web: ["vite-react", "nextjs"],
           mobile: ["expo"],
           desktop: ["tauri"],
+          nsh: ["nsh"],
         }[k]?.includes?.(v),
     ) ||
     ["rustra", "scriptca", "features"].some(
@@ -85,7 +115,7 @@ export function validate(c) {
       c.toolchain !== "vite")
   )
     throw Error(
-      "Existing layouts support add mobile, rustra and scriptca only",
+      "Existing layouts support add mobile, nsh, ota, rustra and scriptca only",
     );
   return c;
 }
@@ -95,6 +125,7 @@ export function files(c) {
     return {
       ...platformFiles(c),
       ...nativeFiles(c),
+      ...otaFiles(c),
       "unikit.config.json": json(c),
     };
   const scripts = Object.fromEntries(
@@ -106,7 +137,11 @@ export function files(c) {
   const web =
     c.platforms.web === "nextjs"
       ? nextFiles(c)
-      : webFiles({ ...c, ui: c.ui === "registry" ? "unikit" : c.ui });
+      : webFiles({
+          ...c,
+          ui: c.ui === "registry" ? "unikit" : c.ui,
+          updater: !!(c.ota && c.platforms.desktop),
+        });
   if (c.ui === "registry") Object.assign(web, registryFiles(c, web));
   if (c.features || c.libraries?.length) {
     const key = "packages/features/package.json";
@@ -138,6 +173,7 @@ export function files(c) {
     ...web,
     ...platformFiles(c),
     ...nativeFiles(c),
+    ...otaFiles(c),
     "package.json": json({
       name: c.name,
       private: true,
@@ -150,8 +186,8 @@ export function files(c) {
       (c.platforms.web === "nextjs"
         ? ".next/\nnext-env.d.ts\n*.tsbuildinfo\n"
         : ""),
-    "README.md": `# ${c.name}\n\nRun \`${c.packageManager} install\`, then \`${c.packageManager} run dev\`. Run check, test and build before shipping. Commit the generated lockfile.\n`,
-    "AGENTS.md": `# ${c.name}\n\napps/web owns DOM rendering, routing, providers and browser APIs. ${c.example ? "The Notes feature owns business rules; inject storage at the app boundary." : "Add shared logic only when a feature needs it."} Keep feature imports on public entry points. Never import an app from shared code.\n\nUse unikit g feature chat, then unikit g component message --feature chat. Keep JSX out of domain functions. ${c.ui === "unikit" ? "Use @unikit-bridge/ui directly for universal components." : c.ui === "registry" ? "Use unikit ui add button for owned component source." : "Use semantic DOM for web UI; no UI library selected."} Handle unavailable platform capabilities explicitly. ${c.platforms.mobile ? "apps/mobile owns Expo Router and React Native UI. " : ""}${c.platforms.desktop ? "apps/desktop owns the Tauri shell; it bundles the web UI locally. " : ""}${c.rustra ? "Use native/rustra for the Rust core and official bridge codegen. " : ""}${c.scriptca ? "Use native/scriptca for bounded compiled compute only. " : ""}Do not introduce native dependencies without an enabled integration or edit generated bindings. Starter-created source belongs to the developer.\n\nVerify with ${c.packageManager} run check, test and build at the root.\n`,
+    "README.md": `# ${c.name}\n\nRun \`${c.packageManager} install\`, then \`${c.packageManager} run dev\`. Run check, test and build before shipping. Commit the generated lockfile.${c.ota ? " Publish OTA updates with unikit ota; see updates/README.md." : ""}\n`,
+    "AGENTS.md": `# ${c.name}\n\napps/web owns DOM rendering, routing, providers and browser APIs. ${c.example ? "The Notes feature owns business rules; inject storage at the app boundary." : "Add shared logic only when a feature needs it."} Keep feature imports on public entry points. Never import an app from shared code.\n\nUse unikit g feature chat, then unikit g component message --feature chat. Keep JSX out of domain functions. ${c.ui === "unikit" ? "Use @unikit-bridge/ui directly for universal components." : c.ui === "registry" ? "Use unikit ui add button for owned component source." : "Use semantic DOM for web UI; no UI library selected."} Handle unavailable platform capabilities explicitly. ${c.platforms.mobile ? "apps/mobile owns Expo Router and React Native UI. " : ""}${c.platforms.desktop ? "apps/desktop owns the Tauri shell; it bundles the web UI locally. " : ""}${c.platforms.nsh ? "apps/nsh owns the NSH native TSX app (iOS, Android, macOS, Windows, Linux). " : ""}${c.rustra ? "Use native/rustra for the Rust core and official bridge codegen. " : ""}${c.scriptca ? "Use native/scriptca for bounded compiled compute only. " : ""}${c.ota ? "updates/ owns the Cloudflare Worker serving Expo Updates, Tauri releases, and NSH packages; publish with unikit ota publish and never commit updates/keys/*.key or updates/keys/*.secret. " : ""}Do not introduce native dependencies without an enabled integration or edit generated bindings. Starter-created source belongs to the developer.\n\nVerify with ${c.packageManager} run check, test and build at the root.\n`,
     "unikit.config.json": json(c),
   };
 }

@@ -1,7 +1,9 @@
 import { json } from "./files.mjs";
+import { PLACEHOLDER_PUBKEY } from "../ota/index.mjs";
 
 export function platformFiles(c) {
   const f = {};
+  const ota = c.ota;
   if (c.platforms.desktop) {
     const tool = c.toolchain === "vite-plus" ? "vp dev" : "vite";
     const icon = "tauri icon app-icon.svg";
@@ -11,16 +13,23 @@ export function platformFiles(c) {
         private: true,
         scripts: {
           dev: `${icon} && tauri dev`,
-          build: `${icon} && tauri build --no-bundle`,
+          build: ota
+            ? `${icon} && node scripts/tauri.mjs build`
+            : `${icon} && tauri build --no-bundle`,
+          ...(ota && { tauri: "node scripts/tauri.mjs" }),
         },
         devDependencies: { "@tauri-apps/cli": "2.13.0" },
       }),
       "apps/desktop/app-icon.svg":
         '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#24394a"/><path d="M32 34v36a32 32 0 0064 0V34H82v36a18 18 0 01-36 0V34z" fill="white"/></svg>\n',
-      "apps/desktop/src-tauri/Cargo.toml":
-        '[package]\nname = "starter-desktop"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\ntauri = "=2.12.5"\n\n[build-dependencies]\ntauri-build = "=2.7.4"\n\n[workspace]\n',
-      "apps/desktop/src-tauri/src/main.rs":
-        '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() {\n    tauri::Builder::default().run(tauri::generate_context!()).expect("desktop startup failed");\n}\n',
+      "apps/desktop/src-tauri/Cargo.toml": `[package]\nname = "starter-desktop"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\ntauri = "=2.12.5"\n${
+        ota
+          ? 'serde_json = "1"\ntauri-plugin-process = "=2.4.0"\ntauri-plugin-updater = "=2.14.1"\n'
+          : ""
+      }\n[build-dependencies]\ntauri-build = "=2.7.4"\n\n[workspace]\n`,
+      "apps/desktop/src-tauri/src/main.rs": ota
+        ? '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() {\n    tauri::Builder::default()\n        .plugin(tauri_plugin_process::init())\n        .plugin(tauri_plugin_updater::Builder::new().build())\n        .run(tauri::generate_context!())\n        .expect("desktop startup failed");\n}\n'
+        : '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() {\n    tauri::Builder::default().run(tauri::generate_context!()).expect("desktop startup failed");\n}\n',
       "apps/desktop/src-tauri/build.rs": "fn main() { tauri_build::build() }\n",
       "apps/desktop/src-tauri/.gitignore": "/target/\n/gen/\n/icons/\n",
       "apps/desktop/src-tauri/tauri.conf.json": json({
@@ -39,9 +48,40 @@ export function platformFiles(c) {
             csp: "default-src 'self'; style-src 'self' 'unsafe-inline'",
           },
         },
-        bundle: { active: false },
+        ...(ota && {
+          plugins: {
+            updater: {
+              pubkey: PLACEHOLDER_PUBKEY,
+              endpoints: [`${c.ota.url}/tauri/latest.json`],
+            },
+          },
+        }),
+        bundle: ota
+          ? {
+              active: true,
+              targets: ["appimage", "deb", "nsis", "app"],
+              createUpdaterArtifacts: true,
+              icon: [
+                "icons/32x32.png",
+                "icons/128x128.png",
+                "icons/128x128@2x.png",
+                "icons/icon.icns",
+                "icons/icon.ico",
+              ],
+            }
+          : { active: false },
       }),
     });
+    if (ota)
+      Object.assign(f, {
+        "apps/desktop/scripts/tauri.mjs": `import { spawnSync } from "node:child_process";\nimport { existsSync, readFileSync } from "node:fs";\nimport { createRequire } from "node:module";\nimport { fileURLToPath } from "node:url";\n\nconst args = process.argv.slice(2);\nconst env = { ...process.env };\nconst key = fileURLToPath(new URL("../../../updates/keys/tauri.key", import.meta.url));\nif (args[0] === "build" && !env.TAURI_SIGNING_PRIVATE_KEY && existsSync(key))\n  env.TAURI_SIGNING_PRIVATE_KEY = readFileSync(key, "utf8");\nlet cli;\ntry {\n  cli = createRequire(import.meta.url).resolve("@tauri-apps/cli/tauri.js");\n} catch {\n  console.error("Install the apps/desktop dependencies first");\n  process.exit(1);\n}\nconst result = spawnSync(process.execPath, [cli, ...args], { stdio: "inherit", env });\nprocess.exit(result.status ?? 1);\n`,
+        "apps/desktop/src-tauri/capabilities/default.json": json({
+          identifier: "default",
+          description: "Updater and process commands for the main window",
+          windows: ["main"],
+          permissions: ["core:default", "process:default", "updater:default"],
+        }),
+      });
   }
   if (c.platforms.mobile) {
     const dependencies = {
@@ -79,6 +119,7 @@ export function platformFiles(c) {
         "@starter/features": "0.0.0",
         "expo-sqlite": "58.0.18",
       });
+    if (ota) dependencies["expo-updates"] = "58.0.23";
     Object.assign(f, {
       "apps/mobile/package.json": json({
         name: "@starter/mobile",
@@ -97,6 +138,14 @@ export function platformFiles(c) {
           name: c.name,
           slug: c.name,
           scheme: c.name,
+          ...(ota && {
+            version: "0.1.0",
+            runtimeVersion: { policy: "fingerprint" },
+            updates: {
+              url: `${c.ota.url}/expo/manifest`,
+              requestHeaders: { "expo-channel-name": "production" },
+            },
+          }),
           plugins: ["expo-router"],
           android: { package: `app.unikit.${c.name.replaceAll("-", "")}` },
           ios: { bundleIdentifier: `app.unikit.${c.name}` },
@@ -118,8 +167,195 @@ export function platformFiles(c) {
       "apps/mobile/.gitignore": "/.expo/\n/android/\n/ios/\n",
     });
   }
+  if (c.platforms.nsh) {
+    Object.assign(f, {
+      "apps/nsh/package.json": json({
+        name: "@starter/nsh",
+        private: true,
+        scripts: {
+          dev: "nsh run .",
+          build: "nsh build --release .",
+          check: "nsh check .",
+          test: "nsh test .",
+          package: "nsh package .",
+        },
+        ...(c.example && {
+          dependencies: { "@starter/features": "0.0.0" },
+        }),
+      }),
+      "apps/nsh/nsh.json": json({
+        name: c.name,
+        id: `app.unikit.${c.name.replaceAll("-", "")}`,
+        version: "0.1.0",
+        build: 1,
+        window: {
+          defaultSize: { width: 960, height: 720 },
+          title: c.name,
+        },
+        ...(c.example && {
+          resolve: {
+            alias: {
+              "@starter/features/notes": "../../packages/features/src/notes/index.ts",
+            },
+          },
+        }),
+        ...(ota && {
+          updater: {
+            url: `${c.ota.url}/nsh/latest.json`,
+            publicKey: PLACEHOLDER_PUBKEY,
+            packages: {
+              roots: [PLACEHOLDER_PUBKEY],
+            },
+          },
+        }),
+      }),
+      "apps/nsh/tsconfig.json": json({
+        extends: "./.nsh/tsconfig.json",
+        include: ["**/*.ts", "**/*.tsx"],
+      }),
+      "apps/nsh/App.tsx": c.example ? nshNotes : nshBlank,
+      "apps/nsh/.gitignore": ".nsh/\ntarget/\n",
+    });
+    if (ota) f["apps/nsh/updater.ts"] = nshUpdater;
+  }
   return f;
 }
+const nshBlank = `import { mount, signal, Text, View } from "nsh";
+
+function App() {
+  const open = signal(false);
+  return (
+    <View class="flex-1 items-center justify-center gap-4 bg-background p-6">
+      <Text class="text-2xl font-semibold text-foreground">Workspace ready</Text>
+      <View
+        onPress={() => open.update((value) => !value)}
+        role="button"
+        class="rounded-(--radius) bg-primary px-5 py-3 active:bg-primary/90"
+      >
+        <Text class="text-base text-primary-foreground">
+          {open() ? "Hide details" : "Workspace details"}
+        </Text>
+      </View>
+      {open() ? <Text class="text-sm text-muted-foreground">Running on NSH</Text> : null}
+    </View>
+  );
+}
+
+mount(App);
+`;
+const nshNotes = `import { mount, Scroll, signal, Storage, Text, View } from "nsh";
+import { Input } from "nsh/base";
+import { createNotes, type Note } from "@starter/features/notes";
+
+let cache: Note[] = [];
+const notes = createNotes(
+  {
+    read: () => cache,
+    write(items) {
+      cache = items;
+      void Storage.setItem("notes", JSON.stringify(items));
+    },
+  },
+  () => Date.now().toString(36) + Math.random().toString(36).slice(2),
+);
+
+function App() {
+  const items = signal<Note[]>([]);
+  const text = signal("");
+  const editing = signal<string | null>(null);
+
+  void Storage.getItem("notes").then((stored) => {
+    if (!stored) return;
+    try {
+      cache = JSON.parse(stored) as Note[];
+      items.set(notes.list());
+    } catch {}
+  });
+
+  function reset() {
+    editing.set(null);
+    text.set("");
+    items.set(notes.list());
+  }
+
+  function save() {
+    const value = text();
+    if (!value.trim()) return;
+    const id = editing();
+    if (id) notes.update(id, value);
+    else notes.create(value);
+    reset();
+  }
+
+  return (
+    <Scroll class="flex-1 bg-background p-5">
+      <View class="gap-3">
+        <Text class="text-2xl font-semibold text-foreground">Notes</Text>
+        <Input
+          value={text()}
+          onChange={({ value }) => text.set(value)}
+          placeholder="Note text"
+          class="h-10 rounded-(--radius) border border-border px-3 text-base text-foreground"
+        />
+        <View
+          onPress={save}
+          role="button"
+          class="self-start rounded-(--radius) bg-primary px-4 py-2 active:bg-primary/90"
+        >
+          <Text class="text-sm font-medium text-primary-foreground">
+            {editing() ? "Update note" : "Save note"}
+          </Text>
+        </View>
+        {items().map((item) => (
+          <View key={item.id} class="gap-2 rounded-(--radius) border border-border p-3">
+            <Text class="text-base text-foreground">{item.text}</Text>
+            <View class="flex-row gap-2">
+              <View
+                onPress={() => {
+                  editing.set(item.id);
+                  text.set(item.text);
+                }}
+                role="button"
+                class="rounded-(--radius) bg-secondary px-3 py-1"
+              >
+                <Text class="text-sm text-secondary-foreground">Edit</Text>
+              </View>
+              <View
+                onPress={() => {
+                  notes.remove(item.id);
+                  reset();
+                }}
+                role="button"
+                class="rounded-(--radius) bg-secondary px-3 py-1"
+              >
+                <Text class="text-sm text-secondary-foreground">Delete</Text>
+              </View>
+            </View>
+          </View>
+        ))}
+      </View>
+    </Scroll>
+  );
+}
+
+mount(App);
+`;
+const nshUpdater = `import { platform } from "nsh";
+import { checkForPackage, downloadPackage, restartToPackage } from "nsh/updater";
+
+export async function checkForUpdates() {
+  const pkg = await checkForPackage();
+  return pkg ? { version: pkg.version, build: pkg.build, size: pkg.size ?? null } : null;
+}
+
+export async function installUpdate() {
+  const pkg = await checkForPackage();
+  if (!pkg) return false;
+  await downloadPackage();
+  if (platform.desktop) await restartToPackage();
+  return true;
+}
+`;
 const mobileNotes = `import { useState } from 'react';
 import { Button, ScrollView, Text, TextInput, View } from 'react-native';
 import Storage from 'expo-sqlite/kv-store';
