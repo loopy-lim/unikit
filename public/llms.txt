@@ -253,11 +253,11 @@ React 화면에 연결하려면 브라우저를 선택합니다. 서버의 코�
 
 ### rustra — 기존 서버에 Rust 코어 연결
 
-현재는 소스 기반 수동 연결이 필요합니다.
+호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
+npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
-Rust 크레이트는 소스 체크아웃의 로컬 경로로 연결하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.
+Cargo에 `unikit-bridge = "0.13.0"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.
 
 [호스트 연결 가이드](https://github.com/loopy-lim/unikit-bridge/blob/main/docs/getting-started.md)
 
@@ -283,22 +283,21 @@ React 화면에 연결하려면 브라우저를 선택합니다. 서버의 코�
 
 [UniKit UI 지원 범위 확인](https://ui.ll3.kr/#install)
 
-### rustra — Rust 계산기 예제로 시작
+### rustra — Node.js에서 Rust 함수 호출
 
-Node.js에서 Rust 덧셈 함수를 호출해 결과 42를 확인합니다.
+게시된 CLI로 프로젝트를 만들고 Rust echo 응답을 확인합니다.
 
-npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
+npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.
 
-작업 디렉터리 · 소스 예제 실행
+작업 디렉터리 · Node 프로젝트 생성 및 실행
 
 ```sh
-git clone https://github.com/loopy-lim/unikit-bridge rustra-src
-(cd rustra-src && bun install --frozen-lockfile --ignore-scripts && bun run build && bun run test:runtime:node)
+bunx --bun @unikit-bridge/rustra@0.15.0 init my-core --host node --setup
 ```
 
-터미널에 `node runtime result: 42`가 표시되는지 확인합니다. Bun FFI 경로는 저장소의 `bun run test:runtime:bun`을 사용합니다.
+터미널에서 `hello from TypeScript`를 확인합니다.
 
 [rustra 시작 가이드](https://rustra.ll3.kr/#install)
 
@@ -326,7 +325,7 @@ Expo 앱 루트 · UI와 스타일 엔진 설치
 
 ```sh
 bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-react-native react-hook-form@^7
-bun add uniwind tailwindcss
+bun add uniwind tailwindcss react-strict-dom@0.0.55
 bunx expo install react-native-svg
 ```
 
@@ -363,9 +362,9 @@ global.css · 앱 루트
 
 ### rustra — React Native 앱에 Rust 코어 연결
 
-현재는 소스 기반 수동 연결이 필요합니다.
+호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
+npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니다. 생성된 클라이언트를 연결한 뒤 개발 빌드에서 실제 Rust 호출을 확인합니다.
 
@@ -407,7 +406,7 @@ Expo 앱 루트 · UI와 스타일 엔진 설치
 
 ```sh
 bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-react-native react-hook-form@^7
-bun add uniwind tailwindcss
+bun add uniwind tailwindcss react-strict-dom@0.0.55
 bunx expo install react-native-svg
 ```
 
@@ -444,9 +443,9 @@ global.css · 앱 루트
 
 ### rustra — React Native 앱에 Rust 코어 연결
 
-현재는 소스 기반 수동 연결이 필요합니다.
+호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
+npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 제품 저장소의 예제로 연결 구조를 먼저 확인합니다.
 
@@ -563,11 +562,11 @@ bun run dev
 
 ### rustra — Tauri 앱에 Rust 코어 연결
 
-현재는 소스 기반 수동 연결이 필요합니다.
+호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
+npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
-가이드의 crates.io 버전 의존성 대신 소스 체크아웃의 로컬 경로를 사용하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
+`unikit-bridge` 0.13.0의 tauri 기능은 Tauri 2.11.6을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
 
 [호스트 연결 가이드](https://github.com/loopy-lim/unikit-bridge/blob/main/docs/extending/tauri-setup.md)
 
@@ -686,15 +685,15 @@ bun run dev
 
 ### rustra — Tauri 앱에 Rust 코어 연결
 
-현재는 소스 기반 수동 연결이 필요합니다.
+호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.
+npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 제품 저장소의 예제로 연결 구조를 먼저 확인합니다.
 
 [호스트 예제](https://github.com/loopy-lim/unikit-bridge/tree/main/examples/tauri-calculator)
 
-가이드의 crates.io 버전 의존성 대신 소스 체크아웃의 로컬 경로를 사용하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
+`unikit-bridge` 0.13.0의 tauri 기능은 Tauri 2.11.6을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
 
 [호스트 연결 가이드](https://github.com/loopy-lim/unikit-bridge/blob/main/docs/extending/tauri-setup.md)
 
@@ -889,6 +888,68 @@ Linux 데스크톱과 x86_64 Android 에뮬레이터가 있다면 실행 모드 
 [Tauri에 scriptca 연결하기](https://unikit.ll3.kr/setup?product=scriptca&platform=tauri&mode=new)
 
 각 호스트에서 같은 입력으로 코어를 호출해 반환값을 비교하세요. UniKit UI 편집기 예제는 이 코어들을 설치하거나 호출하지 않습니다.
+
+## UniKit 도입 플랜 — NSH (Native Shell)
+
+기존 앱에 추가
+
+### UniKit UI — NSH 네이티브 화면에 UniKit 테마와 버튼 연결
+
+React 없이 NSH 0.8.1에서 실행합니다. npm UI 0.7.2에는 /nsh가 없어 해당 진입점이 있는 소스 빌드가 필요합니다.
+
+NSH 앱에 /nsh 진입점이 포함된 UI 패키지를 설치하세요. Starter에서는 vendor/unikit-ui.tgz를 준비한 뒤 로컬 CLI로 add nsh-ui를 실행합니다.
+
+`@unikit-bridge/ui/nsh`에서 `applyTheme`과 `Button`을 가져옵니다. `mount` 전에 `applyTheme()`을 호출하고 버튼에는 `title`과 `onPress`를 전달합니다.
+
+카탈로그의 62종은 동작 예시입니다. React 컴포넌트 전체를 내보내는 패키지가 아닙니다.
+
+[NSH 설정·카탈로그·A2UI 예제](https://github.com/loopy-lim/unikit-ui/tree/main/experiments/nsh-settings)
+
+### rustra — rustra — NSH 어댑터 미지원
+
+NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.
+
+[NSH 가이드](https://nsh.dev/)
+
+### scriptca — scriptca — NSH 어댑터 미지원
+
+NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.
+
+[NSH 가이드](https://nsh.dev/)
+
+## UniKit 도입 플랜 — NSH (Native Shell)
+
+새 프로젝트로 시작
+
+### UniKit UI — NSH 네이티브 화면에 UniKit 테마와 버튼 연결
+
+React 없이 NSH 0.8.1에서 실행합니다. npm UI 0.7.2에는 /nsh가 없어 해당 진입점이 있는 소스 빌드가 필요합니다.
+
+unikit-ui 저장소 루트 · 설정 화면과 카탈로그 실행
+
+```sh
+bun install --frozen-lockfile
+cd experiments/nsh-settings
+nsh run .
+```
+
+`@unikit-bridge/ui/nsh`에서 `applyTheme`과 `Button`을 가져옵니다. `mount` 전에 `applyTheme()`을 호출하고 버튼에는 `title`과 `onPress`를 전달합니다.
+
+카탈로그의 62종은 동작 예시입니다. React 컴포넌트 전체를 내보내는 패키지가 아닙니다.
+
+[NSH 설정·카탈로그·A2UI 예제](https://github.com/loopy-lim/unikit-ui/tree/main/experiments/nsh-settings)
+
+### rustra — rustra — NSH 어댑터 미지원
+
+NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.
+
+[NSH 가이드](https://nsh.dev/)
+
+### scriptca — scriptca — NSH 어댑터 미지원
+
+NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.
+
+[NSH 가이드](https://nsh.dev/)
 
 ## 제품별 설치 문서
 

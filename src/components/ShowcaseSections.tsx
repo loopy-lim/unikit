@@ -14,8 +14,18 @@ import { CodeBlock } from './CopyButton';
 
 const QUICKSTART_TABS = [
   {
+    id: 'web',
+    label: '웹',
+    title: 'Starter · 웹 메모 앱',
+    code: `CLI="$PWD/starter/bin/starter.mjs"
+node "$CLI" new notes --shared --package-manager bun \\
+  --no-interactive --skip-git
+cd notes && node "$CLI" dev`,
+    note: 'Node.js와 Bun을 준비하고 UniKit 저장소 루트에서 실행하세요. npm의 create-unikit@0.1.0에는 --shared가 없습니다.',
+  },
+  {
     id: 'pair',
-    label: 'Expo + Tauri',
+    label: '편집기',
     title: 'UniKit Markdown 동시 실행',
     code: `git clone --depth 1 https://github.com/loopy-lim/unikit-ui.git
 cd unikit-ui && bun install --frozen-lockfile
@@ -26,25 +36,21 @@ bunx mprocs@0.9.6 --names Expo,Tauri \\
   },
   {
     id: 'starter',
-    label: 'Starter · UI',
-    title: '프로젝트 생성 · 패키지 설치',
-    code: `# 새 프로젝트 스캐폴딩 (create-unikit CLI)
-npx create-unikit@0.1.0 my-app
-
-# 또는 기존 React / Expo 프로젝트에 UniKit UI 설치
-bun add @unikit-bridge/ui`,
-    note: 'shadcn CLI 소스 복사 모드(bunx shadcn@latest add)도 지원합니다.',
+    label: '전체 앱',
+    title: 'Starter · Expo, Tauri, NSH 포함',
+    code: `# unikit 저장소 루트에서 실행
+CLI="$PWD/starter/bin/starter.mjs"
+node "$CLI" new notes --shared --package-manager bun \\
+  --mobile expo --desktop tauri --nsh --no-interactive
+cd notes && node "$CLI" dev`,
+    note: '저장소 버전 기준입니다. 웹부터 실행한 뒤 dev mobile, dev desktop 또는 dev nsh로 확장하세요. NSH는 화면 대신 메모 로직을 공유합니다.',
   },
   {
     id: 'mcp',
-    label: 'AI MCP',
+    label: 'MCP',
     title: '@unikit-bridge/mcp 등록',
-    code: `# Claude Code에 오프라인 MCP 서버 등록 (기본 5종 도구 · 네트워크 0)
-${MCP_PACKAGE.cliCommand}
-
-# 사용자 승인 기반 Starter 실행 모드 (선택)
-npx -y @unikit-bridge/mcp@0.3.0 --starter-root /path/to/workspaces`,
-    note: '71종 컴포넌트 전문·사용법과 플랫폼별 도입 플랜을 오프라인 번들로 제공합니다.',
+    code: MCP_PACKAGE.cliCommand,
+    note: 'Claude Code에서 UI 컴포넌트 62종을 포함한 레지스트리 71개 항목과 플랫폼별 설치 방법을 오프라인으로 조회합니다.',
   },
 ] as const;
 
@@ -150,7 +156,7 @@ export function QuickstartSection() {
             </div>
           </div>
 
-          <Tabs defaultValue="pair" className="min-w-0 gap-3">
+          <Tabs defaultValue="web" className="min-w-0 gap-3">
             <TabsList className="w-full sm:w-fit">
               {QUICKSTART_TABS.map(tab => (
                 <TabsTrigger key={tab.id} value={tab.id}>

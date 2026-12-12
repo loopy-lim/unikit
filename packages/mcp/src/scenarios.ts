@@ -1,4 +1,4 @@
-export const PLATFORMS = ['web', 'server', 'native', 'tauri', 'expo-tauri'] as const;
+export const PLATFORMS = ['web', 'server', 'native', 'tauri', 'expo-tauri', 'nsh'] as const;
 export const ALL_PRODUCTS = ['ui', 'rustra', 'scriptca'] as const;
 export const PROJECT_MODES = ['existing', 'new'] as const;
 
@@ -11,6 +11,7 @@ export const PLATFORM_LABELS: Record<PlatformId, string> = {
   server: '서버 (Node.js · Bun)',
   native: '모바일 (Expo · React Native)',
   tauri: '데스크톱 (Tauri)',
+  nsh: 'NSH (Native Shell)',
   'expo-tauri': 'Expo + Tauri 함께 실행',
 };
 
@@ -74,7 +75,7 @@ const uiWeb: PlanBlock[] = [
 
 const uiNative: PlanBlock[] = [
   text('Expo 프로젝트에서 실행합니다. `react-native` 버전은 Expo가 관리하는 버전을 유지하세요.'),
-  code('Expo 앱 루트 · UI와 스타일 엔진 설치', 'bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-react-native react-hook-form@^7\nbun add uniwind tailwindcss\nbunx expo install react-native-svg'),
+  code('Expo 앱 루트 · UI와 스타일 엔진 설치', 'bun add @unikit-bridge/ui class-variance-authority clsx tailwind-merge lucide-react-native react-hook-form@^7\nbun add uniwind tailwindcss react-strict-dom@0.0.55\nbunx expo install react-native-svg'),
   text('기존 Metro 설정을 유지한 채 `withUniwindConfig`로 감쌉니다. 아래는 기본 Expo 설정인 경우입니다.'),
   code('metro.config.js', 'const { getDefaultConfig } = require("expo/metro-config");\nconst { withUniwindConfig } = require("uniwind/metro");\n\nmodule.exports = withUniwindConfig(getDefaultConfig(__dirname), {\n  cssEntryFile: "./global.css",\n});', 'js'),
   code('global.css · 앱 루트', '@import "tailwindcss";\n@import "uniwind";\n@source "./node_modules/@unikit-bridge/ui/src";', 'css'),
@@ -136,7 +137,7 @@ function pairedRecipe(product: ProductId, mode: ProjectMode): Recipe {
   };
 }
 
-const rustraAvailability = text('npm CLI가 생성하는 `unikit-bridge` 의존성은 crates.io에 없습니다. `init --setup` 대신 소스에서 연결하세요.');
+const rustraAvailability = text('npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.');
 
 export function recommendedProduct(platform: PlatformId): ProductId {
   return platform === 'server' ? 'rustra' : 'ui';
@@ -144,6 +145,23 @@ export function recommendedProduct(platform: PlatformId): ProductId {
 
 export function getRecipe(platform: PlatformId, product: ProductId, mode: ProjectMode): Recipe {
   if (platform === 'expo-tauri') return pairedRecipe(product, mode);
+  if (platform === 'nsh') {
+    if (product !== 'ui') return {
+      status: 'unavailable', title: `${PRODUCT_LABELS[product]} — NSH 어댑터 미지원`,
+      summary: 'NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.',
+      blocks: [link('NSH 가이드', 'https://nsh.dev/')],
+    };
+    return {
+      status: 'source', title: 'NSH 네이티브 화면에 UniKit 테마와 버튼 연결',
+      summary: 'React 없이 NSH 0.8.1에서 실행합니다. npm UI 0.7.2에는 /nsh가 없어 해당 진입점이 있는 소스 빌드가 필요합니다.',
+      blocks: [
+        ...(mode === 'new' ? [code('unikit-ui 저장소 루트 · 설정 화면과 카탈로그 실행', 'bun install --frozen-lockfile\ncd experiments/nsh-settings\nnsh run .')] : [text('NSH 앱에 /nsh 진입점이 포함된 UI 패키지를 설치하세요. Starter에서는 vendor/unikit-ui.tgz를 준비한 뒤 로컬 CLI로 add nsh-ui를 실행합니다.')]),
+        text('`@unikit-bridge/ui/nsh`에서 `applyTheme`과 `Button`을 가져옵니다. `mount` 전에 `applyTheme()`을 호출하고 버튼에는 `title`과 `onPress`를 전달합니다.'),
+        text('카탈로그의 62종은 동작 예시입니다. React 컴포넌트 전체를 내보내는 패키지가 아닙니다.'),
+        link('NSH 설정·카탈로그·A2UI 예제', 'https://github.com/loopy-lim/unikit-ui/tree/main/experiments/nsh-settings'),
+      ],
+    };
+  }
   if ((platform === 'web' && product === 'rustra') || (platform === 'server' && product === 'ui')) {
     const isRustra = product === 'rustra';
     return {
@@ -179,14 +197,14 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
   if (product === 'rustra') {
     if (platform === 'server' && mode === 'new') {
       return {
-        status: 'source',
-        title: 'Rust 계산기 예제로 시작',
-        summary: 'Node.js에서 Rust 덧셈 함수를 호출해 결과 42를 확인합니다.',
+        status: 'published',
+        title: 'Node.js에서 Rust 함수 호출',
+        summary: '게시된 CLI로 프로젝트를 만들고 Rust echo 응답을 확인합니다.',
         blocks: [
           rustraAvailability,
           text('준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.'),
-          code('작업 디렉터리 · 소스 예제 실행', `git clone ${RUSTRA_SOURCE} rustra-src\n(cd rustra-src && bun install --frozen-lockfile --ignore-scripts && bun run build && bun run test:runtime:node)`),
-          text('터미널에 `node runtime result: 42`가 표시되는지 확인합니다. Bun FFI 경로는 저장소의 `bun run test:runtime:bun`을 사용합니다.'),
+          code('작업 디렉터리 · Node 프로젝트 생성 및 실행', 'bunx --bun @unikit-bridge/rustra@0.15.0 init my-core --host node --setup'),
+          text('터미널에서 `hello from TypeScript`를 확인합니다.'),
           link('rustra 시작 가이드', PRODUCT_DOCS.rustra),
         ],
       };
@@ -195,15 +213,15 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
     return {
       status: 'guide',
       title: platform === 'server' ? '기존 서버에 Rust 코어 연결' : platform === 'tauri' ? 'Tauri 앱에 Rust 코어 연결' : 'React Native 앱에 Rust 코어 연결',
-      summary: '현재는 소스 기반 수동 연결이 필요합니다.',
+      summary: '호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.',
       blocks: [
         rustraAvailability,
         ...(mode === 'new' ? [text('제품 저장소의 예제로 연결 구조를 먼저 확인합니다.'), link('호스트 예제', `${RUSTRA_SOURCE}/tree/main/examples/${platform === 'tauri' ? 'tauri-calculator' : 'react-native-calculator'}`)] : []),
         text(platform === 'tauri'
-          ? '가이드의 crates.io 버전 의존성 대신 소스 체크아웃의 로컬 경로를 사용하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.'
+          ? '`unikit-bridge` 0.13.0의 tauri 기능은 Tauri 2.11.6을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.'
           : platform === 'native'
             ? 'iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니다. 생성된 클라이언트를 연결한 뒤 개발 빌드에서 실제 Rust 호출을 확인합니다.'
-            : 'Rust 크레이트는 소스 체크아웃의 로컬 경로로 연결하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.'),
+            : 'Cargo에 `unikit-bridge = "0.13.0"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.'),
         link('호스트 연결 가이드', platform === 'server' ? `${RUSTRA_DOCS}/getting-started.md` : `${RUSTRA_DOCS}/extending/${integration}.md`),
       ],
     };

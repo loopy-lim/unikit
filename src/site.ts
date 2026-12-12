@@ -24,7 +24,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'ui', name: 'UniKit UI', role: '공유 UI',
     tagline: '같은 컴포넌트 API와 테마 토큰으로 웹과 React Native 화면을 구성합니다.',
-    runtime: 'React 웹 · React Native · Tauri 웹뷰', availability: 'npm 패키지 사용 가능',
+    runtime: 'React 웹 · React Native · Tauri 웹뷰 · NSH', availability: 'React는 npm · NSH는 소스 빌드',
     repo: 'loopy-lim/unikit-ui', site: 'https://ui.ll3.kr', docs: PRODUCT_DOCS.ui,
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
     start: { platform: 'web', mode: 'existing' },
@@ -32,11 +32,11 @@ export const PROJECTS: Project[] = [
   {
     id: 'rustra', name: 'rustra', role: 'Rust 코어',
     tagline: 'Rust 함수를 호출할 TypeScript 클라이언트를 생성합니다.',
-    runtime: 'Node.js · Bun · React Native · Tauri', availability: 'npm CLI 게시 · Rust 크레이트 미게시',
+    runtime: 'Node.js · Bun · React Native · Tauri', availability: 'npm CLI 0.15.0 · Rust 크레이트 0.13.0',
     repo: 'loopy-lim/unikit-bridge', site: 'https://rustra.ll3.kr', docs: PRODUCT_DOCS.rustra,
     packages: [
       { name: '@unikit-bridge/rustra', url: npmUrl('@unikit-bridge/rustra'), registry: 'npm' },
-      { name: 'unikit-bridge', registry: 'crates.io' },
+      { name: 'unikit-bridge', registry: 'crates.io', url: 'https://crates.io/crates/unikit-bridge' },
     ],
     start: { platform: 'server', mode: 'new' },
   },
@@ -71,6 +71,7 @@ export const SECTIONS = [
   { id: 'projects', href: '/#projects', label: '제품 비교', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품'] },
   { id: 'architecture', href: '/#architecture', label: '코어 선택', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
   { id: 'quickstart', href: '/#quickstart', label: '빠른 시작', keywords: ['quickstart', 'install', 'cli', '시작'] },
+  { id: 'docs', href: '/docs', label: '개발 문서', keywords: ['docs', '문서', '사용법', 'starter', 'cli', 'nsh', 'ota', '문제 해결', 'API', '컴포넌트', '아키텍처', '서비스 실습'] },
   { id: 'setup', href: '/setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
   { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude', 'mcp'] },
 ] as const;

@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Menu } from 'lucide-react';
 import { Badge, buttonVariants, cn } from '@unikit-bridge/ui';
 import { GITHUB_URL, SECTIONS, SHELL } from './site';
 import { followSection, useNavigationHref } from './navigation';
-import { guideHref } from './guide-links';
 import { CommandPaletteTrigger } from './components/CommandPalette';
 import { LiveWorkbench } from './components/LiveWorkbench';
 import { McpSection } from './components/McpSection';
@@ -12,6 +11,8 @@ import { SetupPlanner } from './components/SetupPlanner';
 import { ProofSection, QuickstartSection } from './components/ShowcaseSections';
 import { ThemeCustomizer, ThemeToggle } from './components/site-theme';
 import './landing.css';
+
+const DocsPage = lazy(() => import('./components/DocsPage'));
 
 function SiteNav({ path }: { path: string }) {
   const href = useNavigationHref();
@@ -106,7 +107,7 @@ function Hero() {
       <div className={`${SHELL} grid items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12`}>
         <div className="flex flex-col items-start gap-5">
           <Badge variant="secondary" className="font-medium">
-            오픈소스 · MIT · Web · Expo · Tauri · Node &amp; Bun
+            오픈소스 · MIT · Web · Expo · Tauri · NSH
           </Badge>
           <h1
             className="text-3xl font-extrabold leading-[1.18] tracking-tight text-foreground sm:text-4xl lg:text-[2.65rem]"
@@ -118,16 +119,15 @@ function Hero() {
             하나의 React UI와 코어
           </h1>
           <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-            컴포넌트와 테마 토큰은 <strong className="font-semibold text-foreground">UniKit UI</strong>로 공유하고,
-            Rust(<strong className="font-semibold text-foreground">rustra</strong>)나 TypeScript(
-            <strong className="font-semibold text-foreground">scriptca</strong>) 코어를 각 앱에 연결하세요.
+            <strong className="font-semibold text-foreground">UniKit Starter</strong>로 메모 앱을 만들어 보세요.
+            웹·Expo·Tauri에서는 같은 React 화면을, NSH에서는 같은 메모 로직을 사용합니다.
           </p>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <a
-              href={guideHref('setup', { product: 'ui', platform: 'expo-tauri', mode: 'new' })}
+              href="#quickstart"
               className={cn(buttonVariants({ variant: 'default', size: 'lg' }), 'site-focusable')}
             >
-              Expo + Tauri 함께 보기 <ArrowRight className="size-4" aria-hidden />
+              Starter로 시작하기 <ArrowRight className="size-4" aria-hidden />
             </a>
             <a
               href="/setup"
@@ -169,6 +169,7 @@ function Footer() {
         </div>
 
         <nav aria-label="하단 메뉴" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
+          <a href="/docs" className="site-focusable hover:text-foreground hover:underline">개발 문서</a>
           <a href={href('/setup')} className="site-focusable hover:text-foreground hover:underline">
             설치 가이드
           </a>
@@ -219,7 +220,11 @@ export default function App() {
     <div className="landing bg-background text-foreground">
       <SiteNav path={path} />
       <main id="main-content" tabIndex={-1}>
-        {path === '/setup' ? (
+        {path === '/docs' ? (
+          <Suspense fallback={<p role="status" className={`${SHELL} py-12`}>문서 불러오는 중…</p>}>
+            <DocsPage />
+          </Suspense>
+        ) : path === '/setup' ? (
           <SetupPlanner />
         ) : path === '/mcp' ? (
           <McpSection />

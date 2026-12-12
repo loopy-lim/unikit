@@ -1,6 +1,23 @@
 # UniKit Starter
 
+[한국어로 시작하기](docs/README.md) · [아키텍처](docs/architecture.md) · [서비스 실습](docs/service.md) · [컴포넌트 API](docs/api.md) · [CLI 사용법](docs/cli.md) · [플랫폼별 실행](docs/platforms.md) · [OTA 운영](docs/updates.md) · [문제 해결](docs/troubleshooting.md)
+
 Start with one React app; add platforms or features without moving your application code. The site and MCP package do not depend on it. `unikit` manages Starter projects; `rustra` is the native bridge CLI in the Rustra checkout. The published Rustra 0.13.0 still owns an old `unikit` bin: do not install it globally alongside Starter.
+
+## One-style shared app (checkout only)
+
+[Shared Notes walkthrough / 공유 앱 가이드](docs/shared.md). From this repository root:
+
+```sh
+CLI="$PWD/starter/bin/starter.mjs"
+node "$CLI" new notes --shared --mobile expo --desktop tauri --nsh --package-manager bun --no-interactive --skip-git
+cd notes
+node "$CLI" dev
+```
+
+`--shared` selects Vite Notes and UniKit UI. `add shared` upgrades an unmodified Vite Notes example. The browser, Tauri and Expo mount `@starter/app-ui` with a `@starter/core-client` adapter; NSH renders the feature separately. Use `dev all` or `build all` for enabled targets, `doctor --runtime` for CLI probes, `g screen|component NAME --platform mobile|nsh` for host TSX, and `add nsh-ui` with a trusted local `vendor/unikit-ui.tgz` exporting `/nsh`. These options are not in the published 0.1.0 CLI.
+
+On shared apps, `add rustra` wires the desktop echo command and enables Expo JSI with Bun. Run `codegen rustra` after installation and before the Expo native build; it generates the local module, changes workspace manifests and runs Bun install. `add scriptca` builds a browser WASM client for web and Tauri. These checks do not replace Notes storage. See [requirements and receipts](docs/shared.md).
 
 ## Try it from this checkout
 
@@ -47,10 +64,10 @@ node "$CLI" dev nsh
 ## Commands and file ownership
 
 - `new --config <unikit.config.json> --no-interactive` replays template choices. Use `--skip-install` and `--skip-git` to suppress external side effects. Commit application lockfiles (including native consumers' lockfiles). A manifest reproduces template files, not the historical contents of a remote registry or a transitive dependency graph without lockfiles.
-- `g feature|module|component|screen|hook|service|repository|resource|query|store <name>` generates owned source. Use `--feature <existing-feature>` for members. Query/store require the corresponding library. Resource emits a type, service and repository contract; schema/query/store are selected via `add zod|query|zustand`. Wire providers, routes and concrete persistence in the app; the generator does not create a server. Generated JSX components/screens currently target DOM, not RN.
+- `g feature|module|component|screen|hook|service|repository|resource|query|store <name>` generates owned source. Use `--feature <existing-feature>` for members. Query/store require the corresponding library. Resource emits a type, service and repository contract; schema/query/store are selected via `add zod|query|zustand`. Wire providers, routes and concrete persistence in the app; the generator does not create a server. Generated components/screens target DOM unless `--platform mobile` or `--platform nsh` is selected.
 - `dev|build [web|mobile|desktop|nsh]`, `test`, `check` invoke package scripts. Default target is web. `build mobile` exports an Android JS bundle, **not an APK**. For native builds use `npm run android` / `npm run ios` in `apps/mobile` with the Expo SDK prerequisites. Tauri requires Rust and the [official OS dependencies](https://v2.tauri.app/start/prerequisites/); `build desktop` builds a local executable, not a signed installer. `add nsh` creates a cross-platform NSH TSX app in `apps/nsh` (`nsh run`, `nsh build --release`, `nsh package`); it requires the `nsh` CLI.
 - `add ota --url https://<origin>` enables Expo Updates, the Tauri updater, and NSH signed package updates behind one generated Cloudflare Worker in `updates/`; `unikit ota keys|deploy|publish|list|activate` manage keys, deploys and releases. See [docs/ota.md](docs/ota.md).
-- `add rustra|scriptca` sets up isolated Bun consumers in `native/`. `codegen [rustra|scriptca]` delegates to official tooling. See [native walkthrough](docs/native.md) for the actual host, invocation and build requirements. These consumers are not linked to the mobile or Tauri UI. Do not expect Expo Go to load a custom native module.
+- `add rustra|scriptca` sets up isolated Bun consumers in `native/`. `codegen [rustra|scriptca]` delegates to official tooling. See [native walkthrough](docs/native.md) for the actual host, invocation and build requirements. Outside shared mode these consumers are not linked to the mobile or Tauri UI. Do not expect Expo Go to load a custom native module.
 - `info` / `config` print the manifest. `doctor --json` reports missing template files and mismatches in expected package scripts/dependencies. It is not a native SDK, ABI or lockfile validator.
 - `migrate --toolchain vite-plus` updates the known Vite template, keeping domain code. All file-changing commands plan before writing. A conflict aborts the file plan. `--force`, where offered, opts into replacing conflicting template files; inspect a dry-run first. `new` never reuses a nonempty directory. User edits outside the transition are untouched. Work in a trusted, non-concurrently-mutated checkout; the CLI is not a filesystem sandbox.
 - Failed file writes trigger best-effort rollback. Installation and Git initialization run **after** generation; if they fail, generated sources remain. Run the indicated package manager's install in the generated root or native subproject, not `new` over the same directory. Registry dry-runs stage official output in a temporary directory but do not modify the project.
@@ -60,7 +77,7 @@ node "$CLI" dev nsh
 ```sh
 cd starter
 npm test
-UNIKIT_WEB_INTEGRATION=1 UNIKIT_NATIVE_E2E=1 UNIKIT_REGISTRY_LIVE=1 UNIKIT_OTA_E2E=1 npm test
+UNIKIT_WEB_INTEGRATION=1 UNIKIT_NATIVE_E2E=1 UNIKIT_REGISTRY_LIVE=1 UNIKIT_OTA_E2E=1 UNIKIT_OTA_NSH=1 npm test
 ```
 
 The live suite needs network access, Bun, Cargo and a native linker; `UNIKIT_OTA_TAURI=1` additionally builds the Tauri updater artifacts during the OTA test. See [compatibility and observed results](docs/compatibility.md), [upstream investigation](docs/upstreams.md), and [architecture decisions and roadmap](docs/decisions.md). Unsupported options fail; they do not install placeholder adapters.

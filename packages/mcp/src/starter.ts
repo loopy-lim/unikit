@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -18,7 +18,7 @@ export function registerStarter(server: McpServer, directory: string) {
   if (!isAbsolute(directory)) throw Error('--starter-root requires an absolute directory');
   const root = realpathSync(directory);
   if (!statSync(root).isDirectory()) throw Error('--starter-root must be a directory');
-  const cli = createRequire(import.meta.url).resolve('create-unikit/bin/starter.mjs');
+  const cli = fileURLToPath(new URL('./starter/bin/starter.mjs', import.meta.url));
   let writing = false;
 
   async function execute(project: string, args: string[], apply: boolean) {
@@ -67,10 +67,10 @@ export function registerStarter(server: McpServer, directory: string) {
 
   server.registerTool('starter_new', {
     description: 'Preview a new UniKit workspace in the configured parent directory. Apply asks the user to confirm this exact file plan. No install or git init.',
-    inputSchema: {project: name, mode, toolchain: z.enum(['vite','vite-plus']).default('vite'), web: z.enum(['vite','next']).default('vite'), ui: z.enum(['none','unikit','registry']).default('none'), packageManager: z.enum(['npm','bun']).default('npm'), example: z.boolean().default(false), mobile: z.boolean().default(false), desktop: z.boolean().default(false), nsh: z.boolean().default(false), otaUrl: url},
-  }, opts => execute(opts.project, ['new', opts.project, '--skip-git', '--toolchain', opts.toolchain, '--web', opts.web, '--ui', opts.ui, '--package-manager', opts.packageManager, opts.example ? '--example' : '--no-example', ...(opts.mobile ? ['--mobile','expo'] : []), ...(opts.desktop ? ['--desktop','tauri'] : []), ...(opts.nsh ? ['--nsh'] : []), ...(opts.otaUrl ? ['--ota-url', opts.otaUrl] : [])], opts.mode === 'apply'));
+    inputSchema: {project: name, mode, toolchain: z.enum(['vite','vite-plus']).default('vite'), web: z.enum(['vite','next']).default('vite'), ui: z.enum(['none','unikit','registry']).optional(), packageManager: z.enum(['npm','bun']).optional(), example: z.boolean().optional(), shared: z.boolean().default(false), rustra: z.boolean().default(false), scriptca: z.boolean().default(false), mobile: z.boolean().default(false), desktop: z.boolean().default(false), nsh: z.boolean().default(false), otaUrl: url},
+  }, opts => execute(opts.project, ['new', opts.project, '--skip-git', '--toolchain', opts.toolchain, '--web', opts.web, '--ui', opts.ui ?? (opts.shared ? 'unikit' : 'none'), ...(opts.packageManager ? ['--package-manager', opts.packageManager] : []), (opts.example ?? opts.shared) ? '--example' : '--no-example', ...(opts.shared ? ['--shared'] : []), ...(opts.rustra ? ['--bridge','rustra'] : []), ...(opts.scriptca ? ['--scriptca'] : []), ...(opts.mobile ? ['--mobile','expo'] : []), ...(opts.desktop ? ['--desktop','tauri'] : []), ...(opts.nsh ? ['--nsh'] : []), ...(opts.otaUrl ? ['--ota-url', opts.otaUrl] : [])], opts.mode === 'apply'));
   server.registerTool('starter_add', {
     description: 'Preview adding a platform or integration to a named Starter workspace. Apply requires user confirmation. Dependencies are not installed. integration ota also needs url, the https origin of the updates worker.',
-    inputSchema: {project: name, mode, integration: z.enum(['ui','mobile','desktop','nsh','ota','rustra','scriptca','query','zustand','zod']), url},
+    inputSchema: {project: name, mode, integration: z.enum(['shared','nsh-ui','ui','mobile','desktop','nsh','ota','rustra','scriptca','query','zustand','zod']), url},
   }, opts => execute(opts.project, ['add', opts.integration, ...(opts.url ? ['--url', opts.url] : [])], opts.mode === 'apply'));
 }
