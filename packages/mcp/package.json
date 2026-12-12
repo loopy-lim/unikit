@@ -37,7 +37,7 @@
     "sync:data": "bun scripts/sync-data.ts",
     "sync:recipes": "bun scripts/recipe-file.ts",
     "typecheck": "tsc --noEmit",
-    "bundle": "bun build src/index.ts --target=node --outfile=dist/index.js && chmod +x dist/index.js",
+    "bundle": "bun scripts/bundle-starter.ts && bun build src/index.ts --target=node --outfile=dist/index.js && chmod +x dist/index.js",
     "build": "bun run sync:data && bun run bundle",
     "smoke": "bun run bundle && bun scripts/smoke.ts && node --test scripts/rust-pair.test.mjs scripts/starter.test.mjs",
     "prepack": "bun run build",
@@ -45,7 +45,6 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "create-unikit": "0.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

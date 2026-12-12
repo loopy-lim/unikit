@@ -179,8 +179,11 @@ export function platformFiles(c) {
           test: "nsh test .",
           package: "nsh package .",
         },
-        ...(c.example && {
-          dependencies: { "@starter/features": "0.0.0" },
+        ...((c.example || c.nshUi) && {
+          dependencies: {
+            ...(c.example && { "@starter/features": "0.0.0" }),
+            ...(c.nshUi && { "@unikit-bridge/ui": "file:../../vendor/unikit-ui.tgz" }),
+          },
         }),
       }),
       "apps/nsh/nsh.json": json({
@@ -213,21 +216,29 @@ export function platformFiles(c) {
         extends: "./.nsh/tsconfig.json",
         include: ["**/*.ts", "**/*.tsx"],
       }),
-      "apps/nsh/App.tsx": c.example ? nshNotes : nshBlank,
+      "apps/nsh/App.tsx": nshApp(c),
       "apps/nsh/.gitignore": ".nsh/\ntarget/\n",
     });
+    if (c.nshUi && c.example) f["apps/nsh/App.test.tsx"] = `import { expect, open, test } from "nsh/test";
+
+test("saves a note with the UniKit button", async () => {
+  const app = await open("./App.tsx");
+  await app.type("label:Note text", "Native note");
+  await app.press("role:button[Save note]");
+  await app.waitFor("text:Native note");
+  expect(app.texts()).toContain("Native note");
+});
+`;
     if (ota) f["apps/nsh/updater.ts"] = nshUpdater;
   }
   return f;
 }
-const nshBlank = `import { mount, signal, Text, View } from "nsh";
-
-function App() {
-  const open = signal(false);
-  return (
-    <View class="flex-1 items-center justify-center gap-4 bg-background p-6">
-      <Text class="text-2xl font-semibold text-foreground">Workspace ready</Text>
-      <View
+function nshApp(c) {
+  const render = c.example ? nshNotes : nshBlank;
+  const imports = c.nshUi ? 'import { applyTheme, Button } from "@unikit-bridge/ui/nsh";\n' : '';
+  return imports + render(c.nshUi) + (c.nshUi ? 'applyTheme();\n' : '') + 'mount(App);\n';
+}
+const detailsButton = `<View
         onPress={() => open.update((value) => !value)}
         role="button"
         class="rounded-(--radius) bg-primary px-5 py-3 active:bg-primary/90"
@@ -235,15 +246,31 @@ function App() {
         <Text class="text-base text-primary-foreground">
           {open() ? "Hide details" : "Workspace details"}
         </Text>
-      </View>
+      </View>`;
+const notesButton = `<View
+          onPress={save}
+          role="button"
+          class="self-start rounded-(--radius) bg-primary px-4 py-2 active:bg-primary/90"
+        >
+          <Text class="text-sm font-medium text-primary-foreground">
+            {editing() ? "Update note" : "Save note"}
+          </Text>
+        </View>`;
+const nshBlank = (kit) => `import { mount, signal, Text, View } from "nsh";
+
+function App() {
+  const open = signal(false);
+  return (
+    <View class="flex-1 items-center justify-center gap-4 bg-background p-6">
+      <Text class="text-2xl font-semibold text-foreground">Workspace ready</Text>
+      ${kit ? '<Button title={open() ? "Hide details" : "Workspace details"} onPress={() => open.update(value => !value)} />' : detailsButton}
       {open() ? <Text class="text-sm text-muted-foreground">Running on NSH</Text> : null}
     </View>
   );
 }
 
-mount(App);
 `;
-const nshNotes = `import { mount, Scroll, signal, Storage, Text, View } from "nsh";
+const nshNotes = (kit) => `import { mount, Scroll, signal, Storage, Text, View } from "nsh";
 import { Input } from "nsh/base";
 import { createNotes, type Note } from "@starter/features/notes";
 
@@ -292,22 +319,15 @@ function App() {
       <View class="gap-3">
         <Text class="text-2xl font-semibold text-foreground">Notes</Text>
         <Input
+          accessibilityLabel="Note text"
           value={text()}
           onChange={({ value }) => text.set(value)}
           placeholder="Note text"
           class="h-10 rounded-(--radius) border border-border px-3 text-base text-foreground"
         />
-        <View
-          onPress={save}
-          role="button"
-          class="self-start rounded-(--radius) bg-primary px-4 py-2 active:bg-primary/90"
-        >
-          <Text class="text-sm font-medium text-primary-foreground">
-            {editing() ? "Update note" : "Save note"}
-          </Text>
-        </View>
+        ${kit ? '<Button title={editing() ? "Update note" : "Save note"} onPress={save} />' : notesButton}
         {items().map((item) => (
-          <View key={item.id} class="gap-2 rounded-(--radius) border border-border p-3">
+          <View class="gap-2 rounded-(--radius) border border-border p-3">
             <Text class="text-base text-foreground">{item.text}</Text>
             <View class="flex-row gap-2">
               <View
@@ -338,7 +358,6 @@ function App() {
   );
 }
 
-mount(App);
 `;
 const nshUpdater = `import { platform } from "nsh";
 import { checkForPackage, downloadPackage, restartToPackage } from "nsh/updater";

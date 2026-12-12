@@ -26,6 +26,9 @@ test('Starter tools are opt-in; unsupported clients can preview but cannot apply
   const root = temp(t), client = await connect(t,['--starter-root',root]);
   const call = options => client.callTool({name:'starter_new', arguments:{project:'notes',...options}});
   assert.equal(JSON.parse((await call({})).content[0].text).dryRun,true);
+  const shared = JSON.parse((await call({shared:true, mobile:true, desktop:true, nsh:true, rustra:true, scriptca:true})).content[0].text);
+  for (const file of ['packages/app-ui/index.jsx','apps/mobile/app/index.tsx','apps/nsh/App.tsx','apps/web/src/verify.js','native/rustra/src/lib.rs','native/scriptca/src/core.ts']) assert.ok(shared.files.includes(file), file);
+  assert.equal((await call({shared:true, web:'next'})).isError,true);
   assert.equal((await call({mode:'apply'})).isError,true);
   assert.equal((await call({project:'../outside'})).isError,true);
   assert.deepEqual(readdirSync(root),[]);

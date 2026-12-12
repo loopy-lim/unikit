@@ -1,0 +1,40 @@
+.docs-picker { display: flex; align-items: center; gap: 1rem; font-weight: 650; }
+.docs-picker select { flex: 1; min-width: 0; min-height: 2.75rem; padding-inline: .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
+.docs-links { display: none; }
+.docs-article { overflow-wrap: anywhere; line-height: 1.8; color: var(--body-ink); }
+.docs-article :is(h2,h3,h4) { color: var(--foreground); font-weight: 750; line-height: 1.35; letter-spacing: -.025em; text-wrap: balance; }
+.docs-article h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); }
+.docs-article h3 { font-size: 1.3rem; }
+.docs-flow { overflow-x: auto; padding: 1rem; font-size: .85rem; line-height: 1.5; background: var(--muted); }
+.api-browser { margin-block: 1.5rem; border-block: 1px solid var(--border); padding-block: 1rem; }
+.api-browser label { display: grid; gap: .4rem; font-weight: 650; }
+.api-browser input { width: 100%; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: var(--radius); font-weight: 400; }
+.api-browser nav { display: flex; flex-wrap: wrap; gap: .25rem; max-height: 10rem; overflow-y: auto; margin-top: .75rem; }
+.api-browser nav a { display: inline-flex; align-items: center; min-height: 2.5rem; padding-inline: .65rem; text-decoration: none; font-size: .9rem; }
+.api-browser a:hover { background: var(--muted); }
+.api-browser a[aria-current] { color: var(--primary-foreground); background: var(--primary); border-radius: var(--radius); }
+.docs-article > div > * + *, #component-detail > div > * + * { margin-top: 1rem; }
+#component-detail { scroll-margin-top: 5rem; }
+.docs-article > div > * + :is(h2,h3,h4) { margin-top: 2.4rem; }
+.docs-article a { color: var(--foreground); text-decoration: underline; text-underline-offset: .2em; }
+.docs-article :is(ul,ol) { padding-inline-start: 1.4rem; list-style: disc; }
+.docs-article ol { list-style: decimal; }
+.docs-article li + li { margin-top: .55rem; }
+.docs-article blockquote { padding: .75rem 1rem; background: var(--muted); border-inline-start: .2rem solid var(--primary); }
+.docs-article :not(pre) > code { padding: .1em .28em; border-radius: .22rem; background: var(--muted); color: var(--foreground); font-size: .9em; }
+.docs-article table { display: block; overflow-x: auto; font-size: .9375rem; }
+.docs-article :is(th,td) { min-width: 7rem; padding: .7rem .65rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+.docs-article th { color: var(--foreground); background: var(--muted); }
+.docs-pager { display: flex; gap: 1rem; border-top: 1px solid var(--border); margin-top: 2.25rem; padding-top: 1rem; }
+.docs-pager a { display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; min-height: 2.75rem; }
+.docs-pager [rel=next] { margin-inline-start: auto; text-align: end; }
+.docs-pager svg { flex-shrink: 0; }
+@media (min-width: 56rem) {
+  .guide-sidebar:has(.docs-index) { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  .docs-picker { display: none; }
+  .docs-links { display: grid; }
+  .docs-links a { padding: .6rem .8rem; border-inline-start: 2px solid var(--border); color: var(--hint); font-size: .95rem; }
+  .docs-links a:hover, .docs-links a[aria-current] { color: var(--foreground); background: var(--muted); }
+  .docs-links a[aria-current] { border-color: var(--primary); font-weight: 700; }
+  .docs-links a[href$='=compatibility'] { margin-top: 1rem; }
+}

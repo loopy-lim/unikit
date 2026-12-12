@@ -11,7 +11,7 @@ The server bundles its data at build time — the UniKit UI registry snapshot (7
 | `search_items` | Search UniKit UI registry items by name/title/description (empty query lists all 71) |
 | `view_item` | Full item payload — metadata, dependencies, that component's usage snippet (extracted from `docs/components.md`), complete source (`files[].content`), and theme `cssVars` / style CSS |
 | `get_install_command` | Install commands in both modes: npm package deps and shadcn CLI source copy |
-| `plan_setup` | Setup guide by platform (`web`, `server`, `native`, `tauri`, `expo-tauri` for a paired mobile/desktop session), product (`ui`, `rustra`, `scriptca`), and optional `projectMode` (`existing`, `new`). Returns install steps, source examples, or integration guides and identifies unsupported combinations. The same recipes power the portal's [`llms.txt`](https://unikit.ll3.kr/llms.txt) |
+| `plan_setup` | Setup guide by platform (`web`, `server`, `native`, `tauri`, `nsh` for Native Shell, `expo-tauri` for a paired mobile/desktop session), product (`ui`, `rustra`, `scriptca`), and optional `projectMode` (`existing`, `new`). Returns install steps, source examples, or integration guides and identifies unsupported combinations. The same recipes power the portal's [`llms.txt`](https://unikit.ll3.kr/llms.txt) |
 | `get_docs` | Product docs (`llms.txt`). No argument → family overview; `{"product":"unikit-ui"}` → full token rules, entrypoints, known limitations. Read before writing components |
 
 ## Setup
@@ -26,7 +26,7 @@ Run `claude mcp list` to verify the connection. For other clients, run `npx -y @
 
 ## Starter CLI tools (opt-in)
 
-Start `npx -y @unikit-bridge/mcp@0.3.0 --starter-root /absolute/path/to/workspaces` with an existing trusted parent directory. `starter_new` and `starter_add` use `create-unikit@0.1.0` to preview the proposed files by default; `starter_new` takes optional `nsh` and `otaUrl` options and `starter_add` accepts `integration: "nsh"` as well as `integration: "ota"` with `url`, the https origin of the updates Worker configured for enabled native apps. In a client supporting form elicitation, `mode: "apply"` asks the user to confirm the command, target and files before writing. Without approval no changes are made. Neither tool installs dependencies, initializes Git, or forces an overwrite. Without `--starter-root` the server exposes only its original tools.
+From this checkout, run `bun run --cwd packages/mcp bundle` then `node packages/mcp/dist/index.js --starter-root /absolute/path/to/workspaces` with an existing trusted parent directory. The build copies the matching Starter CLI and templates into `dist/starter`; the published MCP 0.3.0 does not include these changes. `starter_new` accepts `shared`, `rustra` and `scriptca` booleans. `starter_add` also accepts `shared` and `nsh-ui` (requires a trusted local UI tarball). See [shared apps](../../starter/docs/shared.md). Both tools preview files by default; `starter_new` takes optional `nsh` and `otaUrl` options and `starter_add` accepts `integration: "nsh"` as well as `integration: "ota"` with `url`, the https origin of the updates Worker configured for enabled native apps. In a client supporting form elicitation, `mode: "apply"` asks the user to confirm the command, target and files before writing. Without approval no changes are made. Neither tool installs dependencies, initializes Git, or forces an overwrite. Without `--starter-root` the server exposes only its original tools.
 
 ## Rust pair runner
 

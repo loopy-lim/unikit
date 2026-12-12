@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { realpathSync, readFileSync, readdirSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
@@ -17,18 +18,20 @@ import { uiAdd } from "../registry/index.mjs";
 import { transition } from "./transition.mjs";
 import { adopt } from "./adopt.mjs";
 import { resourceFiles } from "./resource.mjs";
-import { files, generate, slug, validate } from "./project.mjs";
+import { files, generate, platformComponent, slug, validate } from "./project.mjs";
 
 const help = `create-unikit [name] | unikit new [name]
   --toolchain vite|vite-plus --web vite|next [--libraries query,zustand,zod] [--mobile expo] [--desktop tauri] [--nsh]
   [--ota-url https://updates.example.com] --package-manager npm|bun --ui none|unikit|registry
-  [--bridge rustra] [--scriptca] --example | --no-example --config <manifest.json> --skip-git --skip-install
-unikit add ui|mobile|desktop|nsh|ota --url https://updates.example.com|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus
+  [--bridge rustra] [--scriptca] [--shared] --example | --no-example --config <manifest.json> --skip-git --skip-install
+unikit add shared|nsh-ui|ui|mobile|desktop|nsh|ota --url https://updates.example.com|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus
 unikit ota keys [tauri|nsh] [--force] | deploy | publish|list|activate expo|tauri|nsh [--platform android|ios] [--channel NAME] [--build N] [--id ID] [--notes TEXT] [--dry-run]
-unikit generate|g feature|module|component|screen|hook|service|repository|resource|query|store NAME [--feature NAME]
-unikit ui add button\nunikit init | info | config | doctor | codegen [rustra|scriptca]\nunikit dev|build [web|mobile|desktop|nsh] | test | check
+unikit generate|g feature|module|component|screen|hook|service|repository|resource|query|store NAME [--feature NAME] [--platform mobile|nsh]
+unikit ui add button\nunikit init | info | config | doctor [--runtime] | codegen [rustra|scriptca]\nunikit dev|build [web|mobile|desktop|nsh|all] | test | check
   --dry-run --no-interactive --json; --force permits overwriting conflicting template files`;
 const bools = [
+  "runtime",
+  "shared",
   "nsh",
   "scriptca",
   "skip-git",
@@ -65,10 +68,29 @@ const strings = [
   "arch",
   "id",
 ];
+function checkNshUi(root) {
+  const archive = "vendor/unikit-ui.tgz";
+  if (!stat(resolve(root, "vendor"))?.isDirectory() || !stat(resolve(root, archive))?.isFile())
+    throw Error(`Provide a trusted ${archive} with the /nsh export`);
+  const extract = (path) => {
+    const result = spawnSync("tar", ["-xOzf", archive, `package/${path}`], {
+      cwd: root, encoding: "utf8", timeout: 10000, maxBuffer: 1024 * 1024,
+    });
+    if (result.error || result.status !== 0 || !result.stdout.trim())
+      throw Error(`Cannot read ${path} from ${archive} with tar`);
+    return result.stdout;
+  };
+  const pkg = JSON.parse(extract("package.json"));
+  if (pkg.name !== "@unikit-bridge/ui" || pkg.exports?.["./nsh"] !== "./nsh/index.tsx")
+    throw Error(`${archive} must contain @unikit-bridge/ui with the /nsh export`);
+  extract("nsh/index.tsx");
+}
 async function newConfig(name, v) {
   const seed = v.config
     ? validate(JSON.parse(readFileSync(v.config, "utf8")))
     : {};
+  if (seed.nshUi && !v["skip-install"] && !v["dry-run"])
+    throw Error("Replay with --skip-install, restore vendor/unikit-ui.tgz, then install dependencies");
   if (seed.layout === "existing")
     throw Error("Use init to adopt an existing app, not new");
   const prompt =
@@ -155,6 +177,8 @@ async function newConfig(name, v) {
       false,
     );
     const c = validate({
+      ...((v.shared || seed.shared) && { shared: true }),
+      ...(seed.nshUi && { nshUi: true }),
       ...(seed.features && { features: true }),
       ...(libraries.length && { libraries }),
       ...(rustra && { rustra }),
@@ -172,16 +196,16 @@ async function newConfig(name, v) {
       packageManager: await get(
         "Package manager: npm / bun",
         v["package-manager"] ?? seed.packageManager,
-        "npm",
+        v.shared && rustra && extras.mobile ? "bun" : "npm",
       ),
       platforms: {
         ...extras,
         web: framework === "vite" ? "vite-react" : "nextjs",
       },
-      ui: await get("UI: none / unikit / registry", v.ui ?? seed.ui, "none"),
+      ui: await get("UI: none / unikit / registry", v.ui ?? (v.shared ? "unikit" : seed.ui), "none"),
       example: await yes(
         "Include Notes example? yes / no",
-        v.example
+        v.example || (v.shared && !v["no-example"])
           ? "yes"
           : v["no-example"]
             ? "no"
@@ -225,6 +249,7 @@ export async function main(args) {
     {
       ui: ["force", "skip-install"],
       new: [
+        "shared",
         "libraries",
         "bridge",
         "scriptca",
@@ -257,8 +282,9 @@ export async function main(args) {
         "id",
       ],
       migrate: ["toolchain", "skip-install", "force"],
-      generate: ["feature", "force", "skip-install"],
-      g: ["feature", "force", "skip-install"],
+      doctor: ["runtime"],
+      generate: ["feature", "platform", "force", "skip-install"],
+      g: ["feature", "platform", "force", "skip-install"],
     }[command] ?? [];
   for (const key of Object.keys(v))
     if (
@@ -371,6 +397,11 @@ export async function main(args) {
         (key) => readProject(root, key) === null,
       );
       const issues = [];
+      if (c.nshUi) {
+        try { checkNshUi(root); } catch (error) { issues.push(error.message); }
+      }
+      if (expectedFiles["apps/mobile/unikit.json"] && !readProject(root, "apps/mobile/generated/react-native.ts"))
+        issues.push("Run unikit codegen rustra before building the mobile app");
       if (
         c.layout === "existing" &&
         !JSON.parse(
@@ -409,7 +440,24 @@ export async function main(args) {
             if (actual[section]?.[k] !== val)
               issues.push(`${path}: ${section}.${k}`);
       }
-      out({ ok: !missing.length && !issues.length, missing, issues });
+      const tools = {};
+      if (v.runtime) {
+        const required = new Set([c.packageManager]);
+        if (c.rustra || c.scriptca) required.add("bun");
+        if (c.rustra || c.platforms.desktop) required.add("cargo");
+        if (c.platforms.nsh) required.add("nsh");
+        for (const tool of required) {
+          const probe = spawnSync(tool, ["--version"], {
+            encoding: "utf8", timeout: 10000,
+            shell: process.platform === "win32" && tool === "npm",
+          });
+          tools[tool] = probe.stdout?.trim() || null;
+          if (probe.status !== 0) issues.push(`${tool} --version failed`);
+        }
+        if (tools.nsh && /^nsh 0\.[0-7]\./.test(tools.nsh))
+          issues.push("Use NSH 0.8.1 or newer for the generated templates");
+      }
+      out({ ok: !missing.length && !issues.length, missing, issues, ...(v.runtime && { tools }) });
       if (missing.length || issues.length) process.exitCode = 1;
       return;
     }
@@ -422,11 +470,30 @@ export async function main(args) {
       for (const key of targets)
         run(
           "bun",
-          ["run", key === "rustra" ? "setup" : "build"],
+          ["run", key === "rustra" ? "setup" : c.shared ? "build:all" : "build"],
           resolve(root, "native", key),
           machine,
         );
+      if (targets.includes("rustra") && c.shared && c.platforms.mobile && c.packageManager === "bun") {
+        run("bun", ["run", "codegen"], resolve(root, "apps/mobile"), machine);
+        run("bun", ["install"], root, machine);
+        targets.push("mobile");
+      }
       return out({ generated: targets });
+    }
+    if (["dev", "build"].includes(command) && parts.length === 1 && parts[0] === "all") {
+      const targets = ["web", "mobile", "desktop", "nsh"].filter(key => c.platforms[key] && !(key === "web" && c.platforms.desktop));
+      if (command === "dev" && targets.length > 1) {
+        const commands = targets.map(key => key === "web" ? `${c.packageManager} run dev` : `cd apps/${key} && ${c.packageManager} run dev`);
+        const args = ["mprocs@0.9.6", "--names", targets.join(","), ...commands];
+        return c.packageManager === "bun"
+          ? run("bun", ["x", ...args], root, machine)
+          : run("npm", ["exec", "--yes", "--", ...args], root, machine);
+      }
+      for (const key of targets) {
+        run(c.packageManager, ["run", command], key === "web" ? root : resolve(root, "apps", key), machine);
+      }
+      return;
     }
     if (
       ["dev", "build"].includes(command) &&
@@ -446,7 +513,9 @@ export async function main(args) {
     )
       return run(c.packageManager, ["run", command], root, machine);
     if (["generate", "g"].includes(command) && parts.length === 2) {
-      const overlay = ["resource", "store", "query"].includes(parts[0])
+      const overlay = v.platform !== undefined
+        ? platformComponent(c, parts[0], parts[1], v.platform, v.feature)
+        : ["resource", "store", "query"].includes(parts[0])
         ? resourceFiles(...parts, v.feature, c)
         : generate(...parts, v.feature);
       if (
@@ -458,7 +527,7 @@ export async function main(args) {
       )
         throw Error("Generate the parent feature first");
       const old = files(c);
-      if (!c.example && !c.features && !c.libraries?.length)
+      if (!v.platform && !c.example && !c.features && !c.libraries?.length)
         c = { ...c, features: true };
       changes = transition(root, old, files(c), raw, overlay, v.force);
       install = changes.some((x) => x.key.endsWith("package.json"));
@@ -468,6 +537,8 @@ export async function main(args) {
           "mobile",
           "desktop",
           "nsh",
+          "shared",
+          "nsh-ui",
           "ui",
           "ota",
           "rustra",
@@ -489,7 +560,15 @@ export async function main(args) {
           ...c,
           libraries: [...new Set([...(c.libraries ?? []), parts[0]])],
         };
-      else if (["rustra", "scriptca"].includes(parts[0]))
+      else if (parts[0] === "nsh-ui") {
+        if (!c.platforms.nsh) throw Error("Run add nsh first");
+        checkNshUi(root);
+        c = { ...c, nshUi: true };
+      } else if (parts[0] === "shared") {
+        if (!c.example || c.ui === "registry")
+          throw Error("add shared requires a Vite Notes example without registry UI");
+        c = { ...c, shared: true, ui: "unikit" };
+      } else if (["rustra", "scriptca"].includes(parts[0]))
         c = { ...c, [parts[0]]: true };
       else if (parts[0] === "ui")
         c = { ...c, ui: v.ui ?? (c.ui === "registry" ? "registry" : "unikit") };
@@ -531,7 +610,7 @@ export async function main(args) {
           },
         };
       changes = transition(root, old, files(c), raw, {}, v.force);
-      install = !["rustra", "scriptca"].includes(parts[0]);
+      install = !["rustra", "scriptca"].includes(parts[0]) || changes.some(x => x.key.startsWith("apps/") && x.key.endsWith("/package.json"));
     } else throw Error(`Invalid arguments for ${command}; see --help`);
   }
   const nativeInstalls = v["skip-install"]

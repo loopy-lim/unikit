@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 528" role="img" aria-labelledby="title desc">
+  <title id="title">메모 저장 경로</title>
+  <desc id="desc">웹, Tauri, Expo는 NotesApp과 클라이언트를 거치고 NSH는 공통 메모 서비스를 직접 호출합니다. 서비스가 앱에서 전달받은 저장소에 기록합니다.</desc>
+  <style>
+    text { font: 600 19px system-ui, sans-serif; fill: #15322c; text-anchor: middle }
+    .label { font-size: 16px; font-weight: 500; fill: #405e55 }
+    .box { fill: #fff; stroke: #b9cdc5; stroke-width: 1.5 }
+    .line { stroke: #417064; stroke-width: 2; fill: none; marker-end: url(#arrow) }
+  </style>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#417064" d="M0 0 7 3.5 0 7Z"/></marker></defs>
+  <rect width="680" height="528" rx="12" fill="#f2f7f5"/>
+  <g class="box">
+    <rect x="24" y="22" width="406" height="62" rx="8"/>
+    <rect x="454" y="22" width="202" height="62" rx="8"/>
+    <rect x="24" y="120" width="406" height="82" rx="8"/>
+    <rect x="454" y="120" width="202" height="82" rx="8"/>
+    <rect x="24" y="424" width="202" height="82" rx="8"/>
+    <rect x="239" y="424" width="202" height="82" rx="8"/>
+    <rect x="454" y="424" width="202" height="82" rx="8"/>
+  </g>
+  <rect x="24" y="248" width="632" height="92" rx="8" fill="#d5f3e7" stroke="#087956" stroke-width="2"/>
+  <text x="227" y="60">Web · Tauri · Expo</text><text x="555" y="60">NSH</text>
+  <text x="227" y="153">NotesApp</text><text x="227" y="181" class="label">client.notes.create(text)</text>
+  <text x="555" y="153">App.tsx</text><text x="555" y="181" class="label">notes.create(text)</text>
+  <text x="340" y="285">createNotes · 공통 메모 서비스</text><text x="340" y="315" class="label">입력 검증 → ID 생성 → 목록 갱신</text>
+  <text x="340" y="377" class="label">NotesStorage.write(notes)</text>
+  <text x="125" y="458">Web · Tauri</text><text x="125" y="486" class="label">각 웹뷰의 저장소</text>
+  <text x="340" y="458">Expo</text><text x="340" y="486" class="label">SQLite</text>
+  <text x="555" y="458">NSH</text><text x="555" y="486" class="label">Storage</text>
+  <path class="line" d="M227 84V115"/><path class="line" d="M555 84V115"/>
+  <path class="line" d="M227 202V243"/><path class="line" d="M555 202V243"/>
+  <path class="line" d="M125 340V419"/><path class="line" d="M340 385V419"/><path class="line" d="M555 340V419"/>
+</svg>

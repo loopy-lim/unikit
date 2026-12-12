@@ -727,6 +727,17 @@ const get = async (url, options) => {
     throw Error(`GET ${url}: ${error.cause?.message ?? error.message}`);
   }
 };
+function useLocalWorker(t, worker) {
+  for (const [key, value] of Object.entries({ OTA_WORKER: worker, OTA_ADMIN_KEY: "e2e-admin-key" })) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+}
+
 async function serve(root) {
   const script = join(root, "updates", ".harness.mjs");
   writeFileSync(script, HARNESS);
@@ -772,12 +783,7 @@ test(
     const app = resolve(dir, "notes");
     const { worker, close } = await serve(app);
     t.after(close);
-    const saved = { ...process.env };
-    process.env.OTA_WORKER = worker;
-    process.env.OTA_ADMIN_KEY = "e2e-admin-key";
-    t.after(() => {
-      process.env = saved;
-    });
+    useLocalWorker(t, worker);
     const keys = call(app, ["ota", "keys"]);
     assert.equal(keys.files.join(), "apps/desktop/src-tauri/tauri.conf.json");
     const doctor = spawnSync(process.execPath, [cli, "doctor", "--json"], {
@@ -863,12 +869,7 @@ test(
 
     const { worker, close } = await serve(app);
     t.after(close);
-    const saved = { ...process.env };
-    process.env.OTA_WORKER = worker;
-    process.env.OTA_ADMIN_KEY = "e2e-admin-key";
-    t.after(() => {
-      process.env = saved;
-    });
+    useLocalWorker(t, worker);
 
     const keys = call(app, ["ota", "keys", "nsh"]);
     assert.deepEqual(keys.files, ["apps/nsh/nsh.json"]);

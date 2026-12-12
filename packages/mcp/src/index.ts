@@ -263,7 +263,7 @@ server.tool(
   "plan_setup",
   "UniKit 제품별 설치 절차를 안내합니다. 제품과 플랫폼에 따라 설치 명령, 소스 예제, 수동 연결 가이드 또는 지원하지 않는 조합을 구분합니다.",
   {
-    platform: z.enum(PLATFORMS).describe("web(브라우저), server(Node.js·Bun), native(Expo·React Native), tauri, expo-tauri(모바일과 데스크톱 함께 실행)"),
+    platform: z.enum(PLATFORMS).describe("web(브라우저), server(Node.js·Bun), native(Expo·React Native), tauri, expo-tauri(모바일과 데스크톱 함께 실행), nsh(Native Shell)"),
     products: z.array(z.enum(ALL_PRODUCTS)).optional().describe("도입할 제품 목록. 생략하면 세 제품의 지원 여부와 절차를 표시합니다."),
     projectMode: z.enum(PROJECT_MODES).optional().describe("existing(기존 앱, 기본값) 또는 new(새 프로젝트나 소스 예제)"),
   },

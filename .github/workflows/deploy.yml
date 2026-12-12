@@ -44,7 +44,7 @@ jobs:
         working-directory: packages/mcp
 
       - name: Test guide links and hub worker
-        run: bun test src/guide-links.test.js hub/src/index.test.js
+        run: bun test src/guide-links.test.js src/docs.test.js hub/src/index.test.js
 
       - name: Build static site
         run: bun run build
