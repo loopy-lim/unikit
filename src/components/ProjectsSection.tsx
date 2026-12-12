@@ -1,183 +1,111 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import {
-  Badge,
-  Separator,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  buttonVariants,
-  cn,
-} from '@unikit-bridge/ui';
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants, cn } from '@unikit-bridge/ui';
+import uiArt from '../assets/ui.webp';
+import rustraArt from '../assets/rustra.webp';
+import scriptcaArt from '../assets/scriptca.webp';
 import { guideHref } from '../guide-links';
-import { PROJECTS, SHELL, repoUrl } from '../site';
+import { PROJECTS, SHELL, repoUrl, type Project } from '../site';
+import { LiveWorkbench } from './LiveWorkbench';
 
-const PLATFORM_SHORTCUTS = [
-  { label: 'Web (Vite · Next.js)', href: guideHref('setup', { product: 'ui', platform: 'web', mode: 'existing' }) },
-  { label: 'Expo · React Native', href: guideHref('setup', { product: 'ui', platform: 'native', mode: 'existing' }) },
-  { label: 'Tauri Desktop', href: guideHref('setup', { product: 'ui', platform: 'tauri', mode: 'existing' }) },
-  { label: 'Node.js · Bun', href: guideHref('setup', { product: 'rustra', platform: 'server', mode: 'new' }) },
-  { label: 'Expo + Tauri 함께 실행', href: guideHref('setup', { product: 'ui', platform: 'expo-tauri', mode: 'new' }) },
+const presentation = {
+  ui: { art: uiArt, caption: '웹 · 네이티브 UI', title: '같은 컴포넌트, 같은 테마' },
+  rustra: { art: rustraArt, caption: 'Rust 브리지', title: 'TypeScript에서 Rust 호출' },
+  scriptca: { art: scriptcaArt, caption: 'TypeScript 컴파일러', title: '하나의 코어, 두 가지 빌드' },
+};
+
+const platforms = [
+  ['Web', 'web'], ['Expo · RN', 'native'], ['Tauri', 'tauri'], ['Node.js · Bun', 'server'], ['Expo + Tauri', 'expo-tauri'], ['NSH', 'nsh'],
 ] as const;
+
+function ProjectDetail({ project }: { project: Project }) {
+  return (
+    <div className="product-detail">
+      <div className="product-guide">
+        <a className="site-focusable product-source site-mono" href={project.site}>
+          {project.name} <ArrowUpRight size={16} aria-hidden />
+        </a>
+        <h3>{presentation[project.id].title}</h3>
+        <p>{project.tagline}</p>
+        <dl>
+          <div><dt>실행 환경</dt><dd>{project.runtime}</dd></div>
+          <div><dt>설치 방식</dt><dd>{project.availability}</dd></div>
+        </dl>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href={guideHref('setup', { product: project.id, platform: project.defaultPlatform, mode: 'existing' })}
+            className={cn(buttonVariants(), 'site-focusable min-h-11')}
+          >
+            {project.name} 설치 가이드 <ArrowRight size={16} aria-hidden />
+          </a>
+          <a className="detail-link site-focusable" href={project.docs}>문서 <ArrowUpRight size={15} aria-hidden /></a>
+        </div>
+        <div className="product-packages">
+          <a href={repoUrl(project.repo)} className="site-focusable">GitHub</a>
+          {project.packages.map(pkg => pkg.url && (
+            <a key={pkg.name} href={pkg.url} className="site-focusable" aria-label={`${pkg.registry} ${pkg.name}`}>{pkg.registry}</a>
+          ))}
+        </div>
+      </div>
+      <LiveWorkbench product={project.id} />
+    </div>
+  );
+}
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="border-t border-border py-14 sm:py-20">
-      <div className={SHELL}>
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl" data-section-heading tabIndex={-1}>
-              제품 비교
-            </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
-              화면은 UniKit UI로 통일하고, 앱의 언어·런타임 요구에 맞춰 코어를 선택합니다.
-            </p>
-          </div>
-          <a
-            href="/setup"
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'site-focusable w-fit')}
-          >
-            전체 조합 플래너 <ArrowRight className="size-3.5" aria-hidden />
-          </a>
-        </div>
-
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <Table className="min-w-[52rem]">
-            <TableHeader>
-              <TableRow className="bg-muted/40">
-                <TableHead className="w-40 flex-none px-4 py-3 font-semibold">제품</TableHead>
-                <TableHead className="min-w-0 flex-[1.5] px-4 py-3 font-semibold">역할과 설명</TableHead>
-                <TableHead className="min-w-0 flex-1 px-4 py-3 font-semibold">실행 환경</TableHead>
-                <TableHead className="w-56 flex-none px-4 py-3 font-semibold">설치 상태</TableHead>
-                <TableHead className="w-48 flex-none px-4 py-3 text-right font-semibold">바로가기</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {PROJECTS.map(project => (
-                <TableRow key={project.id} className="items-start">
-                  <TableCell className="w-40 flex-none justify-start px-4 py-4">
-                    <div className="flex flex-col gap-1 whitespace-normal">
-                      <span className="site-display text-base font-extrabold text-foreground">
-                        {project.name}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{project.role}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="min-w-0 flex-[1.5] justify-start px-4 py-4">
-                    <span className="block whitespace-normal break-keep text-sm leading-relaxed text-foreground">
-                      {project.tagline}
-                    </span>
-                  </TableCell>
-                  <TableCell className="min-w-0 flex-1 justify-start px-4 py-4">
-                    <span className="block whitespace-normal break-keep text-xs leading-relaxed text-muted-foreground">
-                      {project.runtime}
-                    </span>
-                  </TableCell>
-                  <TableCell className="w-56 flex-none justify-start px-4 py-4">
-                    <Badge variant={project.id === 'ui' ? 'default' : 'secondary'}>
-                      {project.availability}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="w-48 flex-none justify-start px-4 py-4">
-                    <div className="flex flex-col items-end gap-2 whitespace-normal">
-                      <a
-                        href={guideHref('setup', { product: project.id, ...project.start })}
-                        className="site-focusable inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-                      >
-                        설치 가이드 <ArrowRight className="size-3.5" aria-hidden />
-                      </a>
-                      <div className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                        <a href={project.site} className="site-focusable inline-flex items-center gap-0.5 hover:text-foreground hover:underline">
-                          사이트 <ArrowUpRight className="size-3" aria-hidden />
-                        </a>
-                        <a href={project.docs} className="site-focusable hover:text-foreground hover:underline">
-                          문서
-                        </a>
-                        <a href={repoUrl(project.repo)} className="site-focusable hover:text-foreground hover:underline">
-                          GitHub
-                        </a>
-                        {project.packages
-                          .filter(pkg => pkg.url)
-                          .map(pkg => (
-                            <a
-                              key={pkg.name}
-                              href={pkg.url}
-                              className="site-focusable hover:text-foreground hover:underline"
-                            >
-                              {pkg.registry}
-                            </a>
-                          ))}
-                      </div>
-                    </div>
-                  </TableCell>
-                </TableRow>
+    <section id="projects" className="product-section">
+      <h2 className="sr-only" tabIndex={-1} data-section-heading>제품별 데모와 설치 가이드</h2>
+      <Tabs defaultValue="ui" className="gap-0">
+        <div className="product-shelf">
+          <div className={SHELL}>
+            <TabsList className="product-choices" accessibilityLabel="제품 선택">
+              {PROJECTS.map(({ id, name }) => (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  className={`product-choice product-${id}`}
+                  onPress={() => document.getElementById('projects')?.scrollIntoView()}
+                >
+                  <img src={presentation[id].art} alt="" width={300} height={300} />
+                  <span className="product-name site-display">{name}</span>
+                  <span className="product-caption">{presentation[id].caption}</span>
+                  <ArrowDownRight className="product-arrow" size={19} aria-hidden />
+                </TabsTrigger>
               ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        {/* 코어 선택 기준 — 카드 중첩 없이 헤어라인 분할 */}
-        <div id="architecture" className="mt-12 pt-10 border-t border-border" tabIndex={-1} data-section-heading>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <div>
-              <h3 className="text-lg font-bold tracking-tight text-foreground">
-                코어 선택: rustra vs scriptca
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                UI 아래에서 실행할 비즈니스 로직의 언어와 브라우저 지원 여부로 고릅니다.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2 border-l-0 border-border lg:border-l lg:pl-7">
-              <div className="flex items-center gap-2">
-                <span className="site-display text-base font-extrabold text-foreground">rustra</span>
-                <Badge variant="outline">Rust 코어</Badge>
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                연산 성능·메모리 제어·기존 Rust 크레이트 재사용이 중요할 때 선택합니다. Node.js · Bun · React Native · Tauri용 타입 안전 클라이언트를 생성합니다.
-              </p>
-              <a
-                href={guideHref('setup', { product: 'rustra', platform: 'expo-tauri', mode: 'new' })}
-                className="site-focusable mt-1 inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                Expo + Tauri Rust 연결 보기 <ArrowRight className="size-3.5" aria-hidden />
-              </a>
-            </div>
-
-            <div className="flex flex-col gap-2 border-l-0 border-border lg:border-l lg:pl-7">
-              <div className="flex items-center gap-2">
-                <span className="site-display text-base font-extrabold text-foreground">scriptca</span>
-                <Badge variant="outline">TypeScript 코어</Badge>
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Rust를 별도로 도입하지 않고 기존 TypeScript 코드로 브라우저용 WebAssembly와 네이티브 라이브러리를 함께 빌드할 때 적합합니다.
-              </p>
-              <a
-                href="https://scriptca.ll3.kr/#demo"
-                className="site-focusable mt-1 inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                WASM 라이브 데모 <ArrowUpRight className="size-3.5" aria-hidden />
-              </a>
-            </div>
-          </div>
-
-          <Separator className="my-8" />
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-2 text-xs font-semibold text-muted-foreground">실행 환경별 바로 시작:</span>
-            {PLATFORM_SHORTCUTS.map(item => (
-              <a
-                key={item.label}
-                href={item.href}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'site-focusable')}
-              >
-                {item.label}
-              </a>
-            ))}
+            </TabsList>
           </div>
         </div>
+        {PROJECTS.map(project => (
+          <TabsContent key={project.id} value={project.id} accessibilityLabel={project.name} className={SHELL}>
+            <ProjectDetail project={project} />
+          </TabsContent>
+        ))}
+      </Tabs>
+      <div className={SHELL}>
+        <div id="architecture" className="core-choice" tabIndex={-1} data-section-heading>
+          <h3>어떤 코어를 쓸까요?</h3>
+          <div>
+            <p>기존 Rust 크레이트를 활용하거나 메모리를 직접 관리하려면 rustra를 쓰세요.</p>
+            <a className="detail-link site-focusable" href={guideHref('setup', { product: 'rustra', platform: 'expo-tauri', mode: 'new' })}>
+              Expo와 Tauri에 Rust 연결 <ArrowRight size={16} aria-hidden />
+            </a>
+          </div>
+          <div>
+            <p>브라우저와 서버에서 같은 TypeScript 계산 로직을 쓰려면 scriptca로 빌드하세요.</p>
+            <a className="detail-link site-focusable" href="https://scriptca.ll3.kr/#demo">
+              WASM 픽셀 비교 데모 <ArrowUpRight size={16} aria-hidden />
+            </a>
+          </div>
+        </div>
+        <nav aria-label="실행 환경별 설치 가이드" className="platform-links">
+          <a href="/setup" className="site-focusable">전체 설치 가이드 <ArrowRight size={15} aria-hidden /></a>
+          {platforms.map(([label, platform]) => (
+            <a key={platform} className="site-focusable" href={guideHref('setup', {
+              product: platform === 'server' ? 'rustra' : 'ui', platform,
+              mode: platform === 'server' || platform === 'expo-tauri' ? 'new' : 'existing',
+            })}>{label}</a>
+          ))}
+        </nav>
       </div>
     </section>
   );

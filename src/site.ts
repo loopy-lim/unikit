@@ -1,4 +1,4 @@
-import { PRODUCT_DOCS, type PlatformId, type ProductId, type ProjectMode } from '../packages/mcp/src/scenarios';
+import { PRODUCT_DOCS, type PlatformId, type ProductId } from '../packages/mcp/src/scenarios';
 
 export const GITHUB_URL = 'https://github.com/loopy-lim/unikit';
 export const SHELL = 'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12';
@@ -17,7 +17,7 @@ export type Project = {
   site: string;
   docs: string;
   packages: { name: string; registry: 'npm' | 'crates.io'; url?: string }[];
-  start: { platform: PlatformId; mode: ProjectMode };
+  defaultPlatform: PlatformId;
 };
 
 export const PROJECTS: Project[] = [
@@ -27,7 +27,7 @@ export const PROJECTS: Project[] = [
     runtime: 'React 웹 · React Native · Tauri 웹뷰 · NSH', availability: 'React는 npm · NSH는 소스 빌드',
     repo: 'loopy-lim/unikit-ui', site: 'https://ui.ll3.kr', docs: PRODUCT_DOCS.ui,
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
-    start: { platform: 'web', mode: 'existing' },
+    defaultPlatform: 'web',
   },
   {
     id: 'rustra', name: 'rustra', role: 'Rust 코어',
@@ -38,7 +38,7 @@ export const PROJECTS: Project[] = [
       { name: '@unikit-bridge/rustra', url: npmUrl('@unikit-bridge/rustra'), registry: 'npm' },
       { name: 'unikit-bridge', registry: 'crates.io', url: 'https://crates.io/crates/unikit-bridge' },
     ],
-    start: { platform: 'server', mode: 'new' },
+    defaultPlatform: 'server',
   },
   {
     id: 'scriptca', name: 'scriptca', role: 'TypeScript 코어',
@@ -46,7 +46,7 @@ export const PROJECTS: Project[] = [
     runtime: 'Node.js · Bun · React Native · Tauri · 브라우저', availability: '소스 예제 제공 · npm 미게시',
     repo: 'loopy-lim/scriptca', site: 'https://scriptca.ll3.kr', docs: PRODUCT_DOCS.scriptca,
     packages: [{ name: '@unikit-bridge/scriptca', registry: 'npm' }],
-    start: { platform: 'web', mode: 'new' },
+    defaultPlatform: 'web',
   },
 ];
 
@@ -67,10 +67,10 @@ export const MCP_TOOLS = [
 ];
 
 export const SECTIONS = [
-  { id: 'proof', href: '/#proof', label: '실행 화면', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷'] },
-  { id: 'projects', href: '/#projects', label: '제품 비교', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품'] },
+  { id: 'projects', href: '/#projects', label: '제품 둘러보기', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품', '비교', '데모'] },
   { id: 'architecture', href: '/#architecture', label: '코어 선택', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
   { id: 'quickstart', href: '/#quickstart', label: '빠른 시작', keywords: ['quickstart', 'install', 'cli', '시작'] },
+  { id: 'proof', href: '/#proof', label: '실행 화면', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷'] },
   { id: 'docs', href: '/docs', label: '개발 문서', keywords: ['docs', '문서', '사용법', 'starter', 'cli', 'nsh', 'ota', '문제 해결', 'API', '컴포넌트', '아키텍처', '서비스 실습'] },
   { id: 'setup', href: '/setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
   { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude', 'mcp'] },

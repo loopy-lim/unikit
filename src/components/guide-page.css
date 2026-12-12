@@ -1,7 +1,15 @@
 .guide-page { padding-bottom: clamp(3rem, 7vw, 6rem); }
-.guide-header { padding-block: clamp(1.25rem, 4vw, 3rem) 1.75rem; border-bottom: 2px solid var(--ink-rule); }
+.guide-header {
+  padding-block: clamp(1.25rem, 3.5vw, 2.75rem) 2rem;
+  border-bottom: 1px solid var(--border);
+}
 .guide-header h1 { margin: .85rem 0 .45rem; font-size: clamp(2.25rem, 4.5vw, 3.25rem); line-height: 1.15; font-weight: 800; letter-spacing: -.025em; }
-.guide-header p { max-width: 38rem; color: var(--body-ink); font-size: 1.0625rem; line-height: 1.65; }
+.guide-header p { max-width: 38rem; color: var(--hint); font-size: 1rem; line-height: 1.65; }
+.guide-article .code-header { border-radius: var(--radius) var(--radius) 0 0; }
+.guide-article .code-body { border-radius: 0 0 var(--radius) var(--radius); }
+@media (max-width: 55.99rem) {
+  .guide-header p { font-size: .925rem; text-wrap: pretty; }
+}
 .guide-layout { display: grid; gap: 1.65rem; padding-top: 1.5rem; align-items: start; }
 .guide-article, .guide-sidebar { min-width: 0; }
 .guide-settings, .client-picker { border-bottom: 1px solid var(--border); padding: 0 0 1rem; }
@@ -28,8 +36,8 @@
 .mcp-steps h3 { font-size: 1.2rem; font-weight: 750; }
 .mcp-steps p { overflow-wrap: anywhere; }
 @media (min-width: 56rem) {
-  .guide-layout, .guide-header { display: grid; grid-template-columns: var(--index-column) minmax(0, 1fr); column-gap: var(--index-gap); }
-  .guide-header { align-items: baseline; row-gap: 1.25rem; }
+  .guide-layout, .guide-heading { display: grid; grid-template-columns: var(--index-column) minmax(0, 1fr); column-gap: var(--index-gap); }
+  .guide-heading { align-items: baseline; }
   .guide-header h1 { margin: 0; font-size: clamp(2.25rem, 3.3vw, 2.85rem); }
   .guide-layout { padding-top: 2rem; }
   .guide-article { max-width: 51rem; }

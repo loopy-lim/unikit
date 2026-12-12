@@ -25,8 +25,8 @@ import { CommandPalette } from './CommandPalette';
 export type SiteThemePreset = 'zinc' | 'blue' | 'emerald' | 'amber';
 export type SiteRadius = '0rem' | '0.3rem' | '0.5rem' | '0.75rem' | '1rem';
 
-const PRESET_ORDER: SiteThemePreset[] = ['emerald', 'zinc', 'blue', 'amber'];
-const DEFAULT_PRESET: SiteThemePreset = 'emerald';
+const PRESET_ORDER: SiteThemePreset[] = ['zinc', 'emerald', 'blue', 'amber'];
+const DEFAULT_PRESET: SiteThemePreset = 'zinc';
 
 const PRESET_META: Record<SiteThemePreset, { label: string; swatchHsl: string }> = {
   zinc: { label: 'Zinc', swatchHsl: '240 5.9% 10%' },
@@ -204,7 +204,10 @@ function SiteThemeBridge({ children }: { children: ReactNode }) {
 
 export function SiteThemeProvider({ children }: { children: ReactNode }) {
   return (
-    <UnikitThemeProvider storageKey={COLOR_SCHEME_STORAGE_KEY}>
+    <UnikitThemeProvider
+      storageKey={COLOR_SCHEME_STORAGE_KEY}
+      defaultColorScheme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'}
+    >
       <SiteThemeBridge>{children}</SiteThemeBridge>
     </UnikitThemeProvider>
   );
@@ -217,14 +220,14 @@ export function ThemeCustomizer() {
     <Popover>
       <PopoverTrigger
         accessibilityLabel="컬러 프리셋 설정"
-        className="site-focusable inline-flex h-8 shrink-0 cursor-pointer flex-row items-center gap-1.5 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent sm:px-2.5"
+        className="preset-trigger site-focusable inline-flex h-8 shrink-0 cursor-pointer flex-row items-center gap-1.5 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent sm:px-2.5"
       >
         <span
           aria-hidden
           className="size-3 shrink-0 rounded-full border border-border/80"
           style={{ backgroundColor: `hsl(${getSwatchHsl(preset, colorScheme)})` }}
         />
-        <span className="hidden text-xs font-medium text-foreground sm:inline">테마</span>
+        <span className="text-xs font-medium text-foreground">테마</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 max-w-[calc(100vw-24px)] space-y-3.5 p-4">
         <div className="flex items-center justify-between gap-2">
@@ -346,7 +349,7 @@ export function ThemeToggle() {
       onClick={toggleColorScheme}
       aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
       aria-pressed={isDark}
-      className="site-focusable inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      className="scheme-trigger site-focusable inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
     >
       {isDark ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
     </button>

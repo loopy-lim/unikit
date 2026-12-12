@@ -76,6 +76,7 @@ export function CopyButton({
         onClick={handleCopy}
         disabled={disabled}
         aria-label={ariaLabel ?? label}
+        data-copy-state={state}
         className={cn(
           'site-focusable cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
           buttonVariants({ variant: 'outline', size: 'sm' }),

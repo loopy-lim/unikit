@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 32" fill="none" stroke="black" stroke-linejoin="round">
+  <defs>
+    <pattern id="windows" width="12" height="32" patternUnits="userSpaceOnUse">
+      <rect x="1" y="11" width="9" height="5" rx="1" fill="black"/>
+    </pattern>
+    <g id="car">
+      <rect x="1" y="6" width="94" height="20" rx="3"/>
+      <rect x="5" y="10" width="5" height="14" rx="1"/>
+      <rect x="85" y="10" width="5" height="14" rx="1"/>
+      <path d="M10 21h75m-75 2h75m3-17 4-2h43l4 2M19 8h58"/>
+      <path fill="url(#windows)" stroke="none" d="M12 10h72v8H12z"/>
+    </g>
+    <g id="wheels" fill="black">
+      <path d="M3 26h88v2H3z"/>
+      <circle cx="7" cy="29" r="2"/><circle cx="16" cy="29" r="2"/><circle cx="77" cy="29" r="2"/><circle cx="86" cy="29" r="2"/>
+    </g>
+  </defs>
+  <use href="#car"/><use href="#car" x="96"/>
+  <path d="M193 26V9q0-3 3-3h47c9 0 14 3 22 9l18 7q9 4-5 4h-85Z"/>
+  <path fill="black" d="m250 9 9 7h9l-11-6Z"/>
+  <path d="M204 21h76m-76 2h73M20 6l6-2h30l4 2m6-1-8-4h14m64 5 6-2h21l4 2"/>
+  <path fill="url(#windows)" stroke="none" d="M204 10h36v8h-36z"/>
+  <rect x="197" y="10" width="5" height="14" rx="1"/>
+  <use href="#wheels"/><use href="#wheels" x="96"/><use href="#wheels" x="185"/>
+</svg>

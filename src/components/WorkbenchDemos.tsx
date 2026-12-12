@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -9,6 +9,7 @@ import {
   Switch,
   ToggleGroup,
   ToggleGroupItem,
+  cn,
 } from '@unikit-bridge/ui';
 import { highlightCode } from '../highlight';
 
@@ -25,8 +26,7 @@ const value = client.add(20, 22);`;
 export function UiDemoTab() {
   const [docTitle, setDocTitle] = useState('UniKit Markdown');
   const [formats, setFormats] = useState<string[]>(['bold']);
-  const [autoSave, setAutoSave] = useState(true);
-  const [saved, setSaved] = useState(false);
+  const [showTitle, setShowTitle] = useState(true);
 
   return (
     <div className="flex flex-col gap-4">
@@ -35,10 +35,7 @@ export function UiDemoTab() {
           <Label className="text-xs text-muted-foreground">문서 제목 (Input)</Label>
           <Input
             value={docTitle}
-            onChangeText={val => {
-              setDocTitle(val);
-              setSaved(false);
-            }}
+            onChangeText={setDocTitle}
             placeholder="제목을 입력하세요"
             aria-label="문서 제목"
           />
@@ -52,10 +49,7 @@ export function UiDemoTab() {
               variant="outline"
               size="sm"
               value={formats}
-              onValueChange={next => {
-                setFormats(next);
-                setSaved(false);
-              }}
+              onValueChange={setFormats}
             >
               <ToggleGroupItem value="bold" aria-label="굵게">
                 B
@@ -71,28 +65,28 @@ export function UiDemoTab() {
 
           <div className="flex items-center gap-2.5 pt-4">
             <Switch
-              checked={autoSave}
-              onCheckedChange={setAutoSave}
-              accessibilityLabel="자동 저장 전환"
+              checked={showTitle}
+              onCheckedChange={setShowTitle}
+              accessibilityLabel="제목 표시"
             />
-            <span className="text-sm text-foreground">자동 저장</span>
+            <span className="text-sm text-foreground">제목 표시</span>
           </div>
         </div>
 
         <Separator />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant={saved ? 'default' : 'secondary'}>
-              {saved ? '저장됨' : autoSave ? '자동 저장 켜짐' : '편집 중'}
-            </Badge>
-            <span className="text-xs text-muted-foreground">
-              {docTitle || '제목 없음'} · 서식 {formats.length}개
-            </span>
-          </div>
-          <Button size="sm" onPress={() => setSaved(v => !v)}>
-            {saved && <Check className="size-3.5" aria-hidden />}
-            <span>{saved ? '저장 완료' : '저장'}</span>
+          {showTitle ? (
+            <output className={cn('min-w-0 flex-1 break-all', formats.includes('bold') && 'font-bold', formats.includes('italic') && 'italic', formats.includes('code') && 'site-mono text-primary')}>
+              {docTitle || '제목 없음'}
+            </output>
+          ) : <Badge variant="secondary">제목 숨김</Badge>}
+          <Button size="sm" onPress={() => {
+            setDocTitle('UniKit Markdown');
+            setFormats(['bold']);
+            setShowTitle(true);
+          }}>
+            <span className="flex items-center gap-1.5"><RotateCcw size={14} aria-hidden /> 초기화</span>
           </Button>
         </div>
       </div>
@@ -104,16 +98,24 @@ export function UiDemoTab() {
   );
 }
 
+function parseI64(value: string) {
+  if (!/^-?\d{1,19}$/.test(value)) return null;
+  const n = BigInt(value);
+  return BigInt.asIntN(64, n) === n ? n : null;
+}
+
 export function RustraDemoTab() {
   const [rustA, setRustA] = useState('42');
   const [rustB, setRustB] = useState('58');
-  const sum = (Number(rustA) || 0) + (Number(rustB) || 0);
+  const a = parseI64(rustA);
+  const b = parseI64(rustB);
+  const sum = a === null || b === null ? null : a + b;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label className="site-mono text-xs text-muted-foreground">a: i32</Label>
+          <Label className="site-mono text-xs text-muted-foreground">a: i64</Label>
           <Input
             value={rustA}
             onChangeText={setRustA}
@@ -123,7 +125,7 @@ export function RustraDemoTab() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label className="site-mono text-xs text-muted-foreground">b: i32</Label>
+          <Label className="site-mono text-xs text-muted-foreground">b: i64</Label>
           <Input
             value={rustB}
             onChangeText={setRustB}
@@ -134,12 +136,14 @@ export function RustraDemoTab() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5">
-        <span className="site-mono text-xs text-muted-foreground">
-          addNumbers({Number(rustA) || 0}, {Number(rustB) || 0})
-        </span>
-        <span className="site-mono text-base font-bold text-foreground">= {sum}</span>
-      </div>
+      <output className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-sm">
+        {sum === null ? '두 입력란에 i64 범위의 정수를 입력하세요.' : BigInt.asIntN(64, sum) !== sum ? '합계가 i64 범위를 벗어납니다.' : (
+          <>
+            <span className="site-mono break-all text-xs text-muted-foreground">addNumbers({`{ a: ${a}, b: ${b} }`})</span>
+            <span className="site-mono text-base font-bold text-foreground">= {String(sum)}</span>
+          </>
+        )}
+      </output>
 
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge variant="secondary">Node · Bun</Badge>
@@ -174,13 +178,13 @@ export function ScriptcaDemoTab() {
           onValueChange={val => {
             if (val === 'wasm' || val === 'native') setScriptTarget(val);
           }}
-          className="w-full"
+          className="web:w-full"
         >
           <ToggleGroupItem value="wasm" className="flex-1">
-            WebAssembly (브라우저)
+            WebAssembly
           </ToggleGroupItem>
           <ToggleGroupItem value="native" className="flex-1">
-            Native (Node · RN · Tauri)
+            Native
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
@@ -196,7 +200,7 @@ export function ScriptcaDemoTab() {
         </Badge>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="site-mono text-xs text-muted-foreground">client.add(20, 22) → 42</span>
         <a
           href="https://scriptca.ll3.kr/#demo"

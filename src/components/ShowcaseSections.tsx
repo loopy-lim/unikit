@@ -1,6 +1,5 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
-  Badge,
   Tabs,
   TabsContent,
   TabsList,
@@ -56,22 +55,16 @@ cd notes && node "$CLI" dev`,
 
 export function ProofSection() {
   return (
-    <section id="proof" className="border-t border-border bg-muted/25 py-14 sm:py-20">
+    <section id="proof" className="py-14 sm:py-20">
       <div className={SHELL}>
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-2 flex items-center gap-2">
-              <Badge variant="outline" className="site-mono text-[11px]">
-                @unikit-bridge/ui/editor
-              </Badge>
-              <span className="text-xs text-muted-foreground">unikit-ui 58e9b59 실측 캡처</span>
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl" data-section-heading tabIndex={-1}>
-              모바일과 데스크톱에서 같은 소스로 실행
+            <span className="site-mono mb-3 block text-sm text-primary">@unikit-bridge/ui/editor</span>
+            <h2 className="showcase-heading" data-section-heading tabIndex={-1}>
+              같은 편집기를 두 기기에서
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              브라우저 목업이 아니라 <code className="inline-code site-mono">apps/mobile</code>(Android Expo Go)과{' '}
-              <code className="inline-code site-mono">apps/desktop</code>(Linux Tauri)에서 동일한 편집기와 툴바를 띄운 실제 화면입니다.
+            <p className="showcase-description mt-3">
+              UniKit Markdown을 Android와 Linux에서 실행한 화면입니다. 편집기와 툴바는 공유하고 문서는 기기별로 저장합니다.
             </p>
           </div>
           <a
@@ -82,7 +75,7 @@ export function ProofSection() {
           </a>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,2fr)] md:items-start">
+        <div className="proof-gallery">
           <figure className="overflow-hidden rounded-lg border border-border bg-card">
             <a href="/screens/expo-markdown.webp" className="site-focusable block">
               <img
@@ -117,6 +110,7 @@ export function ProofSection() {
             </figcaption>
           </figure>
         </div>
+        <a className="site-focusable site-mono mt-3 inline-flex text-xs text-muted-foreground hover:underline" href="https://github.com/loopy-lim/unikit-ui/tree/58e9b59">unikit-ui · 58e9b59 <ArrowUpRight size={14} aria-hidden /></a>
       </div>
     </section>
   );
@@ -124,22 +118,20 @@ export function ProofSection() {
 
 export function QuickstartSection() {
   return (
-    <section id="quickstart" className="border-t border-border bg-muted/25 py-14 sm:py-20">
+    <section id="quickstart" className="quickstart-band py-14 sm:py-20">
       <div className={SHELL}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl" data-section-heading tabIndex={-1}>
-              빠른 시작
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              원하는 시작 방식을 골라 바로 실행하세요. 상세 전제 조건과 플랫폼별 조합은 대화형 설치 가이드에서 확인할 수 있습니다.
+            <h2 className="showcase-heading" data-section-heading tabIndex={-1}>빠른 시작</h2>
+            <p className="showcase-description mt-3">
+              웹에서 첫 메모를 저장한 뒤 필요한 플랫폼을 추가하세요. NSH에서는 메모 로직을 공유하고 화면은 네이티브 TSX로 그립니다.
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <a
-                href="/setup"
+                href="/docs"
                 className={cn(buttonVariants({ variant: 'default', size: 'default' }), 'site-focusable')}
               >
-                설치 가이드 열기 <ArrowRight className="size-4" aria-hidden />
+                Starter 실습 보기 <ArrowRight className="size-4" aria-hidden />
               </a>
               <a
                 href="/mcp"
@@ -157,7 +149,7 @@ export function QuickstartSection() {
           </div>
 
           <Tabs defaultValue="web" className="min-w-0 gap-3">
-            <TabsList className="w-full sm:w-fit">
+            <TabsList className="quickstart-tabs" accessibilityLabel="실행 예제">
               {QUICKSTART_TABS.map(tab => (
                 <TabsTrigger key={tab.id} value={tab.id}>
                   {tab.label}
@@ -166,7 +158,7 @@ export function QuickstartSection() {
             </TabsList>
 
             {QUICKSTART_TABS.map(tab => (
-              <TabsContent key={tab.id} value={tab.id} className="mt-0">
+              <TabsContent key={tab.id} value={tab.id} accessibilityLabel={tab.title} className="mt-0">
                 <div className="overflow-hidden rounded-lg border border-border bg-card">
                   <CodeBlock
                     title={tab.title}
@@ -175,7 +167,7 @@ export function QuickstartSection() {
                     defaultWrap
                     className="border-y-0"
                   />
-                  <p className="border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
+                  <p className="border-t border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">
                     {tab.note}
                   </p>
                 </div>
