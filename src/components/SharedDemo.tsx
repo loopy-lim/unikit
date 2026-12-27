@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ArrowRight, Check, CodeXml, FileText, Globe, Monitor, Pencil, RotateCcw, Smartphone } from 'lucide-react';
 import { Button, Input, ToggleGroup, ToggleGroupItem } from '@unikit-bridge/ui';
 import { Text } from '@unikit-bridge/ui/primitives';
@@ -19,13 +18,18 @@ export const demoColors = [
   { name: '주황', value: '#BB450B', hue: 160 },
 ];
 type DemoColor = typeof demoColors[number];
-const initialTitle = '여행 메모';
+export const initialTitle = '여행 메모';
 
-export function SharedDemo({ color, onColorChange }: { color: DemoColor; onColorChange: (color: DemoColor) => void }) {
-  const [title, setTitle] = useState(initialTitle);
+type SharedDemoProps = {
+  color: DemoColor;
+  onColorChange: (color: DemoColor) => void;
+  title: string;
+  onTitleChange: (title: string) => void;
+};
 
+export function SharedDemo({ color, onColorChange, title, onTitleChange }: SharedDemoProps) {
   function reset() {
-    setTitle(initialTitle);
+    onTitleChange(initialTitle);
     onColorChange(demoColors[0]);
   }
 
@@ -50,7 +54,7 @@ export function SharedDemo({ color, onColorChange }: { color: DemoColor; onColor
               <div><b>3</b>&#125;&#125;&gt;</div>
               <div><b>4</b>　<label className="title-editor">
                 <Input aria-label="메모 앱 제목" aria-describedby="edit-hint" maxLength={12} value={title}
-                  className="border-0 bg-transparent shadow-none focus:ring-0" onChangeText={setTitle} />
+                  className="border-0 bg-transparent shadow-none focus:ring-0" onChangeText={onTitleChange} />
                 <Pencil size={14} aria-hidden />
               </label></div>
               <div><b>5</b>&lt;/<span>Text</span>&gt;</div>
@@ -84,7 +88,7 @@ export function SharedDemo({ color, onColorChange }: { color: DemoColor; onColor
         </div>
         <div className="demo-caption flex flex-wrap items-center justify-between gap-x-4">
           <p>브라우저 미리보기입니다. 메모는 앱마다 따로 저장합니다.</p>
-          <a href="/#quickstart" className="detail-link site-focusable" onClick={followSection}>메모 앱 직접 만들기 <ArrowRight size={16} aria-hidden /></a>
+          <a href="/#quickstart" className="play-next site-focusable" onClick={followSection}>메모 앱 직접 만들기 <ArrowRight size={16} aria-hidden /></a>
         </div>
       </div>
     </section>

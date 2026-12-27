@@ -9,7 +9,7 @@ import {
 } from '@unikit-bridge/ui';
 import { guideHref } from '../guide-links';
 import { GITHUB_URL, SHELL } from '../site';
-import { CodeBlock } from './CopyButton';
+import { CodeBlock, CopyButton } from './CopyButton';
 
 const QUICKSTART_TABS = [
   {
@@ -104,7 +104,8 @@ export function ProofSection() {
   );
 }
 
-export function QuickstartSection() {
+export function QuickstartSection({ title, color }: { title: string; color: string }) {
+  const heading = `<Text className="text-2xl font-semibold" style={{ color: '${color}' }}>{${JSON.stringify(title)}}</Text>`;
   return (
     <section id="quickstart" className="quickstart-band py-14 sm:py-20">
       <div className={SHELL} id="story">
@@ -150,6 +151,18 @@ export function QuickstartSection() {
                 </div>
               </TabsContent>
             ))}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="min-w-0 text-sm leading-relaxed">
+                <strong className="flex items-center gap-2">
+                  <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                  {title.trim() || '빈 제목'} 적용하기
+                </strong>
+                <p className="text-muted-foreground [overflow-wrap:anywhere]">
+                  <code>packages/app-ui/index.jsx</code>에서 Notes 제목 줄을 교체하세요.
+                </p>
+              </div>
+              <CopyButton key={heading} text={heading} label="제목 코드 복사" />
+            </div>
           </Tabs>
         </div>
       </div>

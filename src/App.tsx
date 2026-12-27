@@ -9,7 +9,7 @@ import { McpSection } from './components/McpSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SetupPlanner } from './components/SetupPlanner';
 import { ProofSection, QuickstartSection } from './components/ShowcaseSections';
-import { demoColors, SharedDemo } from './components/SharedDemo';
+import { demoColors, initialTitle, SharedDemo } from './components/SharedDemo';
 import { ThemeCustomizer, ThemeToggle } from './components/site-theme';
 import './landing.css';
 import './spectrum.css';
@@ -96,6 +96,7 @@ function SiteNav({ path }: { path: string }) {
 
 function Home() {
   const [color, setColor] = useState(demoColors[0]);
+  const [title, setTitle] = useState(initialTitle);
   function cycleColor() {
     setColor(current => demoColors[(demoColors.indexOf(current) + 1) % demoColors.length]);
   }
@@ -124,8 +125,8 @@ function Home() {
           <span className="art-hint" aria-hidden><MousePointerClick />세 화면의 색상 바꾸기</span>
         </button>
       </section>
-      <SharedDemo color={color} onColorChange={setColor} />
-      <QuickstartSection />
+      <SharedDemo color={color} onColorChange={setColor} title={title} onTitleChange={setTitle} />
+      <QuickstartSection title={title} color={color.value} />
       <ProofSection />
       <ProjectsSection />
     </>
