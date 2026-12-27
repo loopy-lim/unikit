@@ -51,6 +51,7 @@ export function SetupPlanner() {
       <div className="planner-result-title">
         <div aria-live="polite" aria-atomic="true">
           <div className="recipe-identity">
+            <img src={`/brand/${product}.svg`} width={28} height={28} alt="" />
             <h2 className="site-display product-name" ref={recipeHeading} tabIndex={-1} data-section-heading>{PRODUCT_LABELS[product]}</h2>
             <span className="recipe-status" data-status={recipe.status}>{STATUS_LABELS[recipe.status]}</span>
           </div>

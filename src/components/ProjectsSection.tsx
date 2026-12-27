@@ -1,21 +1,14 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants, cn } from '@unikit-bridge/ui';
-import uiArt from '../assets/ui.webp';
-import rustraArt from '../assets/rustra.webp';
-import scriptcaArt from '../assets/scriptca.webp';
 import { guideHref } from '../guide-links';
 import { PROJECTS, SHELL, repoUrl, type Project } from '../site';
 import { LiveWorkbench } from './LiveWorkbench';
 
 const presentation = {
-  ui: { art: uiArt, caption: '웹 · 네이티브 UI', title: '같은 컴포넌트, 같은 테마' },
-  rustra: { art: rustraArt, caption: 'Rust 브리지', title: 'TypeScript에서 Rust 호출' },
-  scriptca: { art: scriptcaArt, caption: 'TypeScript 컴파일러', title: '하나의 코어, 두 가지 빌드' },
+  ui: { caption: '웹과 모바일 UI 공유', title: '같은 컴포넌트, 같은 테마' },
+  rustra: { caption: 'Rust 함수 연결', title: 'TypeScript에서 Rust 호출' },
+  scriptca: { caption: 'TypeScript 코어 빌드', title: '하나의 코어, 두 가지 빌드' },
 };
-
-const platforms = [
-  ['Web', 'web'], ['Expo · RN', 'native'], ['Tauri', 'tauri'], ['Node.js · Bun', 'server'], ['Expo + Tauri', 'expo-tauri'], ['NSH', 'nsh'],
-] as const;
 
 function ProjectDetail({ project }: { project: Project }) {
   return (
@@ -41,6 +34,8 @@ function ProjectDetail({ project }: { project: Project }) {
         </div>
         <div className="product-packages">
           <a href={repoUrl(project.repo)} className="site-focusable">GitHub</a>
+          {project.id === 'rustra' && <a className="site-focusable" href={guideHref('setup', { product: 'rustra', platform: 'expo-tauri', mode: 'new' })}>Expo + Tauri</a>}
+          {project.id === 'scriptca' && <a className="site-focusable" href="https://scriptca.ll3.kr/#demo">WASM 데모</a>}
           {project.packages.map(pkg => pkg.url && (
             <a key={pkg.name} href={pkg.url} className="site-focusable" aria-label={`${pkg.registry} ${pkg.name}`}>{pkg.registry}</a>
           ))}
@@ -54,7 +49,10 @@ function ProjectDetail({ project }: { project: Project }) {
 export function ProjectsSection() {
   return (
     <section id="projects" className="product-section">
-      <h2 className="sr-only" tabIndex={-1} data-section-heading>제품별 데모와 설치 가이드</h2>
+      <div className={`${SHELL} mb-6`} id="architecture">
+        <h2 className="showcase-heading" tabIndex={-1} data-section-heading>기존 앱에도 필요한 도구만</h2>
+        <p className="showcase-description mt-3">Starter 없이 각 도구를 따로 쓸 수 있습니다.</p>
+      </div>
       <Tabs defaultValue="ui" className="gap-0">
         <div className="product-shelf">
           <div className={SHELL}>
@@ -64,9 +62,8 @@ export function ProjectsSection() {
                   key={id}
                   value={id}
                   className={`product-choice product-${id}`}
-                  onPress={() => document.getElementById('projects')?.scrollIntoView()}
                 >
-                  <img src={presentation[id].art} alt="" width={300} height={300} />
+                  <img src={`/brand/${id}.svg`} alt="" width={80} height={80} />
                   <span className="product-name site-display">{name}</span>
                   <span className="product-caption">{presentation[id].caption}</span>
                   <ArrowDownRight className="product-arrow" size={19} aria-hidden />
@@ -81,32 +78,6 @@ export function ProjectsSection() {
           </TabsContent>
         ))}
       </Tabs>
-      <div className={SHELL}>
-        <div id="architecture" className="core-choice" tabIndex={-1} data-section-heading>
-          <h3>어떤 코어를 쓸까요?</h3>
-          <div>
-            <p>기존 Rust 크레이트를 활용하거나 메모리를 직접 관리하려면 rustra를 쓰세요.</p>
-            <a className="detail-link site-focusable" href={guideHref('setup', { product: 'rustra', platform: 'expo-tauri', mode: 'new' })}>
-              Expo와 Tauri에 Rust 연결 <ArrowRight size={16} aria-hidden />
-            </a>
-          </div>
-          <div>
-            <p>브라우저와 서버에서 같은 TypeScript 계산 로직을 쓰려면 scriptca로 빌드하세요.</p>
-            <a className="detail-link site-focusable" href="https://scriptca.ll3.kr/#demo">
-              WASM 픽셀 비교 데모 <ArrowUpRight size={16} aria-hidden />
-            </a>
-          </div>
-        </div>
-        <nav aria-label="실행 환경별 설치 가이드" className="platform-links">
-          <a href="/setup" className="site-focusable">전체 설치 가이드 <ArrowRight size={15} aria-hidden /></a>
-          {platforms.map(([label, platform]) => (
-            <a key={platform} className="site-focusable" href={guideHref('setup', {
-              product: platform === 'server' ? 'rustra' : 'ui', platform,
-              mode: platform === 'server' || platform === 'expo-tauri' ? 'new' : 'existing',
-            })}>{label}</a>
-          ))}
-        </nav>
-      </div>
     </section>
   );
 }

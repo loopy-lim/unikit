@@ -67,10 +67,10 @@ export const MCP_TOOLS = [
 ];
 
 export const SECTIONS = [
-  { id: 'projects', href: '/#projects', label: '제품 둘러보기', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품', '비교', '데모'] },
-  { id: 'architecture', href: '/#architecture', label: '코어 선택', keywords: ['architecture', '구조', 'rustra', 'scriptca'] },
-  { id: 'quickstart', href: '/#quickstart', label: '빠른 시작', keywords: ['quickstart', 'install', 'cli', '시작'] },
-  { id: 'proof', href: '/#proof', label: '실행 화면', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷'] },
+  { id: 'demo', href: '/#demo', label: '라이브 데모', keywords: ['demo', '공유', '코드', '미리보기'] },
+  { id: 'quickstart', href: '/#quickstart', label: '빠른 시작', keywords: ['quickstart', 'install', 'cli', '시작', 'starter', '확장', '플랫폼', '개발 흐름'] },
+  { id: 'proof', href: '/#proof', label: '실행 사례', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷', '실행 화면'] },
+  { id: 'projects', href: '/#projects', label: '개발 도구', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품', '비교', '데모', '코어'] },
   { id: 'docs', href: '/docs', label: '개발 문서', keywords: ['docs', '문서', '사용법', 'starter', 'cli', 'nsh', 'ota', '문제 해결', 'API', '컴포넌트', '아키텍처', '서비스 실습'] },
   { id: 'setup', href: '/setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
   { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude', 'mcp'] },

@@ -28,8 +28,7 @@ node "$CLI" dev
 
 ## unikit.ll3.kr — 제품 포털
 
-ll3.kr 툴체인 패밀리를 안내하는 정적 사이트. 세 프로젝트의 소개·배포
-사이트·패키지 링크와 제품별 데모는 홈(`/`)에서 비교한다. 설치 가이드(`/setup`)는 제품·실행 환경·프로젝트 상태를, MCP 연결(`/mcp`)은 클라이언트를 URL에 보존한다. 예전 `/#setup`, `/#mcp` 링크도 새 페이지로 연결된다.
+홈(`/`)은 React 웹 앱에 Expo와 Tauri를 추가하는 과정을 소개한다. `/#demo`에서 제목과 색상을 바꾸면 세 브라우저 미리보기에 함께 반영된다. `/#quickstart`에서 메모 앱을 만들고 같은 프로젝트에 모바일과 데스크톱을 추가한다. `/#proof`는 별도 Markdown 편집기의 실제 실행 화면을 보여준다. `/#projects`에서 기존 앱에 추가할 도구를 비교한다. 설치 가이드(`/setup`)는 제품·실행 환경·프로젝트 상태를, MCP 연결(`/mcp`)은 클라이언트를 URL에 보존한다. 예전 `/#setup`, `/#mcp` 링크도 새 페이지로 연결된다.
 
 | 프로젝트    | 저장소                                          | 사이트                    | 패키지                         |
 | ----------- | ----------------------------------------------- | ------------------------- | ------------------------------ |
@@ -37,8 +36,7 @@ ll3.kr 툴체인 패밀리를 안내하는 정적 사이트. 세 프로젝트의
 | rustra      | [loopy-lim/unikit-bridge](https://github.com/loopy-lim/unikit-bridge) | rustra.ll3.kr   | `@unikit-bridge/rustra` · crates.io `unikit-bridge` |
 | scriptca    | [loopy-lim/scriptca](https://github.com/loopy-lim/scriptca)     | scriptca.ll3.kr  | 소스 `@unikit-bridge/scriptca` · npm `@unikit-bridge/scriptcable` |
 
-UI는 패밀리 제품인 `@unikit-bridge/ui`(zinc 프리셋)를 직접 쓴다 — 포털
-스스로가 UI 킷의 소비자다. 제품명과 큰 제목에는 영문 Syne 800과 한글 제목용 서체 UniKit Wide Hangul을 쓴다. 본문은 Public Sans·시스템 한글 글꼴, 코드는 IBM Plex Mono를 유지한다.
+포털은 `@unikit-bridge/ui`(zinc 프리셋)를 직접 쓴다. 첫 방문 시 시스템의 밝기 설정을 따르고, 이후에는 선택한 테마를 우선한다. `public/favicon.svg`의 UniKit 로고와 `public/brand/`의 제품 아이콘은 같은 각도와 파란색 계열을 쓴다. 영문 제품명은 Syne 800, 본문은 Public Sans·시스템 한글 글꼴, 코드는 IBM Plex Mono를 쓴다.
 
 UniKit Wide Hangul은 [도현체 원본 TTF](https://github.com/google/fonts/blob/c6f97839901e4707d3792b1c50f3f92eb66b3d2f/ofl/dohyeon/DoHyeon-Regular.ttf)의 제목용 파생본이다. 글리프와 글자 폭을 가로 127%, 글리프 높이를 82%로 조정했다. CSS로 텍스트 상자를 늘리지 않아 실제 글자 폭에 맞춰 줄이 바뀐다. [원저작권과 OFL 1.1](public/fonts/unikit-wide-hangul/OFL.txt)은 웹폰트와 함께 배포한다. 제목 문구가 바뀌면 생성 스크립트의 글자 목록을 갱신한 뒤 FontTools와 Brotli가 설치된 환경에서 다시 생성한다.
 
@@ -84,7 +82,7 @@ claude mcp add unikit-rust-pair -- node "$PWD/packages/mcp/dist/index.js" --rust
 - `src/components/LiveWorkbench.tsx` — 실제 `@unikit-bridge/ui` 컴포넌트(`Card`, `Tabs`, `Input`, `Switch`, `ToggleGroup`, `Button`, `Badge`)와 실시간 테마 프리셋·반경 전환을 직접 조작하는 워크벤치.
 - `src/components/ShowcaseSections.tsx` — Android Expo Go · Linux Tauri 실측 캡처 섹션과 `Tabs` 기반 빠른 시작 명령 블록.
 - `src/components/SetupPlanner.tsx` — 브라우저·서버·모바일·Tauri·NSH 중 실행 환경과 프로젝트 상태를 선택해 설치 명령 또는 연결 가이드를 본다.
-- `src/components/ProjectsSection.tsx` — 제품 비교. 기존 `/#architecture` 링크는 rustra와 scriptca 비교 목록으로 연결된다.
+- `src/components/ProjectsSection.tsx` — 제품 비교. 기존 `/#architecture` 링크도 도구 선택 탭으로 연결된다.
 - `src/components/McpSection.tsx` — MCP 클라이언트 연결과 첫 요청 예시.
 - `public/llms.txt` — 웹 플래너 및 MCP `plan_setup`과 같은 `packages/mcp/src/scenarios.ts`에서 생성한다. 레시피만 갱신하려면 `cd packages/mcp && bun run sync:recipes`를 실행한다.
 - `packages/mcp/` — `@unikit-bridge/mcp`: 제품군 MCP 서버(기본 도구는 데이터 동봉형, 런타임

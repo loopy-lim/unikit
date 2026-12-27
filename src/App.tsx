@@ -1,9 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, type PointerEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, CirclePlay, Menu, Terminal } from 'lucide-react';
 import { buttonVariants, cn } from '@unikit-bridge/ui';
-import prism from './assets/prism.webp';
-import prismCore from './assets/prism-core.webp';
-import prismBase from './assets/prism-base.webp';
+import { DeviceArt } from './components/DeviceArt';
 import { GITHUB_URL, SECTIONS, SHELL } from './site';
 import { followSection, useNavigationHref } from './navigation';
 import { CommandPaletteTrigger } from './components/CommandPalette';
@@ -11,7 +9,7 @@ import { McpSection } from './components/McpSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SetupPlanner } from './components/SetupPlanner';
 import { ProofSection, QuickstartSection } from './components/ShowcaseSections';
-import { StarterStory } from './components/StarterStory';
+import { demoColors, SharedDemo } from './components/SharedDemo';
 import { ThemeCustomizer, ThemeToggle } from './components/site-theme';
 import './landing.css';
 import './spectrum.css';
@@ -21,20 +19,20 @@ const DocsPage = lazy(() => import('./components/DocsPage'));
 function SiteNav({ path }: { path: string }) {
   const href = useNavigationHref();
   const menu = useRef<HTMLDetailsElement>(null);
-  const desktopLinks = SECTIONS.filter(section => section.id !== 'setup' && section.id !== 'architecture');
+  const desktopLinks = SECTIONS.filter(section => section.id !== 'mcp');
 
   return (
     <header className="landing-header sticky top-0 z-20 border-b backdrop-blur-sm">
       <a href="#main-content" className="skip-link site-focusable" onClick={followSection}>
         본문 바로 가기
       </a>
-      <div className={`${SHELL} flex h-16 items-center justify-between gap-4`}>
+      <div className={`${SHELL} flex h-18 items-center justify-between gap-3`}>
         <a href="/" aria-label="UniKit 홈" className="site-brand site-focusable inline-flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" width={24} height={24} className="rounded-md" />
-          <span className="site-display text-xl font-extrabold tracking-tight">UniKit</span>
+          <img src="/favicon.svg" alt="" width={30} height={30} />
+          <span className="site-display text-2xl font-extrabold tracking-tight">UniKit</span>
         </a>
 
-        <nav aria-label="주요 메뉴" className="hidden items-center gap-5 lg:flex">
+        <nav aria-label="주요 메뉴" className="hidden items-center gap-6 lg:flex xl:gap-8">
           {desktopLinks.map(section => (
             <a
               key={section.id}
@@ -50,9 +48,6 @@ function SiteNav({ path }: { path: string }) {
 
         <div className="flex items-center gap-1.5">
           <CommandPaletteTrigger />
-          <div className="hidden sm:flex">
-            <ThemeCustomizer />
-          </div>
           <ThemeToggle />
           <details
             ref={menu}
@@ -69,7 +64,7 @@ function SiteNav({ path }: { path: string }) {
               <span className="max-[380px]:sr-only">메뉴</span>
             </summary>
             <nav aria-label="모바일 메뉴" className="mobile-nav-panel">
-              {SECTIONS.filter(section => section.id !== 'architecture').map(section => (
+              {SECTIONS.map(section => (
                 <a
                   key={section.id}
                   href={href(section.href)}
@@ -89,12 +84,8 @@ function SiteNav({ path }: { path: string }) {
               </div>
             </nav>
           </details>
-          <a
-            href={href('/setup')}
-            aria-current={path === '/setup' ? 'page' : undefined}
-            className={cn(buttonVariants({ variant: 'default', size: 'sm' }), 'nav-install site-focusable hidden sm:inline-flex')}
-          >
-            설치 가이드
+          <a href={GITHUB_URL} className="nav-source site-focusable hidden items-center gap-2 sm:inline-flex">
+            GitHub <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>
       </div>
@@ -102,55 +93,40 @@ function SiteNav({ path }: { path: string }) {
   );
 }
 
-function tiltStack({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLAnchorElement>) {
-  if (pointerType === 'touch' || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-  const { left, top, width, height } = currentTarget.getBoundingClientRect();
-  const pitch = (0.5 - (clientY - top) / height) * 14;
-  const yaw = ((clientX - left) / width - 0.5) * 18;
-  currentTarget.style.setProperty('--tilt', `rotateX(${pitch}deg) rotateY(${yaw}deg)`);
-}
+function Home() {
+  const [color, setColor] = useState(demoColors[0]);
+  function cycleColor() {
+    setColor(current => demoColors[(demoColors.indexOf(current) + 1) % demoColors.length]);
+  }
 
-function Hero() {
   return (
-    <section id="top" className="prism-hero">
-      <div className={`${SHELL} prism-stage`}>
-        <div className="prism-copy">
-          <div className="prism-links">
-            <a className="site-focusable prism-source site-mono" href={GITHUB_URL}>
-              <Terminal size={17} aria-hidden /> UniKit Starter <span>MIT</span> <ArrowUpRight size={14} aria-hidden />
+    <>
+      <section id="top" className={`${SHELL} launch`}>
+        <div className="launch-copy">
+          <a className="launch-source site-mono site-focusable" href={GITHUB_URL}>
+            <Terminal size={18} strokeWidth={2.5} aria-hidden /> UniKit Starter <span>React · Expo · Tauri</span>
+          </a>
+          <h1 data-section-heading tabIndex={-1}>웹에서 시작해,<br /><em>어디까지든.</em></h1>
+          <p>React로 웹 앱을 만들고, 같은 화면과 로직으로 <br />모바일과 데스크톱까지 확장하세요.</p>
+          <div className="launch-actions">
+            <a href="/#quickstart" onClick={followSection} className={cn(buttonVariants({ size: 'lg' }), 'site-focusable launch-start')}>
+              시작하기 <ArrowRight size={18} aria-hidden />
             </a>
-            <a href="/#story" className="site-focusable" onClick={followSection}>
-              <CirclePlay size={16} aria-hidden /> 앱 미리 보기
+            <a href="/#demo" onClick={followSection} className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'site-focusable launch-demo')}>
+              <CirclePlay size={18} aria-hidden /> 라이브 데모
             </a>
-          </div>
-          <h1 data-section-heading tabIndex={-1}>
-            React 화면 하나로<br />
-            웹, 모바일, 데스크톱.
-          </h1>
-          <p>웹에서 만든 화면을 Expo와 Tauri에서 그대로 쓰세요. <br />기존 앱에는 UI나 Rust·TypeScript 코어만 추가할 수 있습니다.</p>
-          <div className="prism-actions">
-            <a href="/docs" className="site-focusable prism-start">
-              Starter로 시작하기 <ArrowRight size={18} aria-hidden />
-            </a>
-            <a href="/setup" className="site-focusable prism-add">기존 앱에 추가</a>
           </div>
         </div>
-        <a
-          href="/#projects"
-          aria-label="제품별 데모 둘러보기"
-          className="prism-stack site-focusable"
-          onClick={followSection}
-          onPointerMove={tiltStack}
-          onPointerLeave={event => event.currentTarget.style.removeProperty('--tilt')}
-        >
-          <span className="prism-layers">
-            <img src={prismBase} width={1200} height={1050} alt="" />
-            <img src={prismCore} width={1200} height={1050} alt="" />
-            <img className="prism-art" src={prism} width={1200} height={1050} alt="" fetchPriority="high" />
-          </span>
-        </a>
-      </div>
-    </section>
+        <button type="button" className="launch-art site-focusable" onClick={cycleColor}
+          aria-label={`세 화면의 색상 바꾸기 (현재 ${color.name})`} title="세 화면의 색상 바꾸기">
+          <DeviceArt hue={color.hue} />
+        </button>
+      </section>
+      <SharedDemo color={color} onColorChange={setColor} />
+      <QuickstartSection />
+      <ProofSection />
+      <ProjectsSection />
+    </>
   );
 }
 
@@ -164,7 +140,7 @@ function Footer() {
           <a href="/" className="site-focusable site-display text-base font-extrabold text-foreground">
             UniKit
           </a>
-          <span className="hidden text-xs sm:inline">— 공유 UI와 Rust · TypeScript 코어 툴체인</span>
+          <span className="hidden text-xs sm:inline">— 웹에서 시작해, 어디까지든.</span>
         </div>
 
         <nav aria-label="하단 메뉴" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
@@ -228,13 +204,7 @@ export default function App() {
         ) : path === '/mcp' ? (
           <McpSection />
         ) : (
-          <>
-            <Hero />
-            <ProjectsSection />
-            <StarterStory />
-            <QuickstartSection />
-            <ProofSection />
-          </>
+          <Home />
         )}
       </main>
       <Footer />
