@@ -41,9 +41,9 @@ export function SharedDemo({ color, onColorChange }: { color: DemoColor; onColor
             <RotateCcw size={15} aria-hidden />초기화
           </Button>
         </div>
-        <div className="demo-bench">
-          <div className="shared-code site-mono">
-            <div className="file-tab"><CodeXml size={18} aria-hidden /> packages/app-ui/index.jsx</div>
+        <div className="demo-bench playground">
+          <div className="shared-code play-source site-mono">
+            <div className="play-file"><CodeXml size={18} aria-hidden /> packages/app-ui/index.jsx</div>
             <div className="code-lines">
               <div><b>1</b>&lt;<span>Text</span> style=&#123;&#123;</div>
               <div><b>2</b>　color: <em>'{color.value}'</em></div>
@@ -67,7 +67,7 @@ export function SharedDemo({ color, onColorChange }: { color: DemoColor; onColor
               ))}
             </ToggleGroup>
           </div>
-          <div className="demo-devices" role="group" aria-label="웹, 모바일, 데스크톱 브라우저 미리보기">
+          <div className="demo-devices play-canvas" role="group" aria-label="웹, 모바일, 데스크톱 브라우저 미리보기">
             {platforms.map(({ id, name, icon: Icon, notes }) => (
               <figure key={id} className={`preview-${id}`}>
                 <figcaption><Icon size={16} aria-hidden />{name}</figcaption>

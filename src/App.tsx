@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CirclePlay, Menu, Terminal } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CirclePlay, Menu, MousePointerClick, Terminal } from 'lucide-react';
 import { buttonVariants, cn } from '@unikit-bridge/ui';
 import { DeviceArt } from './components/DeviceArt';
 import { GITHUB_URL, SECTIONS, SHELL } from './site';
@@ -13,6 +13,7 @@ import { demoColors, SharedDemo } from './components/SharedDemo';
 import { ThemeCustomizer, ThemeToggle } from './components/site-theme';
 import './landing.css';
 import './spectrum.css';
+import './playground.css';
 
 const DocsPage = lazy(() => import('./components/DocsPage'));
 
@@ -117,9 +118,10 @@ function Home() {
             </a>
           </div>
         </div>
-        <button type="button" className="launch-art site-focusable" onClick={cycleColor}
-          aria-label={`세 화면의 색상 바꾸기 (현재 ${color.name})`} title="세 화면의 색상 바꾸기">
+        <button type="button" className="launch-art play-art site-focusable" onClick={cycleColor}
+          aria-label={`세 화면의 색상 바꾸기 (현재 ${color.name})`}>
           <DeviceArt hue={color.hue} />
+          <span className="art-hint" aria-hidden><MousePointerClick />세 화면의 색상 바꾸기</span>
         </button>
       </section>
       <SharedDemo color={color} onColorChange={setColor} />
