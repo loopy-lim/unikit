@@ -30,6 +30,25 @@ function call(cwd, args, ok = true, entry = cli) {
   assert.equal(r.status, ok ? 0 : 1, r.stderr + r.stdout);
   return JSON.parse(ok ? r.stdout : r.stderr);
 }
+test("engine forwards arguments and exit status to the project package without a Starter manifest", (t) => {
+  const cwd = temp(t);
+  const env = { ...process.env, UNIKIT_ENGINE_CLI: "" };
+  const args = ["build", "My App", "--platform", "macos", "--aot", "--module", "./a.node", "--module", "./b.node"];
+  const invoke = () => spawnSync(process.execPath, [cli, "engine", ...args], { cwd, env, encoding: "utf8" });
+  const missing = invoke();
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /Install @unikit-bridge\/engine/);
+  const bin = resolve(cwd, "node_modules/@unikit-bridge/engine/bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(resolve(bin, "unikit-engine.mjs"), "console.log(JSON.stringify(process.argv.slice(2))); process.exitCode = 7;");
+  const installed = invoke();
+  assert.equal(installed.status, 7, installed.stderr);
+  assert.deepEqual(JSON.parse(installed.stdout), args);
+  env.UNIKIT_ENGINE_CLI = resolve(cwd, "local engine.mjs");
+  writeFileSync(env.UNIKIT_ENGINE_CLI, "console.log('local');");
+  assert.equal(invoke().stdout.trim(), "local");
+});
+
 const newArgs = ["new", "notes", "--skip-install", "--skip-git"];
 test("dry-run has the same file plan, no directory, git or install", (t) => {
   const dir = temp(t);

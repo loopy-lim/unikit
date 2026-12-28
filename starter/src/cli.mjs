@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { realpathSync, readFileSync, readdirSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
+import { createRequire } from "node:module";
 import {
   plan,
   apply,
@@ -26,6 +27,7 @@ const help = `create-unikit [name] | unikit new [name]
   [--bridge rustra] [--scriptca] [--shared] --example | --no-example --config <manifest.json> --skip-git --skip-install
 unikit add shared|nsh-ui|ui|mobile|desktop|nsh|ota --url https://updates.example.com|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus
 unikit ota keys [tauri|nsh] [--force] | deploy | publish|list|activate expo|tauri|nsh [--platform android|ios] [--channel NAME] [--build N] [--id ID] [--notes TEXT] [--dry-run]
+unikit engine <doctor|dev|build|run|package|link> [project] [engine options]
 unikit generate|g feature|module|component|screen|hook|service|repository|resource|query|store NAME [--feature NAME] [--platform mobile|nsh]
 unikit ui add button\nunikit init | info | config | doctor [--runtime] | codegen [rustra|scriptca]\nunikit dev|build [web|mobile|desktop|nsh|all] | test | check
   --dry-run --no-interactive --json; --force permits overwriting conflicting template files`;
@@ -229,7 +231,24 @@ async function newConfig(name, v) {
     prompt?.close();
   }
 }
+function engine(args) {
+  let cli = process.env.UNIKIT_ENGINE_CLI;
+  if (cli && !isAbsolute(cli)) throw Error("UNIKIT_ENGINE_CLI must be an absolute path");
+  if (!cli) {
+    try {
+      cli = createRequire(resolve("package.json")).resolve("@unikit-bridge/engine/bin/unikit-engine.mjs");
+    } catch (error) {
+      if (error.code !== "MODULE_NOT_FOUND") throw error;
+      throw Error("Install @unikit-bridge/engine in the current project or set UNIKIT_ENGINE_CLI");
+    }
+  }
+  const child = spawnSync(process.execPath, [cli, ...args], { stdio: "inherit" });
+  if (child.error) throw child.error;
+  process.exitCode = child.status ?? 1;
+}
+
 export async function main(args) {
+  if (args[0] === "engine") return engine(args.slice(1));
   const {
     values: v,
     positionals: [command, ...parts],

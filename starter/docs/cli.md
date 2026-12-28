@@ -12,6 +12,18 @@
 | Starter의 기존 Vite Notes 예제 | `add shared` | 공유 화면으로 전환. 레지스트리 UI는 제외 |
 | 독립 Vite React 앱이 이미 있음 | `init` | 소스를 옮기지 않고 설정과 워크스페이스 추가 |
 
+## React Native 앱을 UniKit Engine으로 실행하기
+
+`unikit engine`은 [독립 엔진](https://github.com/loopy-lim/unikit-engine)의 CLI에 인수를 그대로 전달합니다. 신뢰하는 앱의 루트에서 로컬 `@unikit-bridge/engine` 패키지를 설치하거나, 소스 빌드한 CLI의 절대 경로를 지정하세요. Starter 설정 파일이나 자동 다운로드는 필요 없습니다.
+
+```sh
+export UNIKIT_ENGINE_CLI=/absolute/path/to/unikit-engine/bin/unikit-engine.mjs
+node "$CLI" engine doctor --platform macos
+node "$CLI" engine dev --platform macos
+```
+
+`--platform`을 생략하면 현재 OS를 사용합니다. `macos`와 `linux`는 각각 해당 OS에서 실행하세요. 기존 `unikit dev desktop`은 계속 Tauri 앱을 실행합니다.
+
 ## 기존 앱을 보존하며 확장하기
 
 npm 또는 Bun을 사용하는 독립 Vite React 앱에서 실행합니다. 첫 명령이 출력한 파일 목록을 확인한 뒤 적용하세요.
