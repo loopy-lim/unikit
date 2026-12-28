@@ -1,4 +1,4 @@
-export const PLATFORMS = ['web', 'server', 'native', 'tauri', 'expo-tauri', 'nsh'] as const;
+export const PLATFORMS = ['web', 'server', 'native', 'tauri', 'expo-tauri'] as const;
 export const ALL_PRODUCTS = ['ui', 'rustra', 'scriptca'] as const;
 export const PROJECT_MODES = ['existing', 'new'] as const;
 
@@ -11,7 +11,6 @@ export const PLATFORM_LABELS: Record<PlatformId, string> = {
   server: '서버 (Node.js · Bun)',
   native: '모바일 (Expo · React Native)',
   tauri: '데스크톱 (Tauri)',
-  nsh: 'NSH (Native Shell)',
   'expo-tauri': 'Expo + Tauri 함께 실행',
 };
 
@@ -145,23 +144,6 @@ export function recommendedProduct(platform: PlatformId): ProductId {
 
 export function getRecipe(platform: PlatformId, product: ProductId, mode: ProjectMode): Recipe {
   if (platform === 'expo-tauri') return pairedRecipe(product, mode);
-  if (platform === 'nsh') {
-    if (product !== 'ui') return {
-      status: 'unavailable', title: `${PRODUCT_LABELS[product]} — NSH 어댑터 미지원`,
-      summary: 'NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.',
-      blocks: [link('NSH 가이드', 'https://nsh.dev/')],
-    };
-    return {
-      status: 'source', title: 'NSH 네이티브 화면에 UniKit 테마와 버튼 연결',
-      summary: 'React 없이 NSH 0.8.1에서 실행합니다. npm UI 0.7.2에는 /nsh가 없어 해당 진입점이 있는 소스 빌드가 필요합니다.',
-      blocks: [
-        ...(mode === 'new' ? [code('unikit-ui 저장소 루트 · 설정 화면과 카탈로그 실행', 'bun install --frozen-lockfile\ncd experiments/nsh-settings\nnsh run .')] : [text('NSH 앱에 /nsh 진입점이 포함된 UI 패키지를 설치하세요. Starter에서는 vendor/unikit-ui.tgz를 준비한 뒤 로컬 CLI로 add nsh-ui를 실행합니다.')]),
-        text('`@unikit-bridge/ui/nsh`에서 `applyTheme`과 `Button`을 가져옵니다. `mount` 전에 `applyTheme()`을 호출하고 버튼에는 `title`과 `onPress`를 전달합니다.'),
-        text('카탈로그의 62종은 동작 예시입니다. React 컴포넌트 전체를 내보내는 패키지가 아닙니다.'),
-        link('NSH 설정·카탈로그·A2UI 예제', 'https://github.com/loopy-lim/unikit-ui/tree/main/experiments/nsh-settings'),
-      ],
-    };
-  }
   if ((platform === 'web' && product === 'rustra') || (platform === 'server' && product === 'ui')) {
     const isRustra = product === 'rustra';
     return {

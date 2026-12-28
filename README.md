@@ -6,7 +6,7 @@
 
 ## 앱부터 실행하기
 
-웹과 Expo, Tauri에서 같은 메모 화면을 실행하고, NSH에서는 같은 메모 로직을 네이티브 TSX로 렌더링한다. 데이터는 각 앱에 저장한다. 아래 명령은 이 저장소 루트에서 실행하며 아직 npm에 게시하지 않은 옵션을 사용한다.
+웹과 Expo, Tauri에서 같은 메모 화면을 실행한다. 데이터는 각 앱에 저장한다. 아래 명령은 이 저장소 루트에서 실행하며 아직 npm에 게시하지 않은 옵션을 사용한다.
 
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"
@@ -19,7 +19,7 @@ node "$CLI" dev
 | --- | --- |
 | 실제 API 서버와 SQLite를 연결한 웹 서비스 만들기 | [요청 접수 실습](starter/docs/service.md) |
 | 화면과 저장소의 관계, 컴포넌트별 속성과 이벤트 | [아키텍처](starter/docs/architecture.md) · [UI API](starter/docs/api.md) |
-| 모바일·데스크톱 추가, 같은 Rust 호출, WASM과 NSH UI 연결 | [공유 메모 앱 실습](starter/docs/shared.md) |
+| 모바일·데스크톱 추가, 같은 Rust 호출, WASM 연결 | [공유 메모 앱 실습](starter/docs/shared.md) |
 | 새 프로젝트 생성·기존 Vite 앱 도입·코드 생성 | [Starter CLI](starter/README.md) |
 | 지원 범위와 실제 실행 결과 확인 | [호환성](starter/docs/compatibility.md) · [설계 결정](starter/docs/decisions.md) |
 | 외부 패키지와 독립 코어 선택 | [버전 조사](starter/docs/upstreams.md) · [네이티브 코어](starter/docs/native.md) |
@@ -81,7 +81,7 @@ claude mcp add unikit-rust-pair -- node "$PWD/packages/mcp/dist/index.js" --rust
 - `src/site.ts` — 제품별 설명, 지원 환경, 설치 상태, 제품 문서와 패키지 링크.
 - `src/components/LiveWorkbench.tsx` — 실제 `@unikit-bridge/ui` 컴포넌트(`Card`, `Tabs`, `Input`, `Switch`, `ToggleGroup`, `Button`, `Badge`)와 실시간 테마 프리셋·반경 전환을 직접 조작하는 워크벤치.
 - `src/components/ShowcaseSections.tsx` — Android Expo Go · Linux Tauri 실측 캡처 섹션과 `Tabs` 기반 빠른 시작 명령 블록.
-- `src/components/SetupPlanner.tsx` — 브라우저·서버·모바일·Tauri·NSH 중 실행 환경과 프로젝트 상태를 선택해 설치 명령 또는 연결 가이드를 본다.
+- `src/components/SetupPlanner.tsx` — 브라우저·서버·모바일·Tauri 중 실행 환경과 프로젝트 상태를 선택해 설치 명령 또는 연결 가이드를 본다.
 - `src/components/ProjectsSection.tsx` — 제품 비교. 기존 `/#architecture` 링크도 도구 선택 탭으로 연결된다.
 - `src/components/McpSection.tsx` — MCP 클라이언트 연결과 첫 요청 예시.
 - `public/llms.txt` — 웹 플래너 및 MCP `plan_setup`과 같은 `packages/mcp/src/scenarios.ts`에서 생성한다. 레시피만 갱신하려면 `cd packages/mcp && bun run sync:recipes`를 실행한다.

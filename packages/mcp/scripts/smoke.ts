@@ -247,8 +247,6 @@ async function main() {
     nativeText.slice(0, 160),
   );
 
-  const nsh = textOf(await request('tools/call', { name: 'plan_setup', arguments: { platform: 'nsh', projectMode: 'new' } }));
-  check('plan_setup — NSH 네이티브 진입점과 미지원 코어', nsh.includes('@unikit-bridge/ui/nsh') && nsh.includes('nsh run .') && nsh.includes('rustra — NSH 어댑터 미지원') && nsh.includes('scriptca — NSH 어댑터 미지원'));
 
   const webWasm = textOf(await request("tools/call", {
     name: "plan_setup",

@@ -23,7 +23,7 @@ node "$CLI" add mobile --dry-run --json
 node "$CLI" add mobile
 ```
 
-`init`은 임의의 모노레포를 변환하지 않습니다. 이 방식으로 도입한 앱에는 모바일, NSH, OTA, Rustra, Scriptca를 추가할 수 있지만 기존 웹 화면을 `add shared`로 교체하거나 Tauri를 자동 연결할 수 없습니다.
+`init`은 임의의 모노레포를 변환하지 않습니다. 이 방식으로 도입한 앱에는 모바일, OTA, Rustra, Scriptca를 추가할 수 있지만 기존 웹 화면을 `add shared`로 교체하거나 Tauri를 자동 연결할 수 없습니다.
 
 ## 기능과 화면 생성하기
 
@@ -39,11 +39,11 @@ node "$CLI" g resource document
 
 `resource`는 타입, 서비스, 저장소 계약을 만듭니다. 서버나 실제 데이터베이스를 만들지는 않습니다. 선택한 라이브러리에 따라 스키마·쿼리·스토어가 추가됩니다. 라우트, Provider와 저장소 구현은 앱에서 연결하세요.
 
-`component`와 `screen`의 기본 대상은 DOM입니다. 모바일이나 NSH를 이미 추가했다면 해당 앱 아래에 전용 TSX를 생성할 수 있습니다.
+`component`와 `screen`의 기본 대상은 DOM입니다. 모바일을 이미 추가했다면 해당 앱 아래에 전용 TSX를 생성할 수 있습니다.
 
 ```sh
 node "$CLI" g screen inbox --platform mobile
-node "$CLI" g component counter --platform nsh
+node "$CLI" g component counter --platform mobile
 ```
 
 ## 변경과 검증

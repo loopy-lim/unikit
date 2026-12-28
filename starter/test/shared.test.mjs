@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -48,7 +47,6 @@ test("shared hosts consume one screen; native adapters are enabled independently
     "--bridge",
     "rustra",
     "--scriptca",
-    "--nsh",
     "--ota-url",
     "https://updates.example.org",
   );
@@ -75,9 +73,11 @@ test("shared hosts consume one screen; native adapters are enabled independently
     /tauri_plugin_updater/,
   );
   assert.match(read("apps/web/src/verify.js"), /scriptca.wasm\?url/);
-  assert.match(read("apps/nsh/App.tsx"), /@starter\/features\/notes/);
-  assert.doesNotMatch(read("apps/nsh/App.tsx"), /@starter\/app-ui/);
   const config = run("info");
+  assert.deepEqual(config.platforms, { web: "vite-react", mobile: "expo", desktop: "tauri" });
+  assert.equal(JSON.parse(read("apps/mobile/unikit.json")).codegen.rustManifest, "../../native/rustra/Cargo.toml");
+  run("g", "screen", "compose", "--platform", "mobile");
+  assert.match(read("apps/mobile/src/screens/compose.tsx"), /from 'react-native'/);
   assert.throws(
     () => files({ ...config, packageManager: "npm" }),
     /requires --package-manager bun/,
@@ -86,50 +86,12 @@ test("shared hosts consume one screen; native adapters are enabled independently
   assert.throws(() => files({ ...config, example: false }));
   assert.throws(() => files({ ...config, platforms: { web: "nextjs" } }));
   assert.deepEqual(run("add", "shared", "--skip-install").files, []);
-  assert.throws(
-    () => run("add", "nsh-ui", "--skip-install"),
-    /vendor\/unikit-ui.tgz/,
-  );
-  run("g", "screen", "compose", "--platform", "nsh");
-  assert.match(read("apps/nsh/src/screens/compose.tsx"), /from 'nsh'/);
   run("g", "component", "composer", "--platform", "mobile");
   assert.match(
     read("apps/mobile/src/components/composer.tsx"),
     /from 'react-native'/,
   );
   assert.throws(() => run("g", "screen", "compose", "--platform", "../web"));
-});
-
-test("NSH checks the local UI archive before writing and when diagnosing", (t) => {
-  const { app, run, read } = project(t, "--nsh");
-  const vendor = join(app, "vendor");
-  const archive = join(vendor, "unikit-ui.tgz");
-  mkdirSync(join(vendor, "package/nsh"), { recursive: true });
-  writeFileSync(archive, "not a package");
-  assert.throws(() => run("add", "nsh-ui", "--skip-install"), /Cannot read/);
-  const pack = (exports) => {
-    writeFileSync(
-      join(vendor, "package/package.json"),
-      JSON.stringify({ name: "@unikit-bridge/ui", exports }),
-    );
-    execFileSync("tar", ["-czf", archive, "package"], { cwd: vendor });
-  };
-  pack({});
-  assert.throws(() => run("add", "nsh-ui", "--skip-install"), /export/);
-  assert.equal(run("info").nshUi, undefined);
-  writeFileSync(
-    join(vendor, "package/nsh/index.tsx"),
-    "export function applyTheme() {}",
-  );
-  pack({ "./nsh": "./nsh/index.tsx" });
-  run("add", "nsh-ui", "--skip-install");
-  assert.match(read("apps/nsh/App.tsx"), /applyTheme\(\);/);
-  assert.equal(run("doctor").ok, true);
-  rmSync(archive);
-  assert.throws(
-    () => run("doctor"),
-    (error) => error.stdout.toString().includes("vendor/unikit-ui.tgz"),
-  );
 });
 
 test("adopting the shared screen protects an edited Notes app", (t) => {

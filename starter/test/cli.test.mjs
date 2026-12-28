@@ -42,12 +42,75 @@ test("dry-run has the same file plan, no directory, git or install", (t) => {
     "node_modules",
     "apps/mobile",
     "apps/desktop",
-    "apps/nsh",
     "native",
     "packages",
   ])
     assert.equal(existsSync(resolve(app, key)), false, key);
   assert.equal(call(app, ["doctor"]).ok, true);
+});
+test("migrate mobile archives the previous workspace and never overwrites app edits", t => {
+  const dir = temp(t);
+  call(dir, newArgs);
+  const root = resolve(dir, "notes");
+  const config = call(root, ["info"]);
+  config.platforms.nsh = "nsh";
+  config.nshUi = true;
+  const manifest = resolve(root, "unikit.config.json");
+  const original = JSON.stringify(config);
+  writeFileSync(manifest, original);
+  mkdirSync(resolve(root, "apps/nsh"));
+  writeFileSync(resolve(root, "apps/nsh/package.json"), "{}");
+  writeFileSync(resolve(root, "apps/nsh/App.tsx"), "custom screen");
+  assert.match(call(root, ["doctor"], false).error, /migrate mobile/);
+  const args = ["migrate", "mobile", "--skip-install"];
+  const preview = call(root, [...args, "--dry-run"]);
+  assert.equal(readFileSync(manifest, "utf8"), original);
+  mkdirSync(resolve(root, "apps/mobile"));
+  const collision = resolve(root, "apps/mobile/package.json");
+  writeFileSync(collision, "custom");
+  assert.match(call(root, args, false).error, /Conflict/);
+  assert.equal(readFileSync(collision, "utf8"), "custom");
+  rmSync(collision);
+  assert.deepEqual(call(root, args).files, preview.files);
+  assert.equal(readFileSync(resolve(root, preview.archive, "App.tsx"), "utf8"), "custom screen");
+  assert.equal(existsSync(resolve(root, "apps/nsh")), false);
+  const migrated = call(root, ["info"]);
+  assert.equal(migrated.platforms.mobile, "expo");
+  assert.equal(migrated.rustra, true);
+  assert.equal(call(root, ["doctor"]).ok, true);
+});
+test("migrate mobile keeps legacy OTA customizations and selects Bun for shared JSI", t => {
+  const dir = temp(t);
+  call(dir, [...newArgs, "--shared", "--package-manager", "npm"]);
+  const root = resolve(dir, "notes");
+  const readme = resolve(root, "README.md");
+  const legacy = readFileSync(readme, "utf8").trimEnd() + " Publish OTA updates with unikit ota; see updates/README.md.\n";
+  writeFileSync(readme, legacy);
+  const guide = resolve(root, "packages/app-ui/README.md");
+  writeFileSync(guide, readFileSync(guide, "utf8").replace("cloud sync.", "cloud sync. NSH renders its own TSX over the same feature."));
+  const config = call(root, ["info"]);
+  config.platforms.nsh = "nsh";
+  config.ota = { url: "https://updates.example.org" };
+  writeFileSync(resolve(root, "unikit.config.json"), JSON.stringify(config));
+  mkdirSync(resolve(root, "apps/nsh"));
+  writeFileSync(resolve(root, "apps/nsh/package.json"), "{}");
+  mkdirSync(resolve(root, "updates/src"), { recursive: true });
+  const worker = resolve(root, "updates/src/index.js");
+  writeFileSync(worker, "custom worker");
+  const args = ["migrate", "mobile", "--skip-install"];
+  assert.equal(call(root, [...args, "--dry-run"]).packageManager, "bun");
+  assert.equal(readFileSync(worker, "utf8"), "custom worker");
+  assert.equal(readFileSync(readme, "utf8"), legacy);
+  writeFileSync(readme, legacy + "Custom setup\n");
+  assert.match(call(root, args, false).error, /Conflict: README.md/);
+  writeFileSync(readme, legacy);
+  call(root, args);
+  assert.equal(readFileSync(readme, "utf8"), legacy.replaceAll("`npm ", "`bun "));
+  assert.match(readFileSync(resolve(root, "AGENTS.md"), "utf8"), /Verify with bun run check/);
+  assert.equal(readFileSync(resolve(root, "retired-updates/src/index.js"), "utf8"), "custom worker");
+  assert.notEqual(readFileSync(worker, "utf8"), "custom worker");
+  assert.ok(existsSync(resolve(root, "apps/mobile/unikit.json")));
+  assert.equal(call(root, ["info"]).packageManager, "bun");
 });
 test("incremental composition protects edits, supports scoped members and detects drift", (t) => {
   const dir = temp(t);
@@ -68,7 +131,7 @@ test("incremental composition protects edits, supports scoped members and detect
   );
   assert.equal(call(app, ["info"]).ui, "none");
   writeFileSync(ui, before);
-  for (const a of ["ui", "mobile", "desktop", "nsh", "rustra", "scriptca"]) {
+  for (const a of ["ui", "mobile", "desktop", "rustra", "scriptca"]) {
     call(app, ["add", a, "--skip-install"]);
     assert.deepEqual(call(app, ["add", a, "--skip-install"]).files, []);
   }

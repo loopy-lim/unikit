@@ -1,8 +1,8 @@
 # 첫 메모 앱 실행하기
 
-UniKit Starter는 React 웹 앱에서 시작해 필요한 플랫폼을 하나씩 추가하는 CLI입니다. 이 예제에서는 브라우저에서 메모를 저장한 다음, 같은 화면을 Expo와 Tauri에서 사용합니다. NSH는 같은 메모 로직을 쓰되 화면은 네이티브 TSX로 그립니다.
+UniKit Starter는 React 웹 앱에서 시작해 필요한 플랫폼을 하나씩 추가하는 CLI입니다. 이 예제에서는 브라우저에서 메모를 저장한 다음, 같은 화면을 Expo와 Tauri에서 사용합니다.
 
-> 이 문서는 **저장소 버전** 기준입니다. npm의 `create-unikit@0.1.0`에는 `--shared`와 `add nsh-ui`가 없습니다. 아래 명령은 macOS·Linux 셸에서 실행하세요.
+> 이 문서는 **저장소 버전** 기준입니다. npm의 `create-unikit@0.1.0`에는 `--shared`가 없습니다. 아래 명령은 macOS·Linux 셸에서 실행하세요.
 
 ## 1. 웹에서 시작하기
 
@@ -37,10 +37,10 @@ node "$CLI" dev
 | SQLite와 웹 API로 요청 접수 서비스 만들기 | [단계별 서비스 실습](service.md) |
 | UI의 속성, 이벤트, 타입과 가져오기 경로 찾기 | [컴포넌트 API](api.md) |
 | 기존 Vite 앱을 유지하거나 새 기능 만들기 | [CLI 사용법](cli.md) |
-| Android·iOS·데스크톱·NSH에서 실행하기 | [플랫폼별 실행](platforms.md) |
-| Rustra, Scriptca, NSH용 UniKit UI 연결하기 | [공유 화면과 코어 연결](shared.md) |
+| Android·iOS·데스크톱에서 실행하기 | [플랫폼별 실행](platforms.md) |
+| Rustra, Scriptca, UniKit UI 연결하기 | [공유 화면과 코어 연결](shared.md) |
 | 에이전트로 파일 변경 전 미리보기 | [MCP 사용법](agents.md) |
 | 업데이트 서버 준비와 이전 버전 복구 | [OTA 운영](updates.md) |
 | 빌드 오류, 실행 환경, 지원 범위 확인 | [문제 해결](troubleshooting.md) · [검증 기록](compatibility.md) |
 
-**코드를 공유해도 데이터가 동기화되지는 않습니다.** 브라우저와 Tauri는 각자의 웹 저장소, Expo는 SQLite, NSH는 자체 저장소를 사용합니다. 포털의 Markdown 편집기와 Rust 계산기는 이 메모 앱과는 별도 예제입니다.
+**코드를 공유해도 데이터가 동기화되지는 않습니다.** 브라우저와 Tauri는 각자의 웹 저장소, Expo는 SQLite를 사용합니다. 포털의 Markdown 편집기와 Rust 계산기는 이 메모 앱과는 별도 예제입니다.

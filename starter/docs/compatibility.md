@@ -10,8 +10,7 @@
 | Android Expo 릴리스 | x86_64 에뮬레이터에서 프로세스 재시작 후 메모 유지. 별도 JSI 빌드에서 `Rustra: hello from TypeScript`. arm64 전환 후 Rust 정적 라이브러리 생성 | 실기기와 arm64 앱 실행. Expo Go는 JSI 미지원 |
 | Linux Tauri 릴리스 | WebKitGTK 창의 Check core에서 Rustra echo와 Scriptca 42 확인 | 앱 명령과 WASM을 사용함. Scriptca 네이티브 라이브러리 호출은 아님 |
 | iOS 시뮬레이터 | Xcode 26.0 x86_64 앱에 별도로 내보낸 Expo iOS 번들을 넣어 제목, 입력, 추가 버튼과 안전 영역 확인 | 일반 Xcode 번들링 정체. iOS JSI와 메모 CRUD 미검증 |
-| NSH 0.8.1 | 로컬 UI 압축 파일을 npm·Bun으로 설치. `nsh check`, 릴리스 바이트코드 빌드, 메모 저장 테스트 통과 | npm UI 0.7.2에 `/nsh` 없음. 기기별 실행은 별도 |
-| OTA | 로컬 Worker에서 Expo 내보내기, Tauri 서명 산출물, NSH 서명 검증과 롤백 | 실제 배포, 원격 배포 전환, 기기 설치 |
+| OTA | 로컬 Worker에서 Expo 내보내기, Tauri 서명 산출물 | 실제 배포, 원격 배포 전환, 기기 설치 |
 
 ## 기존 독립 템플릿 · 2026-12-02
 
@@ -33,7 +32,6 @@ Linux x64, Node 26.13.0, npm 11.20.0, Bun 1.4.3, Cargo 1.100.0 기준입니다. 
 | 기존 Vite 도입 | 테스트 앱에서 `init` 후 `add mobile --skip-install`로 소스와 사용자 스크립트 보존. 임의 모노레포 변환은 미지원 |
 | Expo OTA · 12월 6일 | SDK 58의 `expo-updates runtimeversion:resolve`와 `expo export` 후 관리 경로로 업로드. 로컬 R2 기반 `wrangler dev`와 Node 환경에서 매니페스트·번들·에셋을 다시 읽고 SHA-256 해시와 MD5 키 확인. 기기 실행·iOS·실배포 미검증 |
 | Tauri OTA · 12월 6일 | CLI 2.13.0의 `tauri signer generate`로 공개 키 적용. `notes_0.1.0_amd64.AppImage`와 `.sig` 생성, `latest.json`과 파일 바이트 일치 확인. 108MB AppImage는 멀티파트, 4.6MB `.deb`는 빌드·서명 확인. 설치, 앱 내부 확인, `dpkg`, `.rpm`, Windows·macOS 미검증 |
-| NSH OTA · 12월 8일 | 0.8.1에서 빈 앱과 메모 앱의 QuickJS 빌드, `resolve.alias`, 루트·릴리스·업데이트 키와 인증서 생성, `nsh.json` 반영, `.nshpkg`와 `latest.json` 서명·업로드, 다운로드 후 `nsh verify --root`와 `ota activate nsh` 롤백 확인. 기기 다운로드·실배포 미검증 |
 | macOS·Windows | CI 설정만 확인. 기기·설치·서명·릴리스 미검증 |
 
 ## 재현하기

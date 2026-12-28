@@ -4,11 +4,8 @@
  *
  *   node scripts/publish.mjs publish expo --platform android|ios [--channel production] [--dir <export dir>] [--no-activate] [--dry-run]
  *   node scripts/publish.mjs publish tauri [--version 1.2.0] [--notes "..."] [--arch x86_64,aarch64] [--dir <bundle dir>] [--dry-run]
- *   node scripts/publish.mjs publish nsh [--channel production] [--version 1.2.0] [--build 2] [--notes "..."] [--dir <release dir>] [--no-activate] [--dry-run]
  *   node scripts/publish.mjs list expo --platform android|ios [--channel production]
- *   node scripts/publish.mjs list nsh [--channel production]
  *   node scripts/publish.mjs activate expo --platform android|ios --channel production --id <updateId>
- *   node scripts/publish.mjs activate nsh [--channel production] --id <build>
  *
  * OTA_ADMIN_KEY holds the worker's ADMIN_KEY (uploads only). OTA_WORKER overrides
  * the upload origin, which otherwise comes from ota.url in unikit.config.json.
@@ -17,13 +14,11 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
   closeSync,
-  mkdirSync,
   openSync,
   readFileSync,
   readSync,
   readdirSync,
   statSync,
-  writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, resolve, sep } from "node:path";
@@ -56,7 +51,6 @@ const TYPES = {
   AppImage: "application/octet-stream",
   deb: "application/vnd.debian.binary-package",
   rpm: "application/x-rpm",
-  nshpkg: "application/octet-stream",
   sig: "text/plain",
 };
 const FALLBACK = { linux: "appimage", windows: "nsis" };
@@ -86,8 +80,6 @@ const HOST_ARCH = { x64: "x86_64", arm64: "aarch64" }[process.arch];
 const KEY = /^[A-Za-z0-9._+-]+(?:\/[A-Za-z0-9._+-]+)*$/;
 const mobile = fileURLToPath(new URL("../../apps/mobile/", import.meta.url));
 const desktop = fileURLToPath(new URL("../../apps/desktop/", import.meta.url));
-const nshDir = fileURLToPath(new URL("../../apps/nsh/", import.meta.url));
-const keysDir = fileURLToPath(new URL("../keys/", import.meta.url));
 const running = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 
 export const contentType = (name) =>
@@ -226,45 +218,6 @@ export function tauriRelease({ version, notes, origin, artifacts, arches, now = 
     ),
   };
 }
-export function nshRelease({ dir, channel = "production", origin }) {
-  const manifestPath = exported(dir, "latest.json");
-  const sigPath = exported(dir, "latest.json.sig");
-  const manifestText = readFileSync(manifestPath, "utf8");
-  const manifest = JSON.parse(manifestText);
-  const pkg = manifest?.package;
-  if (!pkg || !/^[1-9]\d{0,9}$/.test(String(pkg.build ?? "")) || typeof pkg.url !== "string")
-    throw Error("NSH latest.json must include a signed package entry with build and url");
-  const build = String(pkg.build);
-  const name = basename(pkg.url.split("?")[0]);
-  const pkgPath = exported(dir, name);
-  const expectedPrefix = `${origin}/nsh/releases/${build}/`;
-  if (!pkg.url.startsWith(expectedPrefix))
-    throw Error(`NSH latest.json package.url must start with ${expectedPrefix}`);
-  return {
-    channel,
-    build,
-    version: manifest.version,
-    manifest,
-    manifestText,
-    manifestPath,
-    sigPath,
-    packageFile: { key: `nsh/releases/${build}/${name}`, file: pkgPath, type: contentType(name) },
-  };
-}
-function nshCli(args, cwd) {
-  const bin = process.env.NSH_BIN || "nsh";
-  const run = spawnSync(bin, args, {
-    cwd,
-    encoding: "utf8",
-    shell: process.platform === "win32",
-    maxBuffer: 256 << 20,
-  });
-  if (run.error?.code === "ENOENT")
-    throw Error(`nsh CLI not found (${bin}); install nsh or set NSH_BIN`);
-  const log = `${run.stderr ?? ""}${run.stdout ?? ""}`.trim().split("\n").slice(-6).join("\n");
-  if (run.error || run.status !== 0) throw Error(`${bin} ${args.join(" ")} failed:\n${log}`);
-  return run.stdout;
-}
 function buildArches(dir) {
   const triple = dir.split(sep).find((part) => part in TRIPLES);
   return triple ? TRIPLES[triple] : [HOST_ARCH].filter(Boolean);
@@ -377,84 +330,6 @@ async function publishTauri(options) {
   await api(worker, token, "PUT", "_admin/tauri/latest.json", release, "application/json; charset=utf-8");
   return summary;
 }
-async function publishNsh(options) {
-  const channel = need(options, "channel", "production");
-  const target = origin();
-  let dir = options.dir ? resolve(options.dir) : undefined;
-  if (!dir) {
-    const config = JSON.parse(readFileSync(join(nshDir, "nsh.json"), "utf8"));
-    const build = String(options.build ?? config.build);
-    if (!/^[1-9]\d{0,9}$/.test(build)) throw Error(`Invalid NSH build number: ${build}`);
-    const version = options.version ?? config.version;
-    const releaseKey = join(keysDir, "nsh-release.secret");
-    const releaseCert = join(keysDir, "nsh-release.cert");
-    const updateKey = join(keysDir, "nsh-update.secret");
-    for (const file of [releaseKey, releaseCert, updateKey])
-      if (!statSync(file, { throwIfNoEntry: false })?.isFile())
-        throw Error(`Missing ${basename(file)} in updates/keys; run unikit ota keys`);
-    dir = join(nshDir, ".nsh", "ota", channel, build);
-    mkdirSync(dir, { recursive: true });
-    const pkgFile = join(dir, `${config.id}-${build}.nshpkg`);
-    nshCli(
-      [
-        "publish",
-        "--key",
-        releaseKey,
-        "--cert",
-        releaseCert,
-        "--app-version",
-        version,
-        "--build",
-        build,
-        "--source-map",
-        "none",
-        "-o",
-        pkgFile,
-        nshDir,
-      ],
-      nshDir,
-    );
-    const manifestArgs = [
-      "update-manifest",
-      "--package",
-      pkgFile,
-      "--key",
-      updateKey,
-      "--entry",
-      nshDir,
-      "--base-url",
-      `${target}/nsh/releases/${build}`,
-      "-o",
-      dir,
-    ];
-    if (options.notes) {
-      const notesFile = join(dir, "notes.md");
-      writeFileSync(notesFile, options.notes);
-      manifestArgs.push("--notes", notesFile);
-    }
-    nshCli(manifestArgs, nshDir);
-  }
-  const release = nshRelease({ dir, channel, origin: target });
-  const manifestKey = `nsh/${channel}/${release.build}/latest.json`;
-  const sigKey = `nsh/${channel}/${release.build}/latest.json.sig`;
-  const summary = {
-    channel,
-    build: release.build,
-    version: release.version,
-    files: [release.packageFile.key, manifestKey, sigKey],
-    manifest: release.manifest,
-  };
-  if (options["dry-run"]) return { dryRun: true, ...summary };
-  const token = process.env.OTA_ADMIN_KEY;
-  if (!token) throw Error("Set OTA_ADMIN_KEY to the worker's ADMIN_KEY");
-  const worker = process.env.OTA_WORKER ?? target;
-  await upload(worker, token, release.packageFile.key, release.packageFile.file, release.packageFile.type);
-  await api(worker, token, "PUT", `_admin/${manifestKey}`, release.manifestText, "application/json; charset=utf-8");
-  await upload(worker, token, sigKey, release.sigPath, "text/plain; charset=utf-8");
-  if (options["no-activate"]) return { ...summary, active: false };
-  await api(worker, token, "POST", `_admin/nsh/${channel}/activate`, { id: release.build });
-  return { ...summary, active: true };
-}
 async function main(argv) {
   const [command, target, ...rest] = argv;
   const common = { platform: String, channel: String, dir: String, "dry-run": Boolean };
@@ -462,8 +337,6 @@ async function main(argv) {
     return publishExpo(parse(rest, { ...common, "no-activate": Boolean, "skip-export": Boolean }));
   if (command === "publish" && target === "tauri")
     return publishTauri(parse(rest, { ...common, version: String, notes: String, arch: String }));
-  if (command === "publish" && target === "nsh")
-    return publishNsh(parse(rest, { ...common, version: String, build: String, notes: String, "no-activate": Boolean }));
   if (command === "list" && target === "expo") {
     const options = parse(rest, common);
     const platform = need(options, "platform");
@@ -471,13 +344,6 @@ async function main(argv) {
     const token = process.env.OTA_ADMIN_KEY;
     if (!token) throw Error("Set OTA_ADMIN_KEY to the worker's ADMIN_KEY");
     return api(process.env.OTA_WORKER ?? origin(), token, "GET", `_admin/expo/${runtimeVersion(platform)}/${platform}/${channel}`);
-  }
-  if (command === "list" && target === "nsh") {
-    const options = parse(rest, common);
-    const channel = need(options, "channel", "production");
-    const token = process.env.OTA_ADMIN_KEY;
-    if (!token) throw Error("Set OTA_ADMIN_KEY to the worker's ADMIN_KEY");
-    return api(process.env.OTA_WORKER ?? origin(), token, "GET", `_admin/nsh/${channel}`);
   }
   if (command === "activate" && target === "expo") {
     const options = parse(rest, { ...common, id: String });
@@ -487,14 +353,7 @@ async function main(argv) {
     if (!token) throw Error("Set OTA_ADMIN_KEY to the worker's ADMIN_KEY");
     return api(process.env.OTA_WORKER ?? origin(), token, "POST", `_admin/expo/${runtimeVersion(platform)}/${platform}/${channel}/activate`, { id: need(options, "id") });
   }
-  if (command === "activate" && target === "nsh") {
-    const options = parse(rest, { ...common, id: String });
-    const channel = need(options, "channel", "production");
-    const token = process.env.OTA_ADMIN_KEY;
-    if (!token) throw Error("Set OTA_ADMIN_KEY to the worker's ADMIN_KEY");
-    return api(process.env.OTA_WORKER ?? origin(), token, "POST", `_admin/nsh/${channel}/activate`, { id: need(options, "id") });
-  }
-  throw Error("Expected publish|list|activate expo|tauri|nsh; see the header of this script");
+  throw Error("Expected publish expo|tauri or list|activate expo; see the header of this script");
 }
 
 if (running) {

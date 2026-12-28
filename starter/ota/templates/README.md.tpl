@@ -1,14 +1,13 @@
 # {{NAME}} updates
 
-One Cloudflare Worker serves Expo Updates (apps/mobile), Tauri updater releases (apps/desktop), and NSH signed packages (apps/nsh) from the R2 bucket `{{BUCKET}}`. Apps reach it at {{ORIGIN}}.
+One Cloudflare Worker serves Expo Updates (apps/mobile) and Tauri updater releases (apps/desktop) from the R2 bucket `{{BUCKET}}`. Apps reach it at {{ORIGIN}}.
 
 | Consumer | Reads | Published by |
 | --- | --- | --- |
 | `expo-updates` | `GET /expo/manifest` (headers `expo-runtime-version`, `expo-platform`, `expo-channel-name`) and the files it links | `unikit ota publish expo --platform android\|ios` |
 | `tauri-plugin-updater` | `GET /tauri/latest.json` and the installers it links | `unikit ota publish tauri` |
-| `nsh/updater` | `GET /nsh/latest.json` (or `/nsh/<channel>/latest.json`), `latest.json.sig`, and `/nsh/releases/<build>/<pkg>.nshpkg` | `unikit ota publish nsh` |
 
-Mobile Expo updates replace JavaScript only; Tauri desktop updates replace the whole app, signed with the key from `unikit ota keys`; NSH updates deliver a signed `.nshpkg` bytecode package verified by both the update key and root certificate from `unikit ota keys`.
+Mobile Expo updates replace JavaScript only; Tauri desktop updates replace the whole app, signed with the key from `unikit ota keys`.
 
 ## Set up once
 
@@ -30,7 +29,6 @@ Keep two values out of the repository:
 
 - `ADMIN_KEY`: set it as `OTA_ADMIN_KEY` where you publish. Apps never need it.
 - The Tauri private key `updates/keys/tauri.key` (Git-ignored): local builds read it automatically, CI receives it as `TAURI_SIGNING_PRIVATE_KEY`.
-- The NSH signing keys `updates/keys/nsh-*.secret` (Git-ignored): keep `nsh-root.secret` offline; `nsh-release.secret` + `nsh-release.cert` sign `.nshpkg` packages and `nsh-update.secret` signs `latest.json`.
 
 ## Publish
 
@@ -41,9 +39,6 @@ unikit build desktop                               # signed updater artifacts
 unikit ota publish tauri --notes "Fixed startup"   # uploads them and rewrites latest.json
 unikit ota publish expo --platform android         # expo export, upload, activate
 unikit ota publish expo --platform ios --channel staging
-unikit ota publish nsh --build 2 --version 0.1.1   # nsh publish + update-manifest, upload, activate
-unikit ota list nsh                                # { "current": "2", "ids": ["1", "2"] }
-unikit ota activate nsh --id 1                     # roll back or forward
 unikit ota list expo --platform android            # { "current": "<updateId>", "ids": [...] }
 unikit ota activate expo --platform android --id <updateId>   # roll back or forward
 unikit ota deploy                                  # redeploy the worker after editing it
@@ -58,9 +53,6 @@ expo/<runtimeVersion>/<platform>/<channel>/manifest.json     current manifest (n
 expo/<runtimeVersion>/<platform>/<channel>/<updateId>/…       manifest copy, bundle and assets (immutable)
 tauri/latest.json                                             current release (never cached)
 tauri/<version>/<file>                                        installers and .sig files (immutable)
-nsh/<channel>/latest.json[.sig]                               current NSH manifest + signature (never cached)
-nsh/<channel>/<build>/latest.json[.sig]                       stored release snapshot for rollback
-nsh/releases/<build>/<file>                                   signed .nshpkg packages and archives (immutable)
 ```
 
 ## Limits

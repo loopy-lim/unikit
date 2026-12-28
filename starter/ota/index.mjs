@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { apply, json, plan, readProject, run, stat } from "../src/files.mjs";
 
@@ -99,107 +99,15 @@ function tauriKeys(root, c, dir, flags, machine) {
   };
 }
 
-function nshKeys(root, dir, flags, machine) {
-  const names = ["nsh-root", "nsh-release", "nsh-update"];
-  const cert = join(dir, "nsh-release.cert");
-  const existing = [
-    ...names.flatMap((name) => [join(dir, `${name}.secret`), join(dir, `${name}.pub`)]),
-    cert,
-  ];
-  if (existing.some((path) => stat(path)) && !flags.force)
-    throw Error(
-      "updates/keys/nsh-*.secret exists; pass --force to replace it (installed apps keep the old public keys)",
-    );
-  const file = "apps/nsh/nsh.json";
-  const before = readProject(root, file);
-  const config = JSON.parse(before);
-  if (!config.updater || typeof config.id !== "string" || !config.id)
-    throw Error(
-      `${file} has no updater or app id; restore it before replacing its keys`,
-    );
-  const nshBin = process.env.NSH_BIN || "nsh";
-  mkdirSync(dir, { recursive: true });
-  if (flags.force)
-    for (const path of existing) rmSync(path, { force: true });
-  try {
-    for (const name of names)
-      run(nshBin, ["keygen", join(dir, name)], root, machine);
-    run(
-      nshBin,
-      [
-        "certify",
-        "--root",
-        join(dir, "nsh-root.secret"),
-        "--key",
-        join(dir, "nsh-release.pub"),
-        "--apps",
-        config.id,
-        "-o",
-        cert,
-      ],
-      root,
-      machine,
-    );
-  } catch (error) {
-    if (error?.code === "ENOENT" || /ENOENT/.test(String(error?.message)))
-      throw Error(
-        `nsh CLI not found (${nshBin}); install nsh or set NSH_BIN`,
-      );
-    throw error;
-  }
-  const updatePub = readFileSync(join(dir, "nsh-update.pub"), "utf8").trim();
-  const rootPub = readFileSync(join(dir, "nsh-root.pub"), "utf8").trim();
-  if (!updatePub || !rootPub)
-    throw Error("Unexpected empty public key from nsh keygen");
-  config.updater.publicKey = updatePub;
-  config.updater.packages = {
-    ...(config.updater.packages ?? {}),
-    roots: [rootPub],
-  };
-  const changes = plan(root, { [file]: json(config) }, { [file]: before });
-  apply(root, changes);
-  return {
-    files: changes.map((change) => change.key),
-    rootPublic: "updates/keys/nsh-root.pub",
-    updatePublic: "updates/keys/nsh-update.pub",
-    cert: "updates/keys/nsh-release.cert",
-    secrets: [
-      "updates/keys/nsh-root.secret",
-      "updates/keys/nsh-release.secret",
-      "updates/keys/nsh-update.secret",
-    ],
-  };
-}
-
 export function otaKeys(root, c, flags, machine) {
-  const target = flags.target;
-  if (!c.ota || (!c.platforms.desktop && !c.platforms.nsh))
-    throw Error("unikit ota keys requires add desktop or add nsh, and add ota");
-  if (target === "tauri" && !c.platforms.desktop)
-    throw Error("unikit ota keys tauri requires add desktop");
-  if (target === "nsh" && !c.platforms.nsh)
-    throw Error("unikit ota keys nsh requires add nsh");
+  if (!c.ota || !c.platforms.desktop)
+    throw Error("unikit ota keys requires add desktop and add ota");
   const dir = resolve(root, "updates", "keys");
-  const wantTauri = (!target || target === "tauri") && !!c.platforms.desktop;
-  const wantNsh = (!target || target === "nsh") && !!c.platforms.nsh;
-  const tauri = wantTauri ? tauriKeys(root, c, dir, flags, machine) : null;
-  const nsh = wantNsh ? nshKeys(root, dir, flags, machine) : null;
-  const files = [...(tauri?.files ?? []), ...(nsh?.files ?? [])];
-  const hints = [];
-  if (tauri)
-    hints.push(
-      "Keep updates/keys/tauri.key out of Git. CI builds need its content as TAURI_SIGNING_PRIVATE_KEY",
-    );
-  if (nsh)
-    hints.push(
-      "Keep updates/keys/nsh-*.secret out of Git (keep nsh-root.secret offline); nsh-release.secret + nsh-release.cert sign packages and nsh-update.secret signs latest.json",
-    );
-  hints.push("publishing needs the worker's ADMIN_KEY as OTA_ADMIN_KEY.");
+  const tauri = tauriKeys(root, c, dir, flags, machine);
+
   return {
     root,
-    files,
-    ...(tauri && { private: tauri.private, public: tauri.public }),
-    ...(nsh && { nsh }),
-    hint: hints.join("; "),
+    ...tauri,
+    hint: "Keep updates/keys/tauri.key out of Git. CI builds need its content as TAURI_SIGNING_PRIVATE_KEY; publishing needs the worker's ADMIN_KEY as OTA_ADMIN_KEY.",
   };
 }

@@ -24,7 +24,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'ui', name: 'UniKit UI', role: '공유 UI',
     tagline: '같은 컴포넌트 API와 테마 토큰으로 웹과 React Native 화면을 구성합니다.',
-    runtime: 'React 웹 · React Native · Tauri 웹뷰 · NSH', availability: 'React는 npm · NSH는 소스 빌드',
+    runtime: 'React 웹 · React Native · Tauri 웹뷰', availability: 'npm',
     repo: 'loopy-lim/unikit-ui', site: 'https://ui.ll3.kr', docs: PRODUCT_DOCS.ui,
     packages: [{ name: '@unikit-bridge/ui', url: npmUrl('@unikit-bridge/ui'), registry: 'npm' }],
     defaultPlatform: 'web',
@@ -71,7 +71,7 @@ export const SECTIONS = [
   { id: 'quickstart', href: '/#quickstart', label: '빠른 시작', keywords: ['quickstart', 'install', 'cli', '시작', 'starter', '확장', '플랫폼', '개발 흐름'] },
   { id: 'proof', href: '/#proof', label: '실행 사례', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷', '실행 화면'] },
   { id: 'projects', href: '/#projects', label: '개발 도구', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품', '비교', '데모', '코어'] },
-  { id: 'docs', href: '/docs', label: '개발 문서', keywords: ['docs', '문서', '사용법', 'starter', 'cli', 'nsh', 'ota', '문제 해결', 'API', '컴포넌트', '아키텍처', '서비스 실습'] },
+  { id: 'docs', href: '/docs', label: '개발 문서', keywords: ['docs', '문서', '사용법', 'starter', 'cli', 'ota', '문제 해결', 'API', '컴포넌트', '아키텍처', '서비스 실습'] },
   { id: 'setup', href: '/setup', label: '설치 가이드', keywords: ['setup', '도입', '플래너', 'install'] },
   { id: 'mcp', href: '/mcp', label: 'MCP 연결', keywords: ['agent', 'AI', 'claude', 'mcp'] },
 ] as const;
