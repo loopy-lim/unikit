@@ -1,7 +1,7 @@
 {
   "name": "create-unikit",
   "version": "0.1.0",
-  "description": "Create and extend UniKit application workspaces",
+  "description": "Create and extend UniKit workspaces and run React Native apps with a separately installed UniKit Engine.",
   "repository": { "type": "git", "url": "git+https://github.com/loopy-lim/unikit.git", "directory": "starter" },
   "publishConfig": { "access": "public" },
   "type": "module",
