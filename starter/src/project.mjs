@@ -34,7 +34,6 @@ export function validate(c) {
           "ui",
           "example",
           "shared",
-          "nshUi",
           "rustra",
           "scriptca",
           "features",
@@ -49,9 +48,9 @@ export function validate(c) {
   if (c.shared && c.rustra && c.platforms?.mobile && c.packageManager !== "bun")
     throw Error("Shared Expo + Rustra requires --package-manager bun for the generated JSI workspace");
   if (c.ota !== undefined) {
-    if (!c.platforms?.mobile && !c.platforms?.desktop && !c.platforms?.nsh)
+    if (!c.platforms?.mobile && !c.platforms?.desktop)
       throw Error(
-        "ota requires platforms.mobile (expo), platforms.desktop (tauri), or platforms.nsh (nsh)",
+        "ota requires platforms.mobile (expo) or platforms.desktop (tauri)",
       );
     if (
       typeof c.ota !== "object" ||
@@ -93,12 +92,10 @@ export function validate(c) {
           web: ["vite-react", "nextjs"],
           mobile: ["expo"],
           desktop: ["tauri"],
-          nsh: ["nsh"],
         }[k]?.includes?.(v),
     ) ||
     (c.shared && (!c.example || c.ui !== "unikit" || c.platforms.web !== "vite-react")) ||
-    (c.nshUi && !c.platforms.nsh) ||
-    ["shared", "nshUi", "rustra", "scriptca", "features"].some(
+    ["shared", "rustra", "scriptca", "features"].some(
       (k) => k in c && typeof c[k] !== "boolean",
     ) ||
     !c.platforms.web ||
@@ -122,7 +119,7 @@ export function validate(c) {
       c.toolchain !== "vite")
   )
     throw Error(
-      "Existing layouts support add mobile, nsh, ota, rustra and scriptca only",
+      "Existing layouts support add mobile, ota, rustra and scriptca only",
     );
   return c;
 }
@@ -199,7 +196,7 @@ export function files(c) {
         ? ".next/\nnext-env.d.ts\n*.tsbuildinfo\n"
         : ""),
     "README.md": `# ${c.name}\n\nRun \`${c.packageManager} install\`, then \`${c.packageManager} run dev\`. Run check, test and build before shipping. Commit the generated lockfile.${c.shared ? " See [shared app](packages/app-ui/README.md) for host adapters and native builds." : ""}${c.ota ? " Publish OTA updates with unikit ota; see updates/README.md." : ""}\n`,
-    "AGENTS.md": `# ${c.name}\n\napps/web owns DOM rendering, routing, providers and browser APIs. ${c.example ? "The Notes feature owns business rules; inject storage at the app boundary." : "Add shared logic only when a feature needs it."} Keep feature imports on public entry points. Never import an app from shared code.\n\nUse unikit g feature chat, then unikit g component message --feature chat. Keep JSX out of domain functions. ${c.ui === "unikit" ? "Use @unikit-bridge/ui directly for universal components." : c.ui === "registry" ? "Use unikit ui add button for owned component source." : "Use semantic DOM for web UI; no UI library selected."} Handle unavailable platform capabilities explicitly. ${c.platforms.mobile ? "apps/mobile owns Expo Router and React Native UI. " : ""}${c.platforms.desktop ? "apps/desktop owns the Tauri shell; it bundles the web UI locally. " : ""}${c.platforms.nsh ? "apps/nsh owns the NSH native TSX app (iOS, Android, macOS, Windows, Linux). " : ""}${c.rustra ? "Use native/rustra for the Rust core and official bridge codegen. " : ""}${c.scriptca ? "Use native/scriptca for bounded compiled compute only. " : ""}${c.ota ? "updates/ owns the Cloudflare Worker serving Expo Updates, Tauri releases, and NSH packages; publish with unikit ota publish and never commit updates/keys/*.key or updates/keys/*.secret. " : ""}Do not introduce native dependencies without an enabled integration or edit generated bindings. Starter-created source belongs to the developer.\n\nVerify with ${c.packageManager} run check, test and build at the root.\n`,
+    "AGENTS.md": `# ${c.name}\n\napps/web owns DOM rendering, routing, providers and browser APIs. ${c.example ? "The Notes feature owns business rules; inject storage at the app boundary." : "Add shared logic only when a feature needs it."} Keep feature imports on public entry points. Never import an app from shared code.\n\nUse unikit g feature chat, then unikit g component message --feature chat. Keep JSX out of domain functions. ${c.ui === "unikit" ? "Use @unikit-bridge/ui directly for universal components." : c.ui === "registry" ? "Use unikit ui add button for owned component source." : "Use semantic DOM for web UI; no UI library selected."} Handle unavailable platform capabilities explicitly. ${c.platforms.mobile ? "apps/mobile owns Expo Router and React Native UI. " : ""}${c.platforms.desktop ? "apps/desktop owns the Tauri shell; it bundles the web UI locally. " : ""}${c.rustra ? "Use native/rustra for the Rust core and official bridge codegen. " : ""}${c.scriptca ? "Use native/scriptca for bounded compiled compute only. " : ""}${c.ota ? "updates/ owns the Cloudflare Worker serving Expo Updates and Tauri releases; publish with unikit ota publish and never commit updates/keys/*.key or updates/keys/*.secret. " : ""}Do not introduce native dependencies without an enabled integration or edit generated bindings. Starter-created source belongs to the developer.\n\nVerify with ${c.packageManager} run check, test and build at the root.\n`,
     "unikit.config.json": json(c),
   };
 }
@@ -209,13 +206,12 @@ const symbol = (name) =>
     .map((x) => x[0].toUpperCase() + x.slice(1))
     .join("");
 export function platformComponent(c, kind, name, platform, feature) {
-  if (!["component", "screen"].includes(kind) || !["mobile", "nsh"].includes(platform) || !c.platforms[platform])
-    throw Error("Select an enabled mobile or nsh platform for a component or screen");
+  if (!["component", "screen"].includes(kind) || platform !== "mobile" || !c.platforms.mobile)
+    throw Error("--platform requires mobile and an enabled Expo app for a component or screen");
   const dir = kind === "screen" ? "screens" : "components";
   const scope = feature === undefined ? "" : `features/${slug(feature)}/`;
-  const path = `apps/${platform}/src/${scope}${dir}/${slug(name)}.tsx`;
-  const source = platform === "mobile" ? "react-native" : "nsh";
-  return { [path]: `import { Text, View } from '${source}';\n\nexport function ${symbol(name)}({ title }: { title: string }) {\n  return <View><Text>{title}</Text></View>;\n}\n` };
+  const path = `apps/mobile/src/${scope}${dir}/${slug(name)}.tsx`;
+  return { [path]: `import { Text, View } from 'react-native';\n\nexport function ${symbol(name)}({ title }: { title: string }) {\n  return <View><Text>{title}</Text></View>;\n}\n` };
 }
 export function generate(kind, name, feature) {
   slug(name);

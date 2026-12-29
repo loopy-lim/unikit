@@ -1,24 +1,17 @@
 /**
- * UniKit OTA worker — Expo Updates manifests, Tauri updater releases, and NSH
- * signed packages served from one R2 bucket. ADMIN_KEY is a Wrangler secret
+ * UniKit OTA worker — Expo Updates manifests and Tauri updater releases
+ * served from one R2 bucket. ADMIN_KEY is a Wrangler secret
  * used by scripts/publish.mjs; every other route is read-only.
  *
  *   GET  /expo/manifest                        expo-runtime-version, expo-platform, expo-channel-name headers
  *   GET  /expo/<runtime>/<platform>/<channel>/<updateId>/<file>
  *   GET  /tauri/latest.json
  *   GET  /tauri/<version>/<file>
- *   GET  /nsh/latest.json[.sig]                default production channel
- *   GET  /nsh/<channel>/latest.json[.sig]
- *   GET  /nsh/releases/<build>/<file>
  *   PUT  /_admin/expo/<runtime>/<platform>/<channel>/<updateId>/<file>
  *   POST /_admin/expo/<runtime>/<platform>/<channel>/activate   {"id":"<updateId>"}
  *   GET  /_admin/expo/<runtime>/<platform>/<channel>             {"current":"<updateId>","ids":["<updateId>"]}
  *   PUT  /_admin/tauri/<version>/<file>
  *   GET|PUT /_admin/tauri/latest.json
- *   PUT  /_admin/nsh/releases/<build>/<file>
- *   PUT  /_admin/nsh/<channel>/<build>/latest.json[.sig]
- *   POST /_admin/nsh/<channel>/activate                          {"id":"<build>"}
- *   GET  /_admin/nsh/<channel>                                   {"current":"<build>","ids":["<build>"]}
  *   POST /_admin/_multipart/<file-key>                          starts an R2 multipart upload, returns {"uploadId"}
  *   PUT  /_admin/_multipart/<file-key>?upload=<id>&part=<n>     uploads one part, returns {"etag"}
  *   POST /_admin/_multipart/<file-key>?upload=<id>               {"parts":[{"partNumber":1,"etag":"…"}]} completes it
@@ -28,7 +21,6 @@ const RUNTIME = /^[A-Za-z0-9._-]{1,128}$/;
 const CHANNEL = /^[A-Za-z0-9._-]{1,64}$/;
 const UPDATE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
-const BUILD = /^[1-9]\d{0,9}$/;
 const SEGMENT = /^[A-Za-z0-9._+-]{1,128}$/;
 const PLATFORMS = ["android", "ios"];
 const TYPES = {
@@ -56,7 +48,6 @@ const TYPES = {
   deb: "application/vnd.debian.binary-package",
   rpm: "application/x-rpm",
   zip: "application/zip",
-  nshpkg: "application/octet-stream",
   sig: "text/plain",
 };
 const IMMUTABLE = "public, max-age=31536000, immutable";
@@ -174,28 +165,6 @@ async function tauri(request, env, parts) {
   const object = await env.ARTIFACTS.get(`tauri/${version}/${segments(...rest)}`);
   return (await send(object, request.method, IMMUTABLE)) ?? fail(404, "Not found");
 }
-async function nsh(request, env, parts) {
-  if (parts.length === 1 && (parts[0] === "latest.json" || parts[0] === "latest.json.sig")) {
-    const object = await env.ARTIFACTS.get(`nsh/production/${parts[0]}`);
-    const type = parts[0].endsWith(".sig") ? "text/plain; charset=utf-8" : "application/json; charset=utf-8";
-    return (await send(object, request.method, "no-store", type)) ?? (parts[0] === "latest.json" ? empty() : fail(404, "Not found"));
-  }
-  if (
-    parts.length === 2 &&
-    CHANNEL.test(parts[0] ?? "") &&
-    parts[0] !== "releases" &&
-    (parts[1] === "latest.json" || parts[1] === "latest.json.sig")
-  ) {
-    const object = await env.ARTIFACTS.get(`nsh/${parts[0]}/${parts[1]}`);
-    const type = parts[1].endsWith(".sig") ? "text/plain; charset=utf-8" : "application/json; charset=utf-8";
-    return (await send(object, request.method, "no-store", type)) ?? (parts[1] === "latest.json" ? empty() : fail(404, "Not found"));
-  }
-  if (parts[0] === "releases" && BUILD.test(parts[1] ?? "") && parts.length >= 3) {
-    const object = await env.ARTIFACTS.get(`nsh/releases/${parts[1]}/${segments(...parts.slice(2))}`);
-    return (await send(object, request.method, IMMUTABLE)) ?? fail(404, "Not found");
-  }
-  return fail(404, "Not found");
-}
 async function expoAdmin(request, env, [runtime, platform, channel, id, ...rest]) {
   if (!RUNTIME.test(runtime ?? "") || !PLATFORMS.includes(platform) || !CHANNEL.test(channel ?? ""))
     return fail(404, "Not found");
@@ -247,82 +216,8 @@ async function tauriAdmin(request, env, parts) {
     return put(request, env, `tauri/${version}/${segments(...rest)}`);
   return fail(404, "Not found");
 }
-async function nshCurrentBuild(env, base) {
-  const manifest = await env.ARTIFACTS.get(`${base}/latest.json`);
-  if (!manifest) return null;
-  const parsed = await manifest.json();
-  const build = parsed?.package?.build;
-  return build !== undefined && build !== null ? String(build) : null;
-}
-async function nshAdmin(request, env, [first, second, ...rest]) {
-  if (first === "releases") {
-    if (request.method === "PUT" && BUILD.test(second ?? "") && rest.length)
-      return put(request, env, `nsh/releases/${second}/${segments(...rest)}`);
-    return fail(404, "Not found");
-  }
-  const channel = first;
-  if (!CHANNEL.test(channel ?? "") || channel === "releases")
-    return fail(404, "Not found");
-  const base = `nsh/${channel}`;
-  if (request.method === "GET" && second === undefined) {
-    const ids = (await updateIds(env, `${base}/`))
-      .filter((id) => BUILD.test(id))
-      .sort((a, b) => Number(a) - Number(b));
-    return json({ current: await nshCurrentBuild(env, base), ids });
-  }
-  if (request.method === "POST" && second === "activate" && !rest.length) {
-    const { id: target } = await request.json();
-    const build = target === undefined || target === null ? "" : String(target);
-    if (!BUILD.test(build)) return fail(400, "Invalid build number");
-    const manifest = await env.ARTIFACTS.get(`${base}/${build}/latest.json`);
-    const sig = await env.ARTIFACTS.get(`${base}/${build}/latest.json.sig`);
-    if (!manifest || !sig) return fail(404, `Unknown build ${build}`);
-    await env.ARTIFACTS.put(`${base}/latest.json`, manifest.body, {
-      httpMetadata: { contentType: "application/json; charset=utf-8" },
-    });
-    await env.ARTIFACTS.put(`${base}/latest.json.sig`, sig.body, {
-      httpMetadata: { contentType: "text/plain; charset=utf-8" },
-    });
-    return json({ active: build });
-  }
-  if (
-    request.method === "PUT" &&
-    BUILD.test(second ?? "") &&
-    rest.length === 1 &&
-    (rest[0] === "latest.json" || rest[0] === "latest.json.sig")
-  ) {
-    if (rest[0] === "latest.json") {
-      const text = await request.text();
-      let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        return fail(400, "Invalid latest.json");
-      }
-      if (
-        typeof parsed?.id !== "string" ||
-        !parsed.id ||
-        typeof parsed?.version !== "string" ||
-        !parsed.version ||
-        (parsed.package !== undefined &&
-          (typeof parsed.package !== "object" ||
-            parsed.package === null ||
-            String(parsed.package.build) !== second ||
-            typeof parsed.package.url !== "string" ||
-            typeof parsed.package.sha256 !== "string"))
-      )
-        return fail(400, "Expected signed NSH latest.json matching build");
-      await env.ARTIFACTS.put(`${base}/${second}/latest.json`, text, {
-        httpMetadata: { contentType: "application/json; charset=utf-8" },
-      });
-      return json({ key: `${base}/${second}/latest.json`, bytes: new TextEncoder().encode(text).length });
-    }
-    return put(request, env, `${base}/${second}/latest.json.sig`);
-  }
-  return fail(404, "Not found");
-}
 async function multipart(request, env, url, parts) {
-  if (!parts.length || parts.some((part) => !SEGMENT.test(part) || part === "." || part === ".."))
+  if (!["expo", "tauri"].includes(parts[0]) || parts.some((part) => !SEGMENT.test(part) || part === "." || part === ".."))
     return fail(404, "Not found");
   const object = parts.join("/");
   const uploadId = url.searchParams.get("upload");
@@ -363,7 +258,6 @@ async function admin(request, env, [kind, ...rest]) {
   if (kind === "_multipart") return multipart(request, env, new URL(request.url), rest);
   if (kind === "expo") return expoAdmin(request, env, rest);
   if (kind === "tauri") return tauriAdmin(request, env, rest);
-  if (kind === "nsh") return nshAdmin(request, env, rest);
   return fail(404, "Not found");
 }
 function split(pathname) {
@@ -388,7 +282,6 @@ export default {
         return json({ error: "Method not allowed" }, 405);
       if (head === "expo") return await expo(request, env, rest);
       if (head === "tauri") return await tauri(request, env, rest);
-      if (head === "nsh") return await nsh(request, env, rest);
       return json({ error: "Not found" }, 404);
     } catch (error) {
       return json({ error: error.message }, error.status ?? 500);

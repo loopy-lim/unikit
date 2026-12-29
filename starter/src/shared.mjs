@@ -228,5 +228,5 @@ export const verify = ${c.scriptca ? "check" : "isTauri() ? check : undefined"};
   files["apps/web/package.json"] = json(web);
   files["packages/app-ui/README.md"] = `# Shared Notes
 
-Web, Tauri and Expo mount NotesApp with their own CoreClient. The notes service uses browser storage or Expo SQLite, not cloud sync. NSH renders its own TSX over the same feature.\n${jsi ? "\nRun unikit codegen rustra before the Expo native build. Rebuild after schema changes. Expo Go cannot load the generated JSI adapter.\n" : ""}${desktop ? "\nRun unikit dev desktop and press Check core to exercise Rustra echo through Tauri IPC.\n" : ""}${c.scriptca ? "\nInstall Bun and Zig 0.13.0. Web dev/build compile Scriptcable first. Press Check core for the WASM addition result (42).\n" : ""}`;
+Web, Tauri and Expo mount NotesApp with their own CoreClient. The notes service uses browser storage or Expo SQLite, not cloud sync.\n${jsi ? "\nRun unikit codegen rustra before the Expo native build. Rebuild after schema changes. Expo Go cannot load the generated JSI adapter.\n" : ""}${desktop ? "\nRun unikit dev desktop and press Check core to exercise Rustra echo through Tauri IPC.\n" : ""}${c.scriptca ? "\nInstall Bun and Zig 0.13.0. Web dev/build compile Scriptcable first. Press Check core for the WASM addition result (42).\n" : ""}`;
 }

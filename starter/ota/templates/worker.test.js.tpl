@@ -97,6 +97,15 @@ const upload = async (e, updateId) => {
   return (await call(e, "POST", `${prefix.replace(`/${updateId}`, "")}/activate`, { headers: admin, body: JSON.stringify({ id: updateId }) })).status;
 };
 
+test("unknown update targets cannot read or publish releases", async () => {
+  const e = env();
+  assert.equal((await call(e, "GET", "/other/latest.json")).status, 404);
+  assert.equal((await put(e, "/_admin/other/latest.json", "{}")).status, 404);
+  assert.equal((await call(e, "POST", "/_admin/_multipart/other/1/file", { headers: admin })).status, 404);
+  assert.equal(e.ARTIFACTS.objects.size, 0);
+  assert.equal(e.ARTIFACTS.pending.size, 0);
+});
+
 test("admin routes need the ADMIN_KEY secret", async () => {
   const e = env();
   assert.equal((await call(e, "PUT", "/_admin/tauri/latest.json", { body: "{}" })).status, 401);
@@ -202,69 +211,4 @@ test("files above the request cap are uploaded as R2 multipart parts", async () 
   assert.equal((await call(e, "POST", "/_admin/_multipart/tauri/2.0.0/app", { headers: { ...admin, "content-type": "application/octet-stream" } })).status, 200);
   assert.equal(e.ARTIFACTS.pending.size, 1);
   assert.equal((await call(e, "DELETE", "/_admin/_multipart/tauri/2.0.0/app?upload=missing", { headers: admin })).status, 500);
-});
-
-test("nsh latest.json, signature, packages, channels and rollback are served read-only", async () => {
-  const e = env();
-  assert.equal((await call(e, "GET", "/nsh/latest.json")).status, 204);
-  assert.equal((await call(e, "GET", "/nsh/latest.json.sig")).status, 404);
-  assert.equal((await call(e, "GET", "/nsh/staging/latest.json")).status, 204);
-  assert.deepEqual(await (await call(e, "GET", "/_admin/nsh/production", { headers: admin })).json(), { current: null, ids: [] });
-  const uploadNsh = async (channel, build) => {
-    const pkg = `app.unikit.demo-${build}.nshpkg`;
-    const body = JSON.stringify({
-      id: "app.unikit.demo",
-      version: `0.1.${build}`,
-      platforms: {},
-      package: {
-        version: `0.1.${build}`,
-        build,
-        url: `${origin}/nsh/releases/${build}/${pkg}`,
-        sha256: "a".repeat(64),
-        size: 12,
-      },
-    });
-    assert.equal((await put(e, `/_admin/nsh/releases/${build}/${pkg}`, `pkg-${build}`, "application/octet-stream")).status, 200);
-    assert.equal((await put(e, `/_admin/nsh/${channel}/${build}/latest.json`, body, "application/json; charset=utf-8")).status, 200);
-    assert.equal((await put(e, `/_admin/nsh/${channel}/${build}/latest.json.sig`, `sig-${build}`, "text/plain; charset=utf-8")).status, 200);
-    return { pkg, body };
-  };
-  const b1 = await uploadNsh("production", 1);
-  const b2 = await uploadNsh("production", 2);
-  assert.equal((await put(e, "/_admin/nsh/production/3/latest.json", JSON.stringify({ id: "app.unikit.demo", version: "0.1.3", package: { build: 99, url: "x", sha256: "y" } }), "application/json")).status, 400);
-  const activate = (channel, build) =>
-    call(e, "POST", `/_admin/nsh/${channel}/activate`, {
-      headers: { ...admin, "content-type": "application/json" },
-      body: JSON.stringify({ id: build }),
-    });
-  assert.deepEqual(await (await activate("production", "2")).json(), { active: "2" });
-  assert.deepEqual(await (await call(e, "GET", "/_admin/nsh/production", { headers: admin })).json(), { current: "2", ids: ["1", "2"] });
-  const latest = await call(e, "GET", "/nsh/latest.json");
-  assert.equal(latest.status, 200);
-  assert.equal(latest.headers.get("cache-control"), "no-store");
-  assert.equal(await latest.text(), b2.body);
-  const sig = await call(e, "GET", "/nsh/latest.json.sig");
-  assert.equal(sig.status, 200);
-  assert.equal(sig.headers.get("cache-control"), "no-store");
-  assert.equal(await sig.text(), "sig-2");
-  const pkg = await call(e, "GET", `/nsh/releases/2/${b2.pkg}`);
-  assert.equal(pkg.status, 200);
-  assert.equal(await pkg.text(), "pkg-2");
-  assert.equal(pkg.headers.get("cache-control"), "public, max-age=31536000, immutable");
-  assert.deepEqual(await (await activate("production", "1")).json(), { active: "1" });
-  assert.equal(await (await call(e, "GET", "/nsh/latest.json")).text(), b1.body);
-  assert.equal(await (await call(e, "GET", "/nsh/latest.json.sig")).text(), "sig-1");
-  await uploadNsh("staging", 3);
-  assert.deepEqual(await (await activate("staging", "3")).json(), { active: "3" });
-  assert.equal(await (await call(e, "GET", "/nsh/staging/latest.json.sig")).text(), "sig-3");
-  assert.equal((await activate("production", "bad")).status, 400);
-  assert.equal((await activate("production", "99")).status, 404);
-  for (const path of [
-    "/nsh/releases/2/..%2Flatest.json",
-    "/nsh/releases/0/app.nshpkg",
-    "/nsh/releases/latest.json",
-    "/nsh/production/2/latest.json",
-  ])
-    assert.equal((await call(e, "GET", path)).status, 404, path);
-  assert.equal((await call(e, "POST", "/nsh/latest.json")).status, 405);
 });

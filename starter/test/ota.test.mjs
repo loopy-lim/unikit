@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -193,6 +194,16 @@ test("ota adds the Expo, Tauri, web and worker pieces only when enabled", () => 
     otaFiles(ota({ ...both, name: "my-app" }))["updates/wrangler.toml"],
     /name = "my-app-updates"/,
   );
+});
+
+test("Expo-only projects cannot create desktop signing keys", (t) => {
+  const dir = temp(t);
+  call(dir, ["new", "notes", "--mobile", "expo", "--ota-url", origin, "--skip-install", "--skip-git"]);
+  const app = resolve(dir, "notes");
+  for (const args of [[], ["tauri"]]) {
+    assert.match(call(app, ["ota", "keys", ...args], false).error, /requires add desktop/);
+  }
+  assert.equal(existsSync(resolve(app, "updates/keys")), false);
 });
 
 test("generated worker routes manifests, releases and admin uploads", (t) => {
@@ -412,36 +423,7 @@ test("publish script builds protocol manifests and release maps without network"
   );
   assert.equal(script.contentType("a.tar.gz"), "application/gzip");
   assert.equal(script.contentType("x.hbc"), "application/javascript");
-  assert.equal(script.contentType("app.nshpkg"), "application/octet-stream");
   assert.equal(script.contentType("weird.unknown"), "application/octet-stream");
-
-  const nshStage = join(root, "nsh-stage");
-  mkdirSync(nshStage, { recursive: true });
-  writeFileSync(join(nshStage, "app.unikit.notes-2.nshpkg"), "nsh-pkg-bytes");
-  writeFileSync(
-    join(nshStage, "latest.json"),
-    JSON.stringify({
-      id: "app.unikit.notes",
-      version: "0.1.1",
-      platforms: {},
-      package: {
-        version: "0.1.1",
-        build: 2,
-        url: `${origin}/nsh/releases/2/app.unikit.notes-2.nshpkg`,
-        sha256: "a".repeat(64),
-        size: 13,
-      },
-    }),
-  );
-  writeFileSync(join(nshStage, "latest.json.sig"), "ed25519-sig\n");
-  const nshRel = script.nshRelease({ dir: nshStage, channel: "production", origin });
-  assert.equal(nshRel.build, "2");
-  assert.equal(nshRel.version, "0.1.1");
-  assert.equal(nshRel.packageFile.key, "nsh/releases/2/app.unikit.notes-2.nshpkg");
-  assert.throws(
-    () => script.nshRelease({ dir: nshStage, origin: "https://other.example.com" }),
-    /package\.url must start with/,
-  );
 });
 
 test("add ota composes with edited JSON, guards its flags and reports the placeholder key", (t) => {
@@ -639,50 +621,6 @@ test("add ota refuses a user-edited JSON leaf it also changes", (t) => {
   assert.equal(expo.updates.requestHeaders["expo-channel-name"], "staging");
 });
 
-test("nsh platform composes with web, notes example, existing layouts and ota", (t) => {
-  const nshOnly = { ...base, platforms: { ...base.platforms, nsh: "nsh" } };
-  assert.equal(validate(ota(nshOnly)).ota.url, origin);
-  assert.equal(
-    validate(ota({ ...nshOnly, layout: "existing" })).platforms.nsh,
-    "nsh",
-  );
-  const plain = files(nshOnly);
-  const enabled = files(ota(nshOnly));
-  const withNotes = files(ota({ ...nshOnly, example: true }));
-  assert.ok(plain["apps/nsh/nsh.json"]);
-  assert.ok(plain["apps/nsh/App.tsx"]);
-  assert.equal(plain["apps/nsh/updater.ts"], undefined);
-  assert.equal(JSON.parse(plain["apps/nsh/nsh.json"]).updater, undefined);
-  assert.ok(enabled["apps/nsh/updater.ts"]);
-  const nshJson = JSON.parse(enabled["apps/nsh/nsh.json"]);
-  assert.equal(nshJson.updater.url, `${origin}/nsh/latest.json`);
-  assert.equal(nshJson.updater.publicKey, PLACEHOLDER_PUBKEY);
-  assert.deepEqual(nshJson.updater.packages.roots, [PLACEHOLDER_PUBKEY]);
-  assert.match(enabled["updates/.gitignore"], /keys\/\*\.secret/);
-  assert.match(enabled["AGENTS.md"], /apps\/nsh owns the NSH native TSX app/);
-  assert.equal(
-    JSON.parse(withNotes["apps/nsh/package.json"]).dependencies["@starter/features"],
-    "0.0.0",
-  );
-  assert.match(withNotes["apps/nsh/App.tsx"], /@starter\/features\/notes/);
-
-  const dir = temp(t);
-  call(dir, ["new", "notes", "--nsh", "--ota-url", origin, "--skip-install", "--skip-git"]);
-  const app = resolve(dir, "notes");
-  const doctor = JSON.parse(
-    spawnSync(process.execPath, [cli, "doctor", "--json"], {
-      cwd: app,
-      encoding: "utf8",
-    }).stdout,
-  );
-  assert.equal(doctor.ok, false);
-  assert.match(doctor.issues[0], /apps\/nsh\/nsh\.json: updater public key/);
-  assert.match(
-    call(app, ["ota", "keys", "tauri"], false).error,
-    /requires add desktop/,
-  );
-});
-
 const HARNESS = `
 import { createServer } from "node:http";
 const worker = (await import(process.argv[2] + "/updates/src/index.js")).default;
@@ -837,117 +775,5 @@ test(
       `${process.platform === "linux" ? "linux" : process.platform === "darwin" ? "darwin" : "windows"}-x86_64`
     ];
     assert.equal((await get(platform.url.replace(origin, worker))).status, 200);
-  },
-);
-
-test(
-  "live: unikit ota keys, publish, verify and rollback work with a real nsh CLI",
-  {
-    skip:
-      process.env.UNIKIT_OTA_NSH !== "1" &&
-      "set UNIKIT_OTA_NSH=1 (and NSH_BIN if nsh is not on PATH)",
-  },
-  async (t) => {
-    const dir = temp(t);
-    call(dir, [
-      "new",
-      "notes",
-      "--nsh",
-      "--example",
-      "--ota-url",
-      origin,
-      "--skip-install",
-      "--skip-git",
-    ]);
-    const app = resolve(dir, "notes");
-    const nshBin = process.env.NSH_BIN || "nsh";
-    const built = spawnSync(nshBin, ["build", "--release", "."], {
-      cwd: resolve(app, "apps/nsh"),
-      encoding: "utf8",
-    });
-    assert.equal(built.status, 0, built.stdout + built.stderr);
-
-    const { worker, close } = await serve(app);
-    t.after(close);
-    useLocalWorker(t, worker);
-
-    const keys = call(app, ["ota", "keys", "nsh"]);
-    assert.deepEqual(keys.files, ["apps/nsh/nsh.json"]);
-    assert.equal(keys.nsh.cert, "updates/keys/nsh-release.cert");
-    const doctor = spawnSync(process.execPath, [cli, "doctor", "--json"], {
-      cwd: app,
-      encoding: "utf8",
-    });
-    assert.equal(doctor.status, 0, doctor.stdout);
-
-    const dry = call(app, [
-      "ota",
-      "publish",
-      "nsh",
-      "--build",
-      "2",
-      "--version",
-      "0.1.1",
-      "--dry-run",
-    ]);
-    assert.equal(dry.dryRun, true);
-    assert.equal(dry.build, "2");
-
-    const r2 = call(app, [
-      "ota",
-      "publish",
-      "nsh",
-      "--build",
-      "2",
-      "--version",
-      "0.1.1",
-      "--notes",
-      "Release 2",
-    ]);
-    assert.equal(r2.active, true);
-    assert.equal(r2.build, "2");
-
-    const latestRes = await get(`${worker}/nsh/latest.json`);
-    assert.equal(latestRes.status, 200);
-    const latestJson = await latestRes.json();
-    assert.equal(latestJson.package.build, 2);
-    const sigRes = await get(`${worker}/nsh/latest.json.sig`);
-    assert.equal(sigRes.status, 200);
-    assert.ok((await sigRes.text()).trim().length > 20);
-    const pkgRes = await get(latestJson.package.url.replace(origin, worker));
-    assert.equal(pkgRes.status, 200);
-    const pkgBytes = Buffer.from(await pkgRes.arrayBuffer());
-    assert.equal(
-      createHash("sha256").update(pkgBytes).digest("hex"),
-      latestJson.package.sha256,
-    );
-    const downloaded = resolve(dir, "downloaded.nshpkg");
-    writeFileSync(downloaded, pkgBytes);
-    const verified = spawnSync(
-      nshBin,
-      ["verify", "--root", resolve(app, "updates/keys/nsh-root.pub"), downloaded],
-      { cwd: app, encoding: "utf8" },
-    );
-    assert.equal(verified.status, 0, verified.stdout + verified.stderr);
-
-    const r3 = call(app, [
-      "ota",
-      "publish",
-      "nsh",
-      "--build",
-      "3",
-      "--version",
-      "0.1.2",
-    ]);
-    assert.equal(r3.active, true);
-    assert.deepEqual(call(app, ["ota", "list", "nsh"]), {
-      current: "3",
-      ids: ["2", "3"],
-    });
-    assert.deepEqual(call(app, ["ota", "activate", "nsh", "--id", "2"]), {
-      active: "2",
-    });
-    const rolled = await (await get(`${worker}/nsh/latest.json`)).json();
-    assert.equal(rolled.package.build, 2);
   },
 );
