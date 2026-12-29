@@ -98,7 +98,6 @@ function catalogLine(item: CatalogItem): string {
 
 const server = new McpServer({ name: "unikit-bridge", version: SERVER_VERSION });
 
-// --- search_items ------------------------------------------------------------
 server.tool(
   "search_items",
   `UniKit UI 레지스트리에서 컴포넌트·블록·테마 항목을 검색합니다(웹+React Native 단일 소스, 전체 ${catalogItems.length}종). 빈 쿼리면 전체 목록을 돌려줍니다.`,
@@ -122,7 +121,6 @@ server.tool(
   },
 );
 
-// --- view_item ---------------------------------------------------------------
 server.tool(
   "view_item",
   "레지스트리 아이템 하나의 전문을 돌려줍니다 — 메타데이터(의존성·파일 대상 경로), docs/components.md에서 뽑은 그 컴포넌트의 사용법(props·예시), 소스 전문(files[].content), theme 아이템의 cssVars·style 아이템의 CSS까지 포함.",
@@ -207,7 +205,6 @@ server.tool(
   },
 );
 
-// --- get_install_command -----------------------------------------------------
 server.tool(
   "get_install_command",
   "아이템 설치 명령을 생성합니다 — npm 모드(패키지 의존성 설치)와 소스 복사 모드(shadcn CLI로 프로젝트에 복사) 두 가지를 모두 돌려줍니다.",
@@ -258,7 +255,6 @@ server.tool(
   },
 );
 
-// --- plan_setup ----------------------------------------------------------------
 server.tool(
   "plan_setup",
   "UniKit 제품별 설치 절차를 안내합니다. 제품과 플랫폼에 따라 설치 명령, 소스 예제, 수동 연결 가이드 또는 지원하지 않는 조합을 구분합니다.",
@@ -273,7 +269,6 @@ server.tool(
   },
 );
 
-// --- get_docs ----------------------------------------------------------------
 server.tool(
   "get_docs",
   "제품 문서(llms.txt)를 돌려줍니다. product를 생략하면 unikit-bridge 제품군 개요를, \"unikit-ui\"·\"rustra\"·\"scriptca\"를 지정하면 각 제품 전문(사용 규칙·아키텍처·주의점)을 돌려줍니다. 해당 제품 코드를 작성·수정하기 전에 읽으세요.",
