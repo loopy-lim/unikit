@@ -1,6 +1,6 @@
 # 공유 메모 앱: 한 화면과 호스트별 코어
 
-`--shared`는 이 저장소의 Starter에서 제공하는 Vite Notes 구성이다. npm `create-unikit@0.1.0`에는 없다. Node 22.18+, 24.11+ 또는 26+, Bun이 필요하다. 아래 명령은 저장소 루트에서 시작한다.
+`--shared`는 `create-unikit` 0.2.0부터 제공하는 Vite Notes 구성이다. Node 22.18+, 24.11+ 또는 26+, Bun이 필요하다. 아래 명령은 저장소 루트에서 시작한다.
 
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"

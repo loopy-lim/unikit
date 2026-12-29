@@ -29,7 +29,7 @@ For other stdio clients, set the command to `npx` and the arguments to `["-y", "
 
 `plan_setup` accepts `web`, `server`, `native`, `tauri` or `expo-tauri`. Choose `existing` or `new` for `projectMode`. The `products` array accepts `ui`, `rustra` and `scriptca`. For an older server, check the [portal recipes](https://unikit.ll3.kr/llms.txt) if an option is missing.
 
-**Running React Native on desktop?** [UniKit Engine](../../starter/docs/cli.md#react-native-앱을-unikit-engine으로-실행하기) runs through the Starter CLI. It is not a `plan_setup` product or an MCP execution tool. The Rust pair example below uses Tauri, not Engine.
+**Running React Native on desktop?** [UniKit Engine](https://unikit.ll3.kr/docs?topic=engine) runs through the Starter CLI. It is not a `plan_setup` product or an MCP execution tool. The Rust pair example below uses Tauri, not Engine.
 
 ## Optional local tools
 
@@ -38,7 +38,7 @@ For other stdio clients, set the command to `npx` and the arguments to `["-y", "
 | `--starter-root /absolute/path` | `starter_new`, `starter_add` | Writes project files only after preview and approval |
 | `--rust-pair emulator-5554` | `run_rust_pair` | Downloads and builds a sample, installs an APK and opens a desktop window on `start` |
 
-Use the local build for the current Starter options and Rust runner. The npm `0.3.0` release does not include all of them. Run these commands once at the `unikit` repository root. The bundle includes the matching Starter CLI and templates in `dist/starter`.
+Version 0.4.0 includes the Rust runner and the matching Starter CLI and templates. For example, run `npx -y @unikit-bridge/mcp@0.4.0 --starter-root /absolute/path` to enable the Starter tools. To use the local build in the examples below, run these commands once at the `unikit` repository root:
 
 ```sh
 bun install --frozen-lockfile

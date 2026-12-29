@@ -21,7 +21,7 @@
 
 ## Starter로 메모 앱 만들기
 
-Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. 아래 예제는 `--shared`와 `engine`을 지원하는 **저장소의 CLI**를 사용합니다. npm의 `create-unikit@0.1.0`에는 두 기능이 없습니다.
+Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. `--shared`와 `engine`은 `create-unikit` 0.2.0부터 지원합니다. 아래 예제는 **저장소의 CLI**를 사용합니다. [npm으로 바로 시작하기](starter/README.md#run-shared-notes)도 가능합니다.
 
 ```sh
 git clone https://github.com/loopy-lim/unikit.git

@@ -13,11 +13,13 @@ Build a React workspace with `create-unikit`. Use `unikit` to add platforms, gen
 | Existing npm or Bun Vite React app | `unikit init --dry-run --json` | Preview the workspace changes without moving the app |
 | Existing React Native app | `unikit engine doctor` | Check the app and the separately installed desktop runtime |
 
-> **Checkout required:** `create-unikit@0.1.0` on npm does not include `--shared` or `engine`. The examples below use the CLI in this repository. It needs Node.js `^22.18 || ^24.11 || >=26` and no build step.
+> `--shared` and `engine` require `create-unikit` 0.2.0 or later. Use Node.js `^22.18 || ^24.11 || >=26`. The CLI needs no build step.
 
 ## Run shared Notes
 
-Start in the `unikit` repository root with Bun installed. Keep the same shell so `CLI` still points to the Starter executable after you change directories.
+With Bun installed, run `npx create-unikit@0.2.0 notes --shared --package-manager bun --no-interactive --skip-git`. Then run `cd notes` and `npx --package=create-unikit@0.2.0 unikit dev`.
+
+Alternatively, run the following from the `unikit` repository root. Keep the same shell so `CLI` still points to the Starter executable after you change directories.
 
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"
