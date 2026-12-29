@@ -1,4 +1,4 @@
-export const PLATFORMS = ['web', 'server', 'native', 'tauri', 'expo-tauri', 'nsh'] as const;
+export const PLATFORMS = ['web', 'server', 'native', 'tauri', 'expo-tauri'] as const;
 export const ALL_PRODUCTS = ['ui', 'rustra', 'scriptca'] as const;
 export const PROJECT_MODES = ['existing', 'new'] as const;
 
@@ -11,7 +11,6 @@ export const PLATFORM_LABELS: Record<PlatformId, string> = {
   server: '서버 (Node.js · Bun)',
   native: '모바일 (Expo · React Native)',
   tauri: '데스크톱 (Tauri)',
-  nsh: 'NSH (Native Shell)',
   'expo-tauri': 'Expo + Tauri 함께 실행',
 };
 
@@ -27,9 +26,9 @@ export const PROJECT_MODE_LABELS: Record<ProjectMode, string> = {
 };
 
 export const PRODUCT_DOCS: Record<ProductId, string> = {
-  ui: 'https://ui.ll3.kr/#install',
-  rustra: 'https://rustra.ll3.kr/#install',
-  scriptca: 'https://scriptca.ll3.kr/#usage',
+  ui: 'https://ui.ll3.kr/docs',
+  rustra: 'https://rustra.ll3.kr/docs/README',
+  scriptca: 'https://scriptca.ll3.kr/docs?topic=quickstart',
 };
 
 const RUSTRA_SOURCE = 'https://github.com/loopy-lim/unikit-bridge';
@@ -137,7 +136,7 @@ function pairedRecipe(product: ProductId, mode: ProjectMode): Recipe {
   };
 }
 
-const rustraAvailability = text('npm `@unikit-bridge/rustra@0.15.0`과 crates.io `unikit-bridge@0.13.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.');
+const rustraAvailability = text('npm `@unikit-bridge/rustra@0.17.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.');
 
 export function recommendedProduct(platform: PlatformId): ProductId {
   return platform === 'server' ? 'rustra' : 'ui';
@@ -145,23 +144,6 @@ export function recommendedProduct(platform: PlatformId): ProductId {
 
 export function getRecipe(platform: PlatformId, product: ProductId, mode: ProjectMode): Recipe {
   if (platform === 'expo-tauri') return pairedRecipe(product, mode);
-  if (platform === 'nsh') {
-    if (product !== 'ui') return {
-      status: 'unavailable', title: `${PRODUCT_LABELS[product]} — NSH 어댑터 미지원`,
-      summary: 'NSH는 React Native나 브라우저가 아닙니다. 기존 JSI·WASM 예제를 그대로 사용할 수 없습니다.',
-      blocks: [link('NSH 가이드', 'https://nsh.dev/')],
-    };
-    return {
-      status: 'source', title: 'NSH 네이티브 화면에 UniKit 테마와 버튼 연결',
-      summary: 'React 없이 NSH 0.8.1에서 실행합니다. npm UI 0.7.2에는 /nsh가 없어 해당 진입점이 있는 소스 빌드가 필요합니다.',
-      blocks: [
-        ...(mode === 'new' ? [code('unikit-ui 저장소 루트 · 설정 화면과 카탈로그 실행', 'bun install --frozen-lockfile\ncd experiments/nsh-settings\nnsh run .')] : [text('NSH 앱에 /nsh 진입점이 포함된 UI 패키지를 설치하세요. Starter에서는 vendor/unikit-ui.tgz를 준비한 뒤 로컬 CLI로 add nsh-ui를 실행합니다.')]),
-        text('`@unikit-bridge/ui/nsh`에서 `applyTheme`과 `Button`을 가져옵니다. `mount` 전에 `applyTheme()`을 호출하고 버튼에는 `title`과 `onPress`를 전달합니다.'),
-        text('카탈로그의 62종은 동작 예시입니다. React 컴포넌트 전체를 내보내는 패키지가 아닙니다.'),
-        link('NSH 설정·카탈로그·A2UI 예제', 'https://github.com/loopy-lim/unikit-ui/tree/main/experiments/nsh-settings'),
-      ],
-    };
-  }
   if ((platform === 'web' && product === 'rustra') || (platform === 'server' && product === 'ui')) {
     const isRustra = product === 'rustra';
     return {
@@ -203,7 +185,7 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
         blocks: [
           rustraAvailability,
           text('준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.'),
-          code('작업 디렉터리 · Node 프로젝트 생성 및 실행', 'bunx --bun @unikit-bridge/rustra@0.15.0 init my-core --host node --setup'),
+          code('작업 디렉터리 · Node 프로젝트 생성 및 실행', 'bunx --bun @unikit-bridge/rustra@0.17.0 init my-core --host node --setup'),
           text('터미널에서 `hello from TypeScript`를 확인합니다.'),
           link('rustra 시작 가이드', PRODUCT_DOCS.rustra),
         ],
@@ -218,10 +200,10 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
         rustraAvailability,
         ...(mode === 'new' ? [text('제품 저장소의 예제로 연결 구조를 먼저 확인합니다.'), link('호스트 예제', `${RUSTRA_SOURCE}/tree/main/examples/${platform === 'tauri' ? 'tauri-calculator' : 'react-native-calculator'}`)] : []),
         text(platform === 'tauri'
-          ? '`unikit-bridge` 0.13.0의 tauri 기능은 Tauri 2.11.6을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.'
+          ? '`unikit-bridge` 0.13.1의 tauri 기능은 Tauri 2.12.7을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.'
           : platform === 'native'
             ? 'iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니다. 생성된 클라이언트를 연결한 뒤 개발 빌드에서 실제 Rust 호출을 확인합니다.'
-            : 'Cargo에 `unikit-bridge = "0.13.0"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.'),
+            : 'Cargo에 `unikit-bridge = "0.13.1"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.'),
         link('호스트 연결 가이드', platform === 'server' ? `${RUSTRA_DOCS}/getting-started.md` : `${RUSTRA_DOCS}/extending/${integration}.md`),
       ],
     };
@@ -272,6 +254,8 @@ export function renderLlmsTxt(): string {
     '# UniKit', '',
     '> 웹과 React Native에서 UI를 공유하고, Rust나 TypeScript로 작성한 코어를 앱에 연결하는 도구 모음입니다.', '',
     '아래 레시피 중 앱에 맞는 플랫폼과 프로젝트 상태를 고르세요. 지원하지 않는 조합, npm 미게시 패키지, 추가 소스 빌드가 필요한 경로는 본문에 표시합니다.', '',
+    '## 기존 React Native 앱을 데스크톱에서 열기', '',
+    '[UniKit Engine](https://unikit.ll3.kr/engine)은 macOS와 Linux에서 웹뷰 없이 bare React Native 앱을 실행합니다. npm에 공개되기 전이므로 [Engine 문서](https://unikit.ll3.kr/docs?topic=engine)에 따라 로컬 패키지 또는 소스 빌드를 준비하세요. Tauri용 웹 앱과 별개이며 MCP의 `plan_setup`이나 실행 도구가 Engine을 설치하거나 실행하지 않습니다.', '',
     '## MCP에 플랜 요청하기', '',
     '```sh', 'claude mcp add unikit-bridge -- npx -y @unikit-bridge/mcp', '```', '',
     '`projectMode`를 지원하는 MCP 서버에서는 `plan_setup({platform:"web", products:["ui"], projectMode:"existing"})`을 호출하세요. 해당 인자가 없으면 아래 레시피를 기준으로 요청하세요. 기본 MCP 서버는 플랜만 반환합니다. 별도로 켠 실행 모드의 `run_rust_pair`만 Rust 계산기 예제를 빌드하고 실행합니다.',

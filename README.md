@@ -1,54 +1,85 @@
-# UniKit — Starter · 포털 · MCP
+<p align="center">
+  <a href="https://unikit.ll3.kr"><img src=".github/unikit.svg" alt="UniKit — React across screens" width="100%"></a>
+</p>
 
-[한국어 개발 문서](starter/docs/README.md) · [CLI 사용법](starter/docs/cli.md) · [플랫폼별 실행](starter/docs/platforms.md) · [문제 해결](starter/docs/troubleshooting.md)
+<p align="center">
+  <a href="https://unikit.ll3.kr/#demo">화면 데모</a> ·
+  <a href="https://unikit.ll3.kr/engine">UniKit Engine</a> ·
+  <a href="https://unikit.ll3.kr/docs">개발 문서</a> ·
+  <a href="https://unikit.ll3.kr/setup">설치 가이드</a> ·
+  <a href="https://unikit.ll3.kr/mcp">MCP 연결</a>
+</p>
 
-포털의 `/docs`도 `starter/docs/`의 같은 Markdown 파일을 읽습니다. `bun run dev`로 포털을 실행한 뒤 **개발 문서**를 열어 보세요.
+**React 웹 앱을 확장하거나, 기존 React Native 앱을 데스크톱에서 실행하세요.** 어떤 코드를 갖고 있는지에 따라 시작점이 다릅니다.
 
-## 앱부터 실행하기
+| 지금 가진 것 | 하고 싶은 일 | 시작점 |
+| --- | --- | --- |
+| 새 프로젝트 | 웹에서 시작해 Expo와 Tauri로 확장하기 | [UniKit Starter](#starter로-메모-앱-만들기) |
+| 기존 Vite React 앱 | 웹 코드를 옮기지 않고 Expo 추가하기 | [Starter로 기존 앱 확장](starter/docs/cli.md#기존-앱을-보존하며-확장하기) |
+| 기존 React Native 앱 | 웹뷰 없이 macOS와 Linux에서 실행하기 | [UniKit Engine](#engine으로-react-native-앱-실행하기) |
+| 코딩 에이전트 | 컴포넌트 소스 조회, 설치 방법 확인, 프로젝트 생성 미리보기 | [UniKit MCP](packages/mcp/README.md) |
 
-웹과 Expo, Tauri에서 같은 메모 화면을 실행하고, NSH에서는 같은 메모 로직을 네이티브 TSX로 렌더링한다. 데이터는 각 앱에 저장한다. 아래 명령은 이 저장소 루트에서 실행하며 아직 npm에 게시하지 않은 옵션을 사용한다.
+## Starter로 메모 앱 만들기
+
+Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. 아래 예제는 `--shared`와 `engine`을 지원하는 **저장소의 CLI**를 사용합니다. npm의 `create-unikit@0.1.0`에는 두 기능이 없습니다.
 
 ```sh
+git clone https://github.com/loopy-lim/unikit.git
+cd unikit
 CLI="$PWD/starter/bin/starter.mjs"
 node "$CLI" new notes --shared --package-manager bun --no-interactive --skip-git
 cd notes
 node "$CLI" dev
 ```
 
-| 하고 싶은 일 | 문서 |
-| --- | --- |
-| 실제 API 서버와 SQLite를 연결한 웹 서비스 만들기 | [요청 접수 실습](starter/docs/service.md) |
-| 화면과 저장소의 관계, 컴포넌트별 속성과 이벤트 | [아키텍처](starter/docs/architecture.md) · [UI API](starter/docs/api.md) |
-| 모바일·데스크톱 추가, 같은 Rust 호출, WASM과 NSH UI 연결 | [공유 메모 앱 실습](starter/docs/shared.md) |
-| 새 프로젝트 생성·기존 Vite 앱 도입·코드 생성 | [Starter CLI](starter/README.md) |
-| 지원 범위와 실제 실행 결과 확인 | [호환성](starter/docs/compatibility.md) · [설계 결정](starter/docs/decisions.md) |
-| 외부 패키지와 독립 코어 선택 | [버전 조사](starter/docs/upstreams.md) · [네이티브 코어](starter/docs/native.md) |
-| UI 소스 복사 및 OTA 운영 | [레지스트리](starter/docs/registry.md) · [업데이트](starter/docs/ota.md) |
-| 에이전트 연결·설치 가이드 | [MCP](packages/mcp/README.md) · [플랫폼별 레시피](public/llms.txt) |
+터미널에 나온 주소에서 메모를 추가하고 새로고침해 보세요. `packages/app-ui/index.jsx`에서 `Notes` 제목을 바꾸면 웹, Expo, Tauri가 모두 같은 변경을 읽습니다. **메모는 앱마다 따로 저장됩니다.**
 
-## unikit.ll3.kr — 제품 포털
+[플랫폼별 준비물](starter/docs/platforms.md)을 확인한 뒤 `Ctrl+C`로 웹 서버를 종료하세요. 같은 터미널의 `notes` 폴더에서 원하는 대상만 추가합니다.
 
-홈(`/`)은 React 웹 앱에 Expo와 Tauri를 추가하는 과정을 소개한다. `/#demo`에서 제목과 색상을 바꾸면 세 브라우저 미리보기에 함께 반영된다. `/#quickstart`에서 메모 앱을 만들고 같은 프로젝트에 모바일과 데스크톱을 추가한다. `/#proof`는 별도 Markdown 편집기의 실제 실행 화면을 보여준다. `/#projects`에서 기존 앱에 추가할 도구를 비교한다. 설치 가이드(`/setup`)는 제품·실행 환경·프로젝트 상태를, MCP 연결(`/mcp`)은 클라이언트를 URL에 보존한다. 예전 `/#setup`, `/#mcp` 링크도 새 페이지로 연결된다.
+| 대상 | 추가 | 실행 | 공유하는 코드 |
+| --- | --- | --- | --- |
+| Expo | `node "$CLI" add mobile` | `node "$CLI" dev mobile` | `NotesApp` 화면과 메모 서비스 |
+| Tauri | `node "$CLI" add desktop` | `node "$CLI" dev desktop` | Vite 웹 앱 전체 |
 
-| 프로젝트    | 저장소                                          | 사이트                    | 패키지                         |
-| ----------- | ----------------------------------------------- | ------------------------- | ------------------------------ |
-| unikit-ui   | [loopy-lim/unikit-ui](https://github.com/loopy-lim/unikit-ui)   | ui.ll3.kr        | `@unikit-bridge/ui`       |
-| rustra      | [loopy-lim/unikit-bridge](https://github.com/loopy-lim/unikit-bridge) | rustra.ll3.kr   | `@unikit-bridge/rustra` · crates.io `unikit-bridge` |
-| scriptca    | [loopy-lim/scriptca](https://github.com/loopy-lim/scriptca)     | scriptca.ll3.kr  | 소스 `@unikit-bridge/scriptca` · npm `@unikit-bridge/scriptcable` |
+[첫 메모 앱 실습](starter/docs/README.md) · [Starter 명령 모음](starter/README.md) · [문제 해결](starter/docs/troubleshooting.md)
 
-포털은 `@unikit-bridge/ui`(zinc 프리셋)를 직접 쓴다. 첫 방문 시 시스템의 밝기 설정을 따르고, 이후에는 선택한 테마를 우선한다. `public/favicon.svg`의 UniKit 로고와 `public/brand/`의 제품 아이콘은 같은 각도와 파란색 계열을 쓴다. 영문 제품명은 Syne 800, 본문은 Public Sans·시스템 한글 글꼴, 코드는 IBM Plex Mono를 쓴다.
+## Engine으로 React Native 앱 실행하기
 
-UniKit Wide Hangul은 [도현체 원본 TTF](https://github.com/google/fonts/blob/c6f97839901e4707d3792b1c50f3f92eb66b3d2f/ofl/dohyeon/DoHyeon-Regular.ttf)의 제목용 파생본이다. 글리프와 글자 폭을 가로 127%, 글리프 높이를 82%로 조정했다. CSS로 텍스트 상자를 늘리지 않아 실제 글자 폭에 맞춰 줄이 바뀐다. [원저작권과 OFL 1.1](public/fonts/unikit-wide-hangul/OFL.txt)은 웹폰트와 함께 배포한다. 제목 문구가 바뀌면 생성 스크립트의 글자 목록을 갱신한 뒤 FontTools와 Brotli가 설치된 환경에서 다시 생성한다.
+[UniKit Engine](https://github.com/loopy-lim/unikit-engine)은 별도 저장소에서 개발하는 React Native 데스크톱 런타임입니다. 위 메모 앱을 만들거나 `unikit init`을 실행할 필요가 없습니다. `dev desktop`은 Vite 앱을 Tauri 웹뷰로 열고, `engine dev`는 React Native 앱의 진입점을 읽습니다.
+
+Engine은 아직 npm에 공개되지 않았습니다. 먼저 운영체제에 맞는 호스트를 준비하세요.
+
+| 환경 | 준비 방법 | `engine dev` 동작 |
+| --- | --- | --- |
+| macOS 26 이상 · Apple Silicon | [로컬 패키지 만들기](https://github.com/loopy-lim/unikit-engine/blob/main/docs/macos.md) 후 앱에 `.tgz` 설치 | Hermes로 번들을 한 번 실행 |
+| Linux x86_64 | [소스 빌드](https://github.com/loopy-lim/unikit-engine#linux에서-앱-실행) 후 `UNIKIT_ENGINE_CLI`에 `bin/unikit-engine.mjs`의 절대 경로 지정 | Metro와 Fast Refresh로 실행 |
+
+`unikit` 저장소 루트에서 시작해 의존성을 설치한 **신뢰하는 bare React Native 앱**으로 이동하세요. `doctor`가 앱 이름, 진입점, 의존성 버전과 호스트 경로를 출력하는지 확인합니다.
 
 ```sh
-python scripts/build-heading-font.py DoHyeon-Regular.ttf
+CLI="$PWD/starter/bin/starter.mjs"
+cd /absolute/path/to/MyReactNativeApp
+node "$CLI" engine doctor && node "$CLI" engine dev
 ```
 
-## Expo와 Tauri에서 같은 편집기 보기
+[Engine 제품 페이지](https://unikit.ll3.kr/engine) · [설치와 버전 요구 사항](starter/docs/engine.md) · [플랫폼별 검증 범위](https://github.com/loopy-lim/unikit-engine/blob/main/STATUS.md)
 
-홈의 실행 화면 섹션에서 [실제 실행 화면과 단계별 가이드](https://unikit.ll3.kr/setup?product=ui&platform=expo-tauri&mode=new)를 볼 수 있다. 예제는 포털이 아니라 [unikit-ui](https://github.com/loopy-lim/unikit-ui)에 있다. `apps/mobile`(Expo)과 `apps/desktop`(Tauri)이 `@unikit-bridge/ui/editor`를 공유하며, 문서는 각 앱에 따로 저장한다.
+## 같은 편집기, 두 실행 화면
 
-Git, Bun, 호환되는 Node.js와 [Tauri의 OS별 준비물](https://v2.tauri.app/start/prerequisites/)을 설치한 뒤 실행한다.
+아래는 메모 앱과 별개인 [UniKit UI 편집기 예제](https://github.com/loopy-lim/unikit-ui/tree/58e9b59)입니다. 두 앱이 `@unikit-bridge/ui/editor`를 공유합니다. 이미지를 누르면 실제 실행 화면을 원본 크기로 볼 수 있습니다.
+
+<table>
+  <tr><th width="28%">Android · Expo Go</th><th>Linux · Tauri</th></tr>
+  <tr>
+    <td><a href="public/screens/expo-markdown.webp"><img src="public/screens/expo-markdown.webp" alt="Expo Go에서 연 UniKit Markdown 문서"></a></td>
+    <td><a href="public/screens/tauri-markdown.webp"><img src="public/screens/tauri-markdown.webp" alt="Tauri에서 파일 열기와 저장을 지원하는 UniKit Markdown 편집기"></a></td>
+  </tr>
+</table>
+
+<details>
+<summary>Expo와 Tauri 편집기를 함께 실행하기</summary>
+
+Git, Bun, 호환되는 Node.js와 [Tauri 준비물](https://v2.tauri.app/start/prerequisites/)을 설치한 뒤 작업 디렉터리에서 실행하세요.
 
 ```sh
 git clone --depth 1 https://github.com/loopy-lim/unikit-ui.git
@@ -57,54 +88,58 @@ bun install --frozen-lockfile
 bunx mprocs@0.9.6 --names Expo,Tauri "bun run --cwd apps/mobile start --go" "bun run --cwd apps/desktop tauri dev"
 ```
 
-- **Expo:** 같은 Wi-Fi에서 [앱 SDK에 맞는 Expo Go](https://expo.dev/go)로 QR을 스캔한다. ‘새 문서’에 글을 쓰고 목록에서 다시 열어 확인한다.
-- **Tauri:** 첫 Rust 빌드 뒤 열린 창에서 `.md`를 저장하고 다시 연다. Vite를 별도로 시작할 필요는 없다. 1420 포트를 바꿀 때는 `apps/desktop/vite.config.ts`와 `apps/desktop/src-tauri/tauri.conf.json`의 `devUrl`을 맞춘다.
-- **종료와 진단:** mprocs 목록에서 `q`로 함께 종료한다. 한쪽만 재현하려면 루트에서 해당 따옴표 안의 명령만 실행한다. 기존 앱의 경로, 개발 빌드, 코어 연결은 설치 가이드의 ‘기존 앱에 추가’에서 확인한다.
+같은 Wi-Fi에 연결한 기기에서 [SDK에 맞는 Expo Go](https://expo.dev/go)로 QR 코드를 스캔하세요. 모바일에서는 새 문서를 목록에서 다시 열고, 데스크톱에서는 `.md` 파일을 저장하고 다시 열어 보세요. Tauri가 Vite도 시작합니다. `mprocs` 목록에서 `q`로 종료합니다.
 
-`public/screens/`의 캡처는 unikit-ui `58e9b59`의 Android Expo Go와 Linux Tauri 창이다. 브라우저 모형이나 실시간 기기 스트림이 아니다.
+[편집기 설치 가이드](https://unikit.ll3.kr/setup?product=ui&platform=expo-tauri&mode=new) · [별도 Rust 계산기 검증 실습](packages/mcp/README.md#rust-pair-runner)
 
-### 같은 Rust 함수까지 확인하기 (Linux + Android)
+</details>
 
-[실행 환경과 준비물](packages/mcp/README.md#rust-pair-runner)을 갖춘 뒤 x86_64 에뮬레이터를 켠다. 이 저장소 루트에서 아래 명령으로 로컬 MCP를 한 번 등록한다(Claude Code 예시). `emulator-5554`는 `adb devices`에 나온 번호로 바꾼다.
+## 개발 가이드
+
+| 작업 | 문서와 소스 |
+| --- | --- |
+| 화면에서 저장소까지 호출 따라가기 | [아키텍처](starter/docs/architecture.md) · [SQLite와 웹 API 실습](starter/docs/service.md) |
+| 웹과 React Native에서 같은 컴포넌트 쓰기 | [UniKit UI](https://ui.ll3.kr) · [컴포넌트 API](starter/docs/api.md) · [소스 복사](starter/docs/registry.md) |
+| Rust 함수 또는 TypeScript 코어 호출하기 | [Rustra](https://rustra.ll3.kr) · [Scriptca](https://scriptca.ll3.kr) · [독립 실행](starter/docs/native.md) · [공유 화면에 연결](starter/docs/shared.md) |
+| 배포한 앱 업데이트하기 | [OTA 게시와 복구](starter/docs/updates.md) · [Cloudflare 설정](starter/docs/ota.md) |
+| 도입 전 제약 확인하기 | [호환성](starter/docs/compatibility.md) · [설계 결정](starter/docs/decisions.md) · [패키지 조사](starter/docs/upstreams.md) |
+
+## 포털 개발하기
+
+`unikit` 저장소 루트에서 실행하세요. `bun run dev`는 메모 앱이 아니라 [제품 포털](https://unikit.ll3.kr)의 개발 서버를 시작합니다. `/docs`는 [starter/docs](starter/docs)의 Markdown을 그대로 읽습니다.
 
 ```sh
-bun install --frozen-lockfile && bun run --cwd packages/mcp bundle
-claude mcp add unikit-rust-pair -- node "$PWD/packages/mcp/dist/index.js" --rust-pair emulator-5554
+bun install --frozen-lockfile
+bun run dev
 ```
 
-이제 **“Expo와 Tauri에서 같은 Rust 계산기를 실행하고 두 결과를 확인해 줘”**라고 요청한다. `run_rust_pair`가 설치 대상을 먼저 보여주고, 승인 후 `start` 한 번으로 두 앱을 빌드한다. `status`에서 두 호스트 모두 `addNumbers(42,58) = 100`이어야 `verified`다. 실패하면 중단된 단계와 빌드 로그 경로를 확인한다. 일반 MCP 연결은 그대로 읽기 전용이며, 이 예제는 Expo Go가 아닌 네이티브 APK를 사용한다.
+| 변경할 내용 | 위치 |
+| --- | --- |
+| 홈 데모와 실행 화면 | [SharedDemo.tsx](src/components/SharedDemo.tsx) · [ShowcaseSections.tsx](src/components/ShowcaseSections.tsx) |
+| 제품 비교와 설치 안내 | [site.ts](src/site.ts) · [SetupPlanner.tsx](src/components/SetupPlanner.tsx) |
+| 문서 목차와 렌더링 | [docs.ts](src/docs.ts) · [DocsPage.tsx](src/components/DocsPage.tsx) |
+| MCP와 포털이 공유하는 설치 절차 | [scenarios.ts](packages/mcp/src/scenarios.ts) · [llms.txt](public/llms.txt) · [데이터 갱신](packages/mcp/README.md#regenerate-bundled-data) |
 
-## 구조
+<details>
+<summary>검사와 배포 경로</summary>
 
-- React 19 + Vite 6 + Tailwind v4, 빌드 없음 수준의 가벼운 정적 배포
-- bun 워크스페이스(`packages/*`)
-- `src/site.ts` — 제품별 설명, 지원 환경, 설치 상태, 제품 문서와 패키지 링크.
-- `src/components/LiveWorkbench.tsx` — 실제 `@unikit-bridge/ui` 컴포넌트(`Card`, `Tabs`, `Input`, `Switch`, `ToggleGroup`, `Button`, `Badge`)와 실시간 테마 프리셋·반경 전환을 직접 조작하는 워크벤치.
-- `src/components/ShowcaseSections.tsx` — Android Expo Go · Linux Tauri 실측 캡처 섹션과 `Tabs` 기반 빠른 시작 명령 블록.
-- `src/components/SetupPlanner.tsx` — 브라우저·서버·모바일·Tauri·NSH 중 실행 환경과 프로젝트 상태를 선택해 설치 명령 또는 연결 가이드를 본다.
-- `src/components/ProjectsSection.tsx` — 제품 비교. 기존 `/#architecture` 링크도 도구 선택 탭으로 연결된다.
-- `src/components/McpSection.tsx` — MCP 클라이언트 연결과 첫 요청 예시.
-- `public/llms.txt` — 웹 플래너 및 MCP `plan_setup`과 같은 `packages/mcp/src/scenarios.ts`에서 생성한다. 레시피만 갱신하려면 `cd packages/mcp && bun run sync:recipes`를 실행한다.
-- `packages/mcp/` — `@unikit-bridge/mcp`: 제품군 MCP 서버(기본 도구는 데이터 동봉형, 런타임
-  네트워크 0). 형제 레포(unikit-ui·scriptca·rustra)의 레지스트리·llms.txt와
-  포털 `src/site.ts`를 읽어 `packages/mcp`에서 `bun run sync:data`를 돌려
-  `packages/mcp/src/data.ts`(레지스트리·문서 스냅샷)와 `public/llms.txt`를 재생성한다 —
-  형제 체크아웃이 있는 로컬에서만 돌고, CI는 커밋된 산출물만 검증한다.
-  `plan_setup`은 플랫폼·제품·프로젝트 상태별로 설치, 소스 예제, 수동 연결, 지원하지 않는 조합을 나눠 안내한다.
-- `hub/` — unikit.ll3.kr 진입 워커(`unikit-hub`). dist/를 Workers Static
-  Assets로 직접 서빙하고, 옛 허브의 단축 경로(`/ui`, `/scriptca`, `/rustra`
-  302)를 `hub/src/index.js`가 처리한다. Pages 프로젝트는 쓰지 않는다.
+```sh
+bun run typecheck
+bun test src/guide-links.test.js src/docs.test.js hub/src/index.test.js
+bun run --cwd packages/mcp typecheck
+bun run --cwd packages/mcp smoke
+bun run build
+(cd starter && npm test)
+```
 
-## 배포
+`main`에 푸시하면 [배포 워크플로](.github/workflows/deploy.yml)가 포털과 MCP를 검사하고 `dist/`를 Cloudflare Worker `unikit-hub`에 배포합니다. [Worker](hub/src/index.js)는 `/ui`, `/rustra`, `/scriptca`도 리디렉션합니다. `unikit.ll3.kr`은 Workers Custom Domain이며 배포에는 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`가 필요합니다.
 
-`.github/workflows/deploy.yml` — push to main → typecheck + build →
-`unikit-hub` 워커 배포(자산 포함). `unikit.ll3.kr`은 워커의 Workers Custom
-Domain(라우트 `custom_domain = true`)이 DNS·인증서를 관리한다.
-시크릿: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+</details>
 
-## 컴포넌트 API 갱신
+<details>
+<summary>컴포넌트 API와 제목 글꼴 다시 만들기</summary>
 
-`starter/docs/api.md`는 포털이 설치한 UI가 아니라 Starter의 `@unikit-bridge/ui@0.7.2` 배포 파일에서 생성합니다. 저장소 루트에서 실행하세요. 두 번째 경로는 한국어 카탈로그가 있는 UniKit UI 체크아웃입니다.
+[컴포넌트 API](starter/docs/api.md)는 포털에 설치된 버전이 아니라 Starter의 `@unikit-bridge/ui@0.7.2`에서 생성합니다. 두 번째 경로에는 한국어 카탈로그가 있는 UniKit UI 저장소를 지정하세요.
 
 ```sh
 DIR=$(mktemp -d)
@@ -113,11 +148,10 @@ tar xzf "$DIR/unikit-bridge-ui-0.7.2.tgz" -C "$DIR"
 bun scripts/component-api.ts "$DIR/package" ../unikit-ui
 ```
 
-## 로컬 개발
+UniKit Wide Hangul은 [도현체 원본 TTF](https://github.com/google/fonts/blob/c6f97839901e4707d3792b1c50f3f92eb66b3d2f/ofl/dohyeon/DoHyeon-Regular.ttf)의 글리프와 글자 폭을 가로 127%, 글리프 높이를 82%로 조정한 제목용 글꼴입니다. [원저작권과 OFL 1.1](public/fonts/unikit-wide-hangul/OFL.txt)을 함께 배포합니다. 제목을 바꾸면 [생성 스크립트](scripts/build-heading-font.py)의 글자 목록을 갱신한 뒤 FontTools와 Brotli가 설치된 환경에서 실행하세요.
 
 ```sh
-bun install
-bun run dev        # http://localhost:5173
-bun run typecheck
-bun run build      # dist/
+python scripts/build-heading-font.py DoHyeon-Regular.ttf
 ```
+
+</details>

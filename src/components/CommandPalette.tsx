@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Search, X } from 'lucide-react';
 import { Kbd } from '@unikit-bridge/ui';
 import { followSection, useNavigationHref } from '../navigation';
 import { PROJECTS, SECTIONS } from '../site';
+import { topics } from '../docs';
 import { useSiteTheme } from './site-theme';
 
 export function CommandPaletteTrigger() {
@@ -44,6 +45,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const matches = (label: string, keywords: readonly string[]) => terms.every(term => `${label} ${keywords.join(' ')}`.toLocaleLowerCase().includes(term));
   const sections = SECTIONS.filter(item => matches(item.label, item.keywords));
   const projects = PROJECTS.filter(project => matches(project.name, [project.role, project.runtime, '문서', 'docs']));
+  const documents = query.trim() ? topics.filter(topic => matches(topic.title, [topic.group, topic.id, '개발 문서 docs'])) : [];
   const llms = matches('llms.txt', ['설치 문서', 'agent', '레시피']);
 
   return (
@@ -68,11 +70,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               onOpenChange(false);
             })}>{section.label}<ArrowDownRight className="size-4" aria-hidden /></a></li>
           ))}
+          {documents.map(topic => (
+            <li key={topic.id}><a className="site-focusable" href={topic.href}>문서 · {topic.title}<ArrowDownRight className="size-4" aria-hidden /></a></li>
+          ))}
           {projects.map(project => (
             <li key={project.id}><a className="site-focusable" href={project.docs}>{project.name} 제품 문서 <ArrowUpRight className="size-4" aria-hidden /></a></li>
           ))}
           {llms && <li><a className="site-focusable" href="/llms.txt">llms.txt <ArrowUpRight className="size-4" aria-hidden /></a></li>}
-          {!sections.length && !projects.length && !llms && <li className="command-empty" role="status">일치하는 항목이 없습니다.</li>}
+          {!sections.length && !projects.length && !documents.length && !llms && <li className="command-empty" role="status">일치하는 항목이 없습니다.</li>}
         </ul>
       </div>
     </dialog>

@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, Globe, Monitor, Smartphone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Globe, Monitor, MousePointerClick, Smartphone } from 'lucide-react';
+import { DeviceArt } from './DeviceArt';
 import {
   Tabs,
   TabsContent,
@@ -104,7 +105,7 @@ export function ProofSection() {
   );
 }
 
-export function QuickstartSection({ title, color }: { title: string; color: string }) {
+export function QuickstartSection({ title, color, hue, cycleColor }: { title: string; color: string; hue: number; cycleColor: () => void }) {
   const heading = `<Text className="text-2xl font-semibold" style={{ color: '${color}' }}>{${JSON.stringify(title)}}</Text>`;
   return (
     <section id="quickstart" className="quickstart-band py-14 sm:py-20">
@@ -124,6 +125,10 @@ export function QuickstartSection({ title, color }: { title: string; color: stri
               </a>
               <a href="/docs?topic=architecture" className="detail-link site-focusable">공유 코드 구조</a>
             </div>
+            <button type="button" className="launch-art play-art site-focusable" onClick={cycleColor} aria-label="미리보기와 복사할 제목의 색상 바꾸기">
+              <DeviceArt hue={hue} />
+              <span className="art-hint" aria-hidden><MousePointerClick />제목 코드 색상 바꾸기</span>
+            </button>
           </div>
 
           <Tabs defaultValue="web" className="min-w-0 gap-3">

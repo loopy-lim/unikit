@@ -1,13 +1,18 @@
-.shared-demo {
-  padding-block: clamp(3rem, 5vw, 4.75rem);
-  background: var(--home-tint);
-  border-block: 1px solid var(--border);
-}
-.demo-intro, .demo-reset, .color-options, .color-options button, .color-options span, .title-editor, .demo-devices figcaption, .note-item {
+.shared-demo { padding-block: clamp(2rem, 4.5vw, 4.5rem) 2rem; }
+.demo-intro { display: grid; grid-template-columns: 1fr 45%; align-items: end; gap: 1.5rem; margin-bottom: clamp(1.6rem, 3.5vw, 3.5rem); }
+.demo-intro h1 { font-size: clamp(3rem, 5.7vw, 4.9rem); font-weight: 850; letter-spacing: -.068em; line-height: 1.14; }
+.demo-intro em { font-style: normal; color: var(--home-blue); }
+.demo-paths p { max-width: 25em; color: var(--home-text); font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.7; word-break: keep-all; }
+.demo-paths .launch-actions { margin-top: 1.35rem; flex-wrap: wrap; }
+.demo-paths .launch-actions a { padding-inline: 1.1rem; font-size: .95rem; }
+.demo-controls { justify-content: space-between; gap: .5rem; margin-bottom: .35rem; font-weight: 650; letter-spacing: -.025em; }
+.demo-controls, .demo-reset, .color-options, .color-options button, .color-options span, .title-editor, .demo-devices figcaption, .note-item {
   display: flex;
   align-items: center;
 }
-.demo-intro { justify-content: space-between; align-items: end; gap: .75rem; margin-bottom: 2rem; }
+.demo-devices { background-color: var(--home-tint); }
+.quickstart-band { background: var(--home-tint); border-top: 1px solid var(--border); }
+.quickstart-band .play-art { width: min(100%, 21rem); display: block; margin: 1rem auto 2rem; }
 .demo-reset { flex: none; cursor: pointer; gap: .45rem; min-height: 2.75rem; padding: 0 .5rem; color: var(--home-text); font-size: .875rem; }
 .demo-reset:hover { color: var(--home-blue); }
 .demo-bench {
@@ -72,13 +77,15 @@
   .code-lines > div { min-height: 1.65rem; }
   .demo-devices { grid-template-columns: 1.2fr 1fr 1.2fr; padding-block: 1rem 2rem; }
   .preview-mobile .notes-preview { min-height: 12rem; }
-  .demo-intro { margin-bottom: 1.3rem; }
+  .demo-intro { grid-template-columns: 1fr; gap: 1rem; }
+  .demo-intro h1 { font-size: clamp(2.2rem, 10.4vw, 4rem); }
+  .demo-intro .launch-actions { justify-content: start; }
 }
 @media (max-width: 38rem) {
-  .demo-intro { display: grid; grid-template-columns: 1fr auto; }
-  .demo-intro > div { display: contents; }
-  .demo-intro h2 { grid-column: 1/-1; font-size: clamp(1.3rem, 6.1vw, 1.65rem); }
-  .demo-intro p { margin: 0; font-size: .9rem; }
+  .demo-controls { font-size: .9rem; }
+  .demo-intro .launch-actions { gap: .5rem; }
+  .demo-intro .launch-actions a { font-size: .84rem; padding-inline: .75rem; gap: .25rem; }
+  .quickstart-band .play-art { width: min(85%, 15rem); }
   .demo-reset { padding: 0; }
   .title-editor input { width: min(38vw, 10rem); }
   .code-lines b { width: 1.3rem; }

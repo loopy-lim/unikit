@@ -16,14 +16,6 @@
   --home-tint: color-mix(in srgb, #748cbc 7%, var(--background));
 }
 .dark .landing { --home-blue: #90acff; }
-.launch { display: grid; grid-template-columns: 46% 54%; align-items: center; padding-block: clamp(3rem, 5vw, 5.5rem); }
-.launch-copy { position: relative; z-index: 1; }
-.launch-source { display: inline-flex; min-height: 2.75rem; margin-block: -.75rem; align-items: center; gap: .6rem; font-size: .94rem; font-weight: 500; color: var(--home-blue); }
-.launch-source span { margin-left: .3rem; border-left: 1px solid var(--border); padding-left: .9rem; font-size: .81rem; color: var(--home-text); }
-.launch-source:hover { text-decoration: underline; text-underline-offset: .3rem; }
-.launch h1 { margin: 1.35rem 0 1.6rem; font-size: clamp(3rem, 5.65vw, 4.9rem); font-weight: 900; letter-spacing: -.065em; word-spacing: .04em; line-height: 1.16; }
-.launch h1 em { font-style: normal; color: var(--home-blue); }
-.launch-copy p { color: var(--home-text); line-height: 1.75; letter-spacing: -.025em; font-size: clamp(1rem, 1.42vw, 1.18rem); text-wrap: pretty; }
 .launch-actions { display: flex; gap: .8rem; margin-top: 2.2rem; }
 .launch-actions a { display: inline-flex; font-size: 1rem; transition: none; align-items: center; justify-content: center; gap: .65rem; min-height: 3.2rem; padding: .7rem 1.55rem; font-weight: 650; border-radius: var(--radius); }
 .launch-start { background: #3056f5; color: white; }
@@ -42,28 +34,28 @@
 .product-section { position: relative; border-top: 1px solid var(--border); padding-top: clamp(3rem, 6vw, 5rem); }
 #proof { background: var(--home-tint); border-top: 1px solid var(--border); }
 #proof .proof-gallery { background: color-mix(in srgb, #748cbc 14%, var(--background)); }
-.product-shelf { padding-block: .75rem clamp(1.75rem, 3vw, 2.75rem); border-bottom: 1px solid var(--border); }
+.product-shelf { border-block: 1px solid var(--border); }
 .product-choices {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
-  gap: clamp(.75rem, 1.6vw, 1.35rem);
+  gap: 0;
   height: auto;
   background: transparent;
   padding: 0;
 }
 .product-choice {
-  border-radius: calc(var(--radius) + .25rem);
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--muted) 25%, var(--background));
-  padding: clamp(1.2rem, 2vw, 1.6rem);
-  min-height: clamp(8rem, 11.4vw, 10rem);
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  padding: 1.3rem .85rem;
+  min-height: 7rem;
   justify-content: flex-start;
   text-align: left;
   cursor: pointer;
 }
-.product-choice:hover { border-color: var(--hint); }
+.product-choice:hover { background: var(--home-tint); }
 .product-choice[aria-selected='true'] { border-color: var(--home-blue); background: var(--home-tint); }
 .product-choice:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .product-choice > span { display: flex; flex-direction: column; gap: .5rem; white-space: normal; }
@@ -71,10 +63,10 @@
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  width: 23%;
-  right: 7%;
+  width: 18%;
+  right: 5%;
 }
-.product-choice .product-name { color: var(--foreground); font-size: clamp(1.25rem, 1.7vw, 1.6rem); letter-spacing: -.04em; }
+.product-choice .product-name { color: var(--foreground); font-size: clamp(1rem, 1.35vw, 1.2rem); letter-spacing: -.045em; }
 .product-caption { color: var(--hint); font-weight: 400; font-size: .875rem; letter-spacing: -.02em; }
 .product-arrow { margin-top: .65rem; color: var(--hint); }
 .product-choice[aria-selected='true'] .product-arrow { color: var(--foreground); transform: rotate(45deg); }
@@ -151,8 +143,8 @@
 }
 @media (max-width: 67rem) {
   .product-caption { font-size: .8125rem; }
-  .launch-copy p { max-width: 23em; }
-  .launch-copy p br { display: none; }
+  .product-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-choice img { width: 3.25rem; }
 }
 @media (max-width: 56rem) {
   .launch-actions a { font-size: .875rem; padding-inline: 1rem; }
@@ -162,12 +154,6 @@
   .product-caption { font-size: .75rem; }
 }
 @media (max-width: 45rem) {
-  .launch { grid-template-columns: 1fr; padding-block: 2.7rem 1.8rem; text-align: center; }
-  .launch-source { font-size: .84rem; gap: .35rem; }
-  .launch-source span { font-size: .72rem; padding-left: .6rem; }
-  .launch h1 { font-size: clamp(2.7rem, 12.2vw, 4rem); margin-block: 1rem 1.25rem; }
-  .launch-copy p { font-size: .96rem; max-width: 25rem; text-wrap: balance; margin-inline: auto; }
-  .launch-copy p br { display: initial; }
   .launch-actions { justify-content: center; margin-top: 1.5rem; gap: .65rem; }
   .launch-actions a { min-height: 2.9rem; padding-inline: 1.2rem; gap: .5rem; }
   .launch-art { width: min(100%, 27rem); margin: 1.8rem auto 0; }
@@ -175,9 +161,10 @@
   .product-choices { gap: .5rem; }
   .product-choice { justify-content: center; align-items: stretch; padding: .6rem .2rem .9rem; min-height: 0; text-align: center; }
   .product-choice > span { align-items: center; gap: .35rem; }
-  .product-choice .product-name { font-size: clamp(.72rem, 3.1vw, 1.05rem); }
+  .product-choice .product-name { font-family: var(--font-sans); font-size: .95rem; font-weight: 700; }
   .product-choice img { position: static; width: min(16vw, 5rem); translate: none; }
-  .product-caption, .product-arrow { display: none; }
+  .product-caption { font-size: .78rem; color: var(--home-text); }
+  .product-arrow { display: none; }
   .product-detail { padding-block: 2rem; }
   .proof-gallery { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
   .proof-gallery figure:first-child { width: min(80%, 15rem); justify-self: center; }
@@ -186,9 +173,7 @@
   .launch-actions a { padding-inline: .8rem; font-size: .84rem; }
   .site-brand span { font-size: 1.05rem; }
   .site-brand img { width: 1.55rem; }
-  .launch-source span { display: none; }
   .quickstart-tabs button { padding-inline: .35rem; }
-  .launch-copy p br { display: none; }
 }
 @media (forced-colors: active) {
   .product-choice[aria-selected='true'] { border: 3px solid Highlight; }

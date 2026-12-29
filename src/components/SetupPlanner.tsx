@@ -9,7 +9,7 @@ import { chooseSetup, usePageSearch } from '../navigation';
 import { CodeBlock, CopyButton } from './CopyButton';
 import { GuidePage } from './GuidePage';
 
-const SHORT_PLATFORM: Record<PlatformId, string> = { web: '브라우저', server: 'Node.js · Bun', native: 'Expo · RN', tauri: 'Tauri', nsh: 'NSH', 'expo-tauri': 'Expo + Tauri' };
+const SHORT_PLATFORM: Record<PlatformId, string> = { web: '브라우저', server: 'Node.js · Bun', native: 'Expo · RN', tauri: 'Tauri', 'expo-tauri': 'Expo + Tauri' };
 const STATUS_LABELS = { published: 'npm 설치', source: '소스에서 실행', guide: '수동 연결', unavailable: '지원하지 않는 조합' };
 
 function Choices<T extends string>({ legend, options, value, labels, onChange }: {
@@ -38,7 +38,7 @@ export function SetupPlanner() {
   }, []);
   const summary = `${PRODUCT_LABELS[product]} · ${SHORT_PLATFORM[platform]} · ${PROJECT_MODE_LABELS[mode]}`;
   return (
-    <GuidePage title="설치 가이드" sidebar={
+    <GuidePage title="설치 가이드" description="앱에서 쓸 도구와 실행 환경을 고르면 필요한 명령을 순서대로 볼 수 있습니다." sidebar={
       <details ref={controls} className="guide-settings">
         <summary className="site-focusable"><span>프로젝트 설정</span><ChevronDown size={16} aria-hidden /><small>{summary}</small></summary>
         <div className="planner-controls">

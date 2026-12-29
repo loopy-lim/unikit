@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: {
-      input: ['index.html', 'docs.html', 'setup.html', 'mcp.html'],
+      input: ['index.html', 'engine.html', 'docs.html', 'setup.html', 'mcp.html'],
       output: { manualChunks: { react: ['react', 'react-dom/client'] } },
     },
     target: 'es2022',

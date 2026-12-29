@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { componentIndex, searchKey, topics } from './docs';
+import { chapterIndex, componentIndex, searchKey, topics } from './docs';
 
 const root = new URL('../starter/docs/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), 'utf8');
@@ -16,6 +16,18 @@ test('all Korean chapters are reachable and their local links resolve', () => {
       if (!path.startsWith('https://')) expect(existsSync(new URL(path, root))).toBe(true);
     }
   }
+});
+
+test('document search links to distinct sections and component details', () => {
+  for (const topic of topics) {
+    const sections = chapterIndex(topic.id, read(`${topic.id}.md`));
+    expect(new Set(sections.map(section => section.suffix)).size).toBe(sections.length);
+    expect(sections.every(section => section.title && section.search)).toBe(true);
+  }
+  const engine = chapterIndex('engine', read('engine.md'));
+  expect(engine.find(section => section.search.includes(searchKey('Fast Refresh')))?.suffix).toMatch(/^#linux/);
+  const api = chapterIndex('api', read('api.md'));
+  expect(api.find(section => section.title === 'Checkbox')?.suffix).toBe('&component=checkbox');
 });
 
 test('component sections have distinct links, imports and searchable prop contracts', () => {

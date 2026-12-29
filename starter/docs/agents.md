@@ -20,7 +20,7 @@ claude mcp list
 
 ## 저장소 버전으로 연결하기
 
-최신 `shared` 옵션과 NSH 가이드가 필요하다면 다음 명령을 `unikit` 저장소 루트에서 실행하세요. `--starter-root`에는 신뢰할 수 있는 전용 디렉터리의 절대 경로를 지정합니다.
+최신 `shared` 옵션이 필요하다면 다음 명령을 `unikit` 저장소 루트에서 실행하세요. `--starter-root`에는 신뢰할 수 있는 전용 디렉터리의 절대 경로를 지정합니다.
 
 ```sh
 bun install --frozen-lockfile
@@ -38,7 +38,6 @@ claude mcp add unikit-local -- node "$PWD/packages/mcp/dist/index.js" --starter-
   "packageManager": "bun",
   "mobile": true,
   "desktop": true,
-  "nsh": true,
   "mode": "preview"
 }
 ```

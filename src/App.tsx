@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CirclePlay, Menu, MousePointerClick, Terminal } from 'lucide-react';
-import { buttonVariants, cn } from '@unikit-bridge/ui';
-import { DeviceArt } from './components/DeviceArt';
+import { ArrowUpRight, Menu } from 'lucide-react';
+import { EnginePage } from './components/EnginePage';
 import { GITHUB_URL, SECTIONS, SHELL } from './site';
 import { followSection, useNavigationHref } from './navigation';
 import { CommandPaletteTrigger } from './components/CommandPalette';
@@ -20,7 +19,7 @@ const DocsPage = lazy(() => import('./components/DocsPage'));
 function SiteNav({ path }: { path: string }) {
   const href = useNavigationHref();
   const menu = useRef<HTMLDetailsElement>(null);
-  const desktopLinks = SECTIONS.filter(section => section.id !== 'mcp');
+  const desktopLinks = SECTIONS.filter(section => section.id !== 'proof' && section.id !== 'demo');
 
   return (
     <header className="landing-header sticky top-0 z-20 border-b backdrop-blur-sm">
@@ -103,32 +102,10 @@ function Home() {
 
   return (
     <>
-      <section id="top" className={`${SHELL} launch`}>
-        <div className="launch-copy">
-          <a className="launch-source site-mono site-focusable" href={GITHUB_URL}>
-            <Terminal size={18} strokeWidth={2.5} aria-hidden /> UniKit Starter <span>React · Expo · Tauri</span>
-          </a>
-          <h1 data-section-heading tabIndex={-1}>웹에서 시작해,<br /><em>어디까지든.</em></h1>
-          <p>React로 웹 앱을 만들고, 같은 화면과 로직으로 <br />모바일과 데스크톱까지 확장하세요.</p>
-          <div className="launch-actions">
-            <a href="/#quickstart" onClick={followSection} className={cn(buttonVariants({ size: 'lg' }), 'site-focusable launch-start')}>
-              시작하기 <ArrowRight size={18} aria-hidden />
-            </a>
-            <a href="/#demo" onClick={followSection} className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'site-focusable launch-demo')}>
-              <CirclePlay size={18} aria-hidden /> 라이브 데모
-            </a>
-          </div>
-        </div>
-        <button type="button" className="launch-art play-art site-focusable" onClick={cycleColor}
-          aria-label={`세 화면의 색상 바꾸기 (현재 ${color.name})`}>
-          <DeviceArt hue={color.hue} />
-          <span className="art-hint" aria-hidden><MousePointerClick />세 화면의 색상 바꾸기</span>
-        </button>
-      </section>
       <SharedDemo color={color} onColorChange={setColor} title={title} onTitleChange={setTitle} />
-      <QuickstartSection title={title} color={color.value} />
-      <ProofSection />
+      <QuickstartSection title={title} color={color.value} hue={color.hue} cycleColor={cycleColor} />
       <ProjectsSection />
+      <ProofSection />
     </>
   );
 }
@@ -143,7 +120,7 @@ function Footer() {
           <a href="/" className="site-focusable site-display text-base font-extrabold text-foreground">
             UniKit
           </a>
-          <span className="hidden text-xs sm:inline">— 웹에서 시작해, 어디까지든.</span>
+          <a href="/engine" className="site-focusable hover:underline">UniKit Engine</a>
         </div>
 
         <nav aria-label="하단 메뉴" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
@@ -202,6 +179,8 @@ export default function App() {
           <Suspense fallback={<p role="status" className={`${SHELL} py-12`}>문서 불러오는 중…</p>}>
             <DocsPage />
           </Suspense>
+        ) : path === '/engine' ? (
+          <EnginePage />
         ) : path === '/setup' ? (
           <SetupPlanner />
         ) : path === '/mcp' ? (

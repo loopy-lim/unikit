@@ -1,59 +1,137 @@
-# @unikit-bridge/mcp
+# UniKit MCP
 
-MCP server for the [unikit-bridge](https://unikit.ll3.kr) family — starting with [UniKit UI](https://ui.ll3.kr), the component registry where **one source renders on both React (web) and React Native**.
+`@unikit-bridge/mcp` is a stdio server for coding agents. Look up UniKit UI components, inspect their source and get setup instructions for an existing app. The five default tools read bundled data. They do not install packages, edit files or make network requests.
 
-The server bundles its data at build time — the UniKit UI registry snapshot (71 items: full sources plus theme tokens & CSS), per-product `llms.txt` docs, and per-component usage snippets (split out of the UI repo's `docs/components.md` so `view_item` returns only that component's share) — so the five default tools run with **zero network access**. Data refreshes with each npm release. It lives in the family portal repo ([`loopy-lim/unikit`](https://github.com/loopy-lim/unikit), `packages/mcp`) so it can serve every sibling product, not just the UI.
+[Client setup](https://unikit.ll3.kr/mcp) · [한국어 실습](../../starter/docs/agents.md) · [Setup recipes](https://unikit.ll3.kr/llms.txt) · [npm](https://www.npmjs.com/package/@unikit-bridge/mcp)
 
-## Tools
+## Connect a client
 
-| Tool | What it does |
-|---|---|
-| `search_items` | Search UniKit UI registry items by name/title/description (empty query lists all 71) |
-| `view_item` | Full item payload — metadata, dependencies, that component's usage snippet (extracted from `docs/components.md`), complete source (`files[].content`), and theme `cssVars` / style CSS |
-| `get_install_command` | Install commands in both modes: npm package deps and shadcn CLI source copy |
-| `plan_setup` | Setup guide by platform (`web`, `server`, `native`, `tauri`, `nsh` for Native Shell, `expo-tauri` for a paired mobile/desktop session), product (`ui`, `rustra`, `scriptca`), and optional `projectMode` (`existing`, `new`). Returns install steps, source examples, or integration guides and identifies unsupported combinations. The same recipes power the portal's [`llms.txt`](https://unikit.ll3.kr/llms.txt) |
-| `get_docs` | Product docs (`llms.txt`). No argument → family overview; `{"product":"unikit-ui"}` → full token rules, entrypoints, known limitations. Read before writing components |
-
-## Setup
-
-Claude Code:
+In Claude Code, register the server and check the connection:
 
 ```sh
 claude mcp add unikit-bridge -- npx -y @unikit-bridge/mcp
+claude mcp list
 ```
 
-Run `claude mcp list` to verify the connection. For other clients, run `npx -y @unikit-bridge/mcp` as a stdio server and verify that the tools appear in your client. If the installed server does not accept the selected platform or `projectMode`, refer to the portal's [`llms.txt`](https://unikit.ll3.kr/llms.txt) for the current recipes.
+For other stdio clients, set the command to `npx` and the arguments to `["-y", "@unikit-bridge/mcp"]`. The first `npx` run may download the package. Once connected, try this request:
 
-## Starter CLI tools (opt-in)
+> Find the UniKit button, show me its React Native example and compare the package install with copying the source. Don't change any files.
 
-From this checkout, run `bun run --cwd packages/mcp bundle` then `node packages/mcp/dist/index.js --starter-root /absolute/path/to/workspaces` with an existing trusted parent directory. The build copies the matching Starter CLI and templates into `dist/starter`; the published MCP 0.3.0 does not include these changes. `starter_new` accepts `shared`, `rustra` and `scriptca` booleans. `starter_add` also accepts `shared` and `nsh-ui` (requires a trusted local UI tarball). See [shared apps](../../starter/docs/shared.md). Both tools preview files by default; `starter_new` takes optional `nsh` and `otaUrl` options and `starter_add` accepts `integration: "nsh"` as well as `integration: "ota"` with `url`, the https origin of the updates Worker configured for enabled native apps. In a client supporting form elicitation, `mode: "apply"` asks the user to confirm the command, target and files before writing. Without approval no changes are made. Neither tool installs dependencies, initializes Git, or forces an overwrite. Without `--starter-root` the server exposes only its original tools.
+## Read-only tools
+
+| Tool | Example arguments | What you get |
+| --- | --- | --- |
+| `search_items` | `{"query":"button"}` | Matching registry entries. Use `{}` for the full catalog |
+| `view_item` | `{"name":"button"}` | Dependencies, usage, source files and any theme tokens or CSS |
+| `get_install_command` | `{"names":["button","dialog"]}` | Package dependencies and shadcn source copy commands |
+| `plan_setup` | `{"platform":"native","products":["ui"],"projectMode":"existing"}` | Setup steps, examples, manual integration steps or an unsupported combination |
+| `get_docs` | `{"product":"unikit-ui"}` | Product documentation. Use `{}` for an overview |
+
+`plan_setup` accepts `web`, `server`, `native`, `tauri` or `expo-tauri`. Choose `existing` or `new` for `projectMode`. The `products` array accepts `ui`, `rustra` and `scriptca`. For an older server, check the [portal recipes](https://unikit.ll3.kr/llms.txt) if an option is missing.
+
+**Running React Native on desktop?** [UniKit Engine](../../starter/docs/cli.md#react-native-앱을-unikit-engine으로-실행하기) runs through the Starter CLI. It is not a `plan_setup` product or an MCP execution tool. The Rust pair example below uses Tauri, not Engine.
+
+## Optional local tools
+
+| Enable with | Adds | Side effects |
+| --- | --- | --- |
+| `--starter-root /absolute/path` | `starter_new`, `starter_add` | Writes project files only after preview and approval |
+| `--rust-pair emulator-5554` | `run_rust_pair` | Downloads and builds a sample, installs an APK and opens a desktop window on `start` |
+
+Use the local build for the current Starter options and Rust runner. The npm `0.3.0` release does not include all of them. Run these commands once at the `unikit` repository root. The bundle includes the matching Starter CLI and templates in `dist/starter`.
+
+```sh
+bun install --frozen-lockfile
+bun run --cwd packages/mcp bundle
+```
+
+### Preview a Starter project
+
+Choose an existing, trusted parent directory. This example creates a dedicated one:
+
+```sh
+mkdir -p "$HOME/unikit-workspaces"
+claude mcp add unikit-local -- node "$PWD/packages/mcp/dist/index.js" --starter-root "$HOME/unikit-workspaces"
+```
+
+Call `starter_new` with the following arguments. The response lists the planned files without creating `notes/`.
+
+```json
+{
+  "project": "notes",
+  "shared": true,
+  "packageManager": "bun",
+  "mobile": true,
+  "desktop": true,
+  "mode": "preview"
+}
+```
+
+To write the files, change `mode` to `apply` and confirm the command, path and files in the client's approval form. Without form elicitation, use preview and apply the changes with the [Starter CLI](../../starter/README.md). Neither tool installs dependencies, initializes Git or forces an overwrite.
+
+- `starter_new` also accepts `rustra`, `scriptca` and an HTTPS Worker origin in `otaUrl`.
+- `starter_add` extends an existing project. For example, pass `{"project":"notes","integration":"rustra"}`. Use `shared` for a compatible Notes app or `ota` with a `url` for [updates](../../starter/docs/updates.md).
 
 ## Rust pair runner
 
-Use this optional local mode to verify the same `addNumbers(42,58)` call in an Expo native APK and a Linux Tauri webview. The default stdio server never registers this tool. It is a calculator demo, not an installer for your own apps. Expo Go cannot load the Rust module.
+This optional Linux demo calls `addNumbers(42, 58)` in an Expo native APK and a Tauri WebView. It tests a pinned calculator, not your project. Expo Go cannot load the Rust module.
 
-1. On a **Linux desktop** with a working display and accessibility bus, install Python 3 with PyGObject/AT-SPI, Git, Bun, Node.js, Rust 1.95.0 (Android `x86_64-linux-android` and `aarch64-linux-android` targets), cargo-ndk, JDK 17 and the [Tauri v2 prerequisites](https://v2.tauri.app/start/prerequisites/). Set `ANDROID_HOME` to the SDK with platform-tools, Android 36, build-tools 36.0.0, CMake 3.22.1 and NDK 27.1.12297006. Boot a disposable x86_64 Android emulator and check its serial with `adb devices`. The MCP client must inherit this environment. Allow network access and several GB of free disk space.
-2. In this portal checkout run `bun install --frozen-lockfile` and `bun run --cwd packages/mcp bundle`. Register the **local build** in your MCP client. Replace the path and serial below. The server runs nothing until asked. If using Claude Code:
+### Prepare the machine
 
-   ```sh
-   claude mcp add unikit-rust-pair -- node /absolute/path/to/unikit/packages/mcp/dist/index.js --rust-pair emulator-5554
-   ```
+| Host | Requirements |
+| --- | --- |
+| Linux desktop | Working display and accessibility bus, Python 3 with PyGObject and AT-SPI, Git, Bun, Node.js and [Tauri v2 dependencies](https://v2.tauri.app/start/prerequisites/) |
+| Rust | Rust 1.95.0, `cargo-ndk`, `x86_64-linux-android` and `aarch64-linux-android` targets |
+| Android | JDK 17 and `ANDROID_HOME` pointing to the SDK with platform-tools, Android 36, build-tools 36.0.0, CMake 3.22.1 and NDK 27.1.12297006 |
 
-   Other stdio clients: use `node` as the command and `["/absolute/path/to/unikit/packages/mcp/dist/index.js", "--rust-pair", "emulator-5554"]` as its arguments. Do not auto-approve the execution tool.
-3. Ask: **“Expo와 Tauri에서 같은 Rust 계산기를 확인해 줘. 실행 대상을 먼저 보여주고, 승인하면 두 앱을 띄워 결과를 알려줘.”** `run_rust_pair({"action":"preview"})` shows the pinned revision, emulator and side effects. After approval, `start` launches both builds as one job. `status` shows the current stage, build log path and separate host receipts. Only `verified` means both runtimes returned the expected value. Repeating `start` while active returns the same job. `stop` cancels a build or closes the verified desktop window. Closing that window also ends the session.
+Allow network access and several GB of free storage. Boot a disposable x86_64 emulator. Check its serial with `adb devices` and replace `emulator-5554` below. The MCP client must inherit the build environment.
 
-The runner downloads [the pinned calculator source](https://github.com/loopy-lim/unikit-bridge/tree/ad827e7c76c03535e76536e50c1a108e1d89a25f) and builds it under `$XDG_CACHE_HOME/unikit-rust-pair` (default `~/.cache/unikit-rust-pair`), not in your checkout. The private copy sets the Tauri input to `42,58` and grants only `core:event:allow-listen` to `main` so the stock event subscription does not leave the view at `pending`. Android verification checks the running app's 13-check marker and this build's fingerprint. Desktop verification reads the live window's accessibility tree, not a Rust-only startup probe. No Metro server or desktop port is required. Build files are removed when the job ends; the build log and SDK/dependency caches remain. The dedicated `dev.unikit.rustpair` APK is installed or updated only on the configured emulator; remove it manually with `adb -s emulator-5554 uninstall dev.unikit.rustpair` if desired.
+### Register and verify
 
-If `status` reports `failed`, open its `log`, fix the missing prerequisite, then request a new preview and start. An `offline`/missing serial in `adb devices` must be fixed before building; a Tauri result timeout needs a working desktop accessibility bus, not just a successful build. To exercise the full test yourself after bundling, run `UNIKIT_TEST_EMULATOR=emulator-5554 node --test scripts/rust-pair.test.mjs` from `packages/mcp` in that desktop session. Without this variable the smoke suite skips the actual device build.
+Build the [local bundle](#optional-local-tools) first. From the repository root:
+
+```sh
+claude mcp add unikit-rust-pair -- node "$PWD/packages/mcp/dist/index.js" --rust-pair emulator-5554
+```
+
+For another client, use `node` with the absolute bundle path, `--rust-pair` and the emulator serial as separate arguments. Do not auto-approve this tool.
+
+| `run_rust_pair` action | What to check |
+| --- | --- |
+| `preview` | Confirm the revision, target emulator and side effects before approving a build |
+| `start` | Starts both builds as one job. Repeating it during a build returns the same job |
+| `status` | Check the stage, log and both host results. Only `verified` means both returned `100` |
+| `stop` | Cancel the build or close the verified desktop window. Closing the window also ends the session |
+
+If the job fails, open the `log` path from `status`, correct the prerequisite and request another preview. Fix an offline or missing emulator before building. A Tauri timeout can mean the accessibility bus is unavailable even after a successful build.
+
+<details>
+<summary>Source, verification, cleanup and device test</summary>
+
+The runner downloads the [pinned calculator](https://github.com/loopy-lim/unikit-bridge/tree/ad827e7c76c03535e76536e50c1a108e1d89a25f) into `$XDG_CACHE_HOME/unikit-rust-pair`, defaulting to `~/.cache/unikit-rust-pair`. Its private copy sets the Tauri input to `42,58` and grants `core:event:allow-listen` to `main` for the event subscription. It does not edit the checkout.
+
+Android verification checks the running app's 13-check marker and build fingerprint. Desktop verification reads the live window's accessibility tree. Neither Metro nor a desktop port is required.
+
+The runner removes build files when the job ends. Logs, dependency caches and the APK remain. To remove just the demo, run `adb -s emulator-5554 uninstall dev.unikit.rustpair` with the correct serial.
+
+After bundling, run the device test from `packages/mcp` in that desktop session. Without the environment variable the suite skips the live build.
+
+```sh
+UNIKIT_TEST_EMULATOR=emulator-5554 node --test scripts/rust-pair.test.mjs
+```
+
+</details>
 
 ## Regenerate bundled data
 
-The sync reads sibling checkouts, so run it on a machine with the family repos side by side (`.../ll3/{unikit,unikit-ui,scriptca,rustra}`). CI never regenerates — it verifies the committed `src/data.ts` only (typecheck + smoke test against the bundled data):
+The checkout contains a snapshot of 71 registry items, component examples and product docs. Clients get new data when they update the package. CI checks the committed snapshot rather than regenerating it.
 
-```sh
-cd packages/mcp && bun run sync:data
-```
+Run these commands in `packages/mcp`:
 
-The sync also regenerates the portal's `public/llms.txt` from `src/scenarios.ts`. To refresh the recipes without sibling checkouts, run `bun run sync:recipes`. The smoke test checks that the generated file matches the current recipes.
+| Task | Command | Inputs and outputs |
+| --- | --- | --- |
+| Refresh portal recipes only | `bun run sync:recipes` | Writes `public/llms.txt` from `src/scenarios.ts` |
+| Refresh everything | `bun run sync:data` | Writes `src/data.ts` and the portal recipes. Requires sibling checkouts |
+| Verify the snapshot | `bun run typecheck` and `bun run smoke` | Bundles the server, exercises the tools and checks recipe consistency |
 
-Sources: portal `src/site.ts` (`PROJECTS`), the sibling `unikit-ui` repo (`registry.json` + `shadcn/registry` `loadRegistryItem` — the same data as `https://ui.ll3.kr/r/<name>.json` — and `docs/components.md`, split per component into usage snippets), and each product root `llms.txt` (all three products: `unikit-ui`, `rustra`, `scriptca`). Products without an `llms.txt` yet are listed with `docsAvailable: false`; writing their `llms.txt` and re-running the sync picks them up automatically.
+For a full refresh, place `unikit`, `unikit-ui`, `rustra` and `scriptca` side by side. The sync reads the portal's `src/site.ts`, each product's `llms.txt`, the UI registry and `docs/components.md`. Products without documentation get `docsAvailable: false` until the next sync that finds their file.

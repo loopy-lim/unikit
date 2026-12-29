@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" stroke="#14245b" stroke-width="3" stroke-linejoin="round">
+  <defs>
+    <g id="layer"><path fill="#6383ff" d="M8 31 64 5l56 26v11L64 68 8 42Z"/><path fill="#2547dc" d="m64 57 56-26v11L64 68Z"/><path fill="currentColor" d="M8 31 64 5l56 26-56 26Z"/></g>
+  </defs>
+  <use href="#layer" y="54" color="#b5ceff"/><use href="#layer" y="27" color="#f3f7ff"/><use href="#layer" color="#456cff"/>
+  <path d="M44 34 60 20l23 6-15 15Z" fill="white" stroke="white"/><path d="m58 32 7-6 8 3-7 6Z" fill="#3056f5" stroke="none"/>
+</svg>

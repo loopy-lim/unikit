@@ -3,6 +3,7 @@ import { ALL_PRODUCTS, PLATFORMS, PROJECT_MODES } from '../packages/mcp/src/scen
 import { guideHref, readSelection, setupPrompt } from './guide-links';
 
 test('설치 가이드와 MCP 첫 요청에 같은 선택을 전달한다', () => {
+  expect(PLATFORMS).toEqual(['web', 'server', 'native', 'tauri', 'expo-tauri']);
   for (const product of ALL_PRODUCTS) for (const platform of PLATFORMS) for (const mode of PROJECT_MODES) {
     const selection = { product, platform, mode };
     for (const page of ['setup', 'mcp']) {

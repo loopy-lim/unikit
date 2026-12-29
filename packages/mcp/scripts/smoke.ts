@@ -247,9 +247,6 @@ async function main() {
     nativeText.slice(0, 160),
   );
 
-  const nsh = textOf(await request('tools/call', { name: 'plan_setup', arguments: { platform: 'nsh', projectMode: 'new' } }));
-  check('plan_setup — NSH 네이티브 진입점과 미지원 코어', nsh.includes('@unikit-bridge/ui/nsh') && nsh.includes('nsh run .') && nsh.includes('rustra — NSH 어댑터 미지원') && nsh.includes('scriptca — NSH 어댑터 미지원'));
-
   const webWasm = textOf(await request("tools/call", {
     name: "plan_setup",
     arguments: { platform: "web", products: ["scriptca"], projectMode: "new" },
@@ -261,7 +258,7 @@ async function main() {
     name: "plan_setup",
     arguments: { platform: "server", products: ["rustra", "scriptca"], projectMode: "new" },
   }));
-  check("plan_setup — 게시된 Node CLI와 나머지 수동 안내", server.includes("@unikit-bridge/rustra@0.15.0 init my-core --host node --setup") &&
+  check("plan_setup — 게시된 Node CLI와 나머지 수동 안내", server.includes("@unikit-bridge/rustra@0.17.0 init my-core --host node --setup") &&
     server.includes("examples/bun-app") && !server.includes("@unikit-bridge/rustra init") && !server.includes("--host bun"));
 
   const tauri = textOf(await request("tools/call", {
@@ -269,7 +266,7 @@ async function main() {
     arguments: { platform: "tauri", products: ["rustra"], projectMode: "new" },
   }));
   check("plan_setup — Tauri의 호환 버전 안내", tauri.includes("extending/tauri-setup.md") &&
-    tauri.includes("2.11.6") && !tauri.includes("--host tauri"));
+    tauri.includes("2.12.7") && !tauri.includes("--host tauri"));
 
   const pair = async (product: string, projectMode: string) => textOf(await request('tools/call', {
     name: 'plan_setup', arguments: { platform: 'expo-tauri', products: [product], projectMode },

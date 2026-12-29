@@ -1,0 +1,28 @@
+.engine-page { padding-bottom: 4rem; }
+.engine-intro, .engine-target, .engine-next { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.engine-intro { padding-block: clamp(2rem, 4vw, 4rem) 1rem; }
+.engine-intro img { width: clamp(4rem, 9vw, 7.5rem); }
+.engine-intro h1 { font-size: clamp(1.65rem, 5.2vw, 4.3rem); letter-spacing: -.06em; line-height: 1.1; }
+.engine-intro p { margin-top: .75rem; font-size: clamp(1rem, 1.6vw, 1.25rem); color: var(--home-text); word-break: keep-all; }
+.engine-links { display: flex; align-items: center; gap: 1.25rem; margin-left: auto; }
+.engine-page .guide-links { border-bottom: 1px solid var(--border); }
+.engine-target, .engine-next { justify-content: space-between; padding-block: 2rem 1rem; }
+.engine-target button { min-width: 6rem; }
+.engine-steps { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 3rem 7%; align-items: start; padding-bottom: 2rem; }
+.engine-steps[hidden] { display: none; }
+.engine-steps > div { min-width: 0; }
+.engine-steps h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.035em; }
+.engine-steps > div > p { color: var(--home-text); line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+.engine-steps > div > * + * { margin-top: 1rem; }
+.engine-commands > div { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.engine-next { border-top: 1px solid var(--border); }
+.engine-next a { display: flex; gap: .65rem; align-items: center; font-weight: 650; min-height: 2.75rem; }
+.engine-next a:hover { color: var(--home-blue); }
+@media (max-width: 55rem) {
+  .engine-steps { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .engine-commands { padding-bottom: 1.5rem; }
+  .engine-links { gap: .8rem; }
+  .engine-intro { display: grid; grid-template-columns: 1fr auto; gap: 1rem; }
+  .engine-intro div { grid-row: 2; grid-column: 1/-1; }
+  .engine-target, .engine-next { gap: .75rem; }
+}

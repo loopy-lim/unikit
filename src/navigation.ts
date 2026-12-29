@@ -31,7 +31,8 @@ export function useNavigationHref() {
 
 export function navigateToSection(id: string) {
   if (!document.getElementById(id)) return;
-  if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+  const hash = `#${encodeURIComponent(id)}`;
+  if (location.hash !== hash) history.pushState(null, '', hash);
   requestAnimationFrame(() => {
     const section = document.getElementById(id);
     if (!section) return;
@@ -46,6 +47,8 @@ export function followSection(event: MouseEvent<HTMLAnchorElement>, onNavigate?:
   const target = event.currentTarget;
   onNavigate?.();
   if (!target.hash || target.pathname !== location.pathname || target.search !== location.search) return;
+  const id = decodeURIComponent(target.hash.slice(1));
+  if (!document.getElementById(id)) return;
   event.preventDefault();
-  navigateToSection(target.hash.slice(1));
+  navigateToSection(id);
 }

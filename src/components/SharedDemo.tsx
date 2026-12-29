@@ -34,13 +34,20 @@ export function SharedDemo({ color, onColorChange, title, onTitleChange }: Share
   }
 
   return (
-    <section id="demo" className="shared-demo">
-      <div className={SHELL}>
-        <div className="demo-intro">
-          <div>
-            <h2 className="showcase-heading" data-section-heading tabIndex={-1}>한 곳을 바꾸면, 세 화면이 함께.</h2>
-            <p className="showcase-description mt-2" id="edit-hint">코드에서 제목과 색상을 바꿔 보세요.</p>
+    <section id="top" className={`${SHELL} shared-demo`}>
+      <div className="demo-intro">
+        <h1 data-section-heading tabIndex={-1}>React 화면 하나로<br /><em>세 가지 앱을.</em></h1>
+        <div className="demo-paths">
+          <p>웹에서 만든 화면과 로직을 Expo 모바일 앱과 Tauri 데스크톱 앱에서 공유하세요.</p>
+          <div className="launch-actions">
+            <a className="launch-start site-focusable" href="/#quickstart" onClick={followSection}>Starter로 시작 <ArrowRight size={17} aria-hidden /></a>
+            <a className="launch-demo site-focusable" href="/engine">React Native용 Engine <ArrowRight size={17} aria-hidden /></a>
           </div>
+        </div>
+      </div>
+      <div id="demo">
+        <div className="demo-controls">
+          <h2 data-section-heading tabIndex={-1} id="edit-hint">제목과 색상을 바꿔 보세요</h2>
           <Button variant="ghost" className="site-focusable demo-reset" onPress={reset}>
             <RotateCcw size={15} aria-hidden />초기화
           </Button>
@@ -87,8 +94,8 @@ export function SharedDemo({ color, onColorChange, title, onTitleChange }: Share
           </div>
         </div>
         <div className="demo-caption flex flex-wrap items-center justify-between gap-x-4">
-          <p>브라우저 미리보기입니다. 메모는 앱마다 따로 저장합니다.</p>
-          <a href="/#quickstart" className="play-next site-focusable" onClick={followSection}>메모 앱 직접 만들기 <ArrowRight size={16} aria-hidden /></a>
+          <p>브라우저 미리보기 · 제목과 색상만 공유하고, 메모는 앱마다 따로 저장합니다.</p>
+          <a href="/#proof" className="play-next site-focusable" onClick={followSection}>실제 앱 화면 보기 <ArrowRight size={16} aria-hidden /></a>
         </div>
       </div>
     </section>

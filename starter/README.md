@@ -1,83 +1,121 @@
 # UniKit Starter
 
-[한국어로 시작하기](docs/README.md) · [아키텍처](docs/architecture.md) · [서비스 실습](docs/service.md) · [컴포넌트 API](docs/api.md) · [CLI 사용법](docs/cli.md) · [플랫폼별 실행](docs/platforms.md) · [OTA 운영](docs/updates.md) · [문제 해결](docs/troubleshooting.md)
+Build a React workspace with `create-unikit`. Use `unikit` to add platforms, generate code and run each app. If you already have a React Native app, [UniKit Engine](#run-a-react-native-app-with-unikit-engine) can open it on macOS or Linux without a WebView.
 
-Start with one React app; add platforms or features without moving your application code. The site and MCP package do not depend on it. `unikit` manages Starter projects; `rustra` is the native bridge CLI in the Rustra checkout. The published Rustra 0.13.0 still owns an old `unikit` bin: do not install it globally alongside Starter.
+[한국어로 시작하기](docs/README.md) · [CLI reference](docs/cli.md) · [Platform setup](docs/platforms.md) · [Troubleshooting](docs/troubleshooting.md)
 
-## One-style shared app (checkout only)
+## Choose a starting point
 
-[Shared Notes walkthrough / 공유 앱 가이드](docs/shared.md). From this repository root:
+| Starting point | Command | Result |
+| --- | --- | --- |
+| New web project | `npx create-unikit notebook` | Interactive setup using the npm release |
+| One Notes screen for web, Expo and Tauri | `unikit new notes --shared` | Vite, UniKit UI and a shared `NotesApp` |
+| Existing npm or Bun Vite React app | `unikit init --dry-run --json` | Preview the workspace changes without moving the app |
+| Existing React Native app | `unikit engine doctor` | Check the app and the separately installed desktop runtime |
+
+> **Checkout required:** `create-unikit@0.1.0` on npm does not include `--shared` or `engine`. The examples below use the CLI in this repository. It needs Node.js `^22.18 || ^24.11 || >=26` and no build step.
+
+## Run shared Notes
+
+Start in the `unikit` repository root with Bun installed. Keep the same shell so `CLI` still points to the Starter executable after you change directories.
 
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"
-node "$CLI" new notes --shared --mobile expo --desktop tauri --nsh --package-manager bun --no-interactive --skip-git
+node "$CLI" new notes --shared --package-manager bun --no-interactive --skip-git
 cd notes
 node "$CLI" dev
 ```
 
-`--shared` selects Vite Notes and UniKit UI. `add shared` upgrades an unmodified Vite Notes example. The browser, Tauri and Expo mount `@starter/app-ui` with a `@starter/core-client` adapter; NSH renders the feature separately. Use `dev all` or `build all` for enabled targets, `doctor --runtime` for CLI probes, `g screen|component NAME --platform mobile|nsh` for host TSX, and `add nsh-ui` with a trusted local `vendor/unikit-ui.tgz` exporting `/nsh`. These options are not in the published 0.1.0 CLI.
+Add a note, reload the page and edit it. Change the heading in `packages/app-ui/index.jsx` to change the screen across hosts. Stop the server before adding a platform. Run only the rows you need.
 
-On shared apps, `add rustra` wires the desktop echo command and enables Expo JSI with Bun. Run `codegen rustra` after installation and before the Expo native build; it generates the local module, changes workspace manifests and runs Bun install. `add scriptca` builds a browser WASM client for web and Tauri. These checks do not replace Notes storage. See [requirements and receipts](docs/shared.md).
+| Host | Add | Run | Where notes live |
+| --- | --- | --- | --- |
+| Browser | Included | `node "$CLI" dev` | Browser storage |
+| Expo | `node "$CLI" add mobile` | `node "$CLI" dev mobile` | SQLite on the device |
+| Tauri | `node "$CLI" add desktop` | `node "$CLI" dev desktop` | Local WebView storage |
 
-## Try it from this checkout
+The browser, Expo and Tauri pass their own `CoreClient` to `NotesApp`. **The apps share code, not saved notes.** See the [storage diagram](docs/architecture.md) and [shared app guide](docs/shared.md).
 
-Use Node 22.18+, 24.11+, or 26+ (even-numbered LTS recommended). No install or build is needed for the CLI itself. From the repository root:
+Use `dev all` to run enabled hosts together or `build all` to build them in sequence. `build mobile` exports an Android JavaScript bundle, not an APK. For native builds, run `bun run android` or `bun run ios` in `apps/mobile`. Tauri requires Rust and [OS dependencies](https://v2.tauri.app/start/prerequisites/).
+
+## Run a React Native app with UniKit Engine
+
+`dev desktop` opens the Starter web app in Tauri. `engine dev` runs an existing React Native app directly. It needs neither `unikit.config.json` nor `init`. Starter does not install the runtime or convert a Vite app to React Native.
+
+[UniKit Engine](https://github.com/loopy-lim/unikit-engine) is not on the public npm registry yet. Prepare **one** of these options:
+
+- **macOS 26 or later on Apple Silicon:** [build the local package](https://github.com/loopy-lim/unikit-engine/blob/main/docs/macos.md) and install its `.tgz` in your app. Starter resolves `@unikit-bridge/engine` from the current directory.
+- **Linux x86_64:** [build the host from source](https://github.com/loopy-lim/unikit-engine#linux에서-앱-실행), then set `UNIKIT_ENGINE_CLI` to the absolute path of `bin/unikit-engine.mjs`. This variable takes precedence over the app's local package.
+
+From the `unikit` repository root, point `CLI` at Starter and switch to a trusted React Native project with dependencies installed:
 
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"
-node "$CLI" new notebook --web vite --example --no-interactive --skip-git
-cd notebook
-node "$CLI" dev
+cd /absolute/path/to/MyReactNativeApp
+node "$CLI" engine doctor && node "$CLI" engine dev
 ```
 
-For the interactive questionnaire run `node "$CLI" new`. To install the two executables locally from a packaged artifact, run `npm pack --pack-destination <existing-directory>` in `starter/`, then `npm install <absolute-tarball-path>` in a separate tools directory. Run its `node_modules/.bin/create-unikit` or `node_modules/.bin/unikit`. For the npm release, use `npx create-unikit notebook` or `bun create unikit notebook`. To use the management commands without a global install, run `npm exec --package=create-unikit -- unikit info` inside a generated workspace.
+`doctor` reports the app name, entry file, versions and host path. The current Engine checks for React 19.3.0, React Native 0.89.1, Metro 0.88.2 and `@react-native/metro-config` 0.89.1. Platform-specific native modules may need separate implementations. Run `node "$CLI" engine dev --help` for host options. Starter forwards arguments and returns the Engine process's exit code.
 
-## Incremental example
+## Extend a workspace
 
-From a generated project root (with `CLI` set as above):
+Run these examples from a Starter project with `CLI` set as above. First inspect what Starter would write:
 
 ```sh
-node "$CLI" add ui --dry-run --json
-node "$CLI" add ui
+node "$CLI" g feature chat --dry-run --json
 node "$CLI" g feature chat
 node "$CLI" g component message --feature chat
 node "$CLI" add query
 node "$CLI" add zod
 node "$CLI" g resource document
-node "$CLI" add mobile
-node "$CLI" add desktop
-node "$CLI" add nsh
-node "$CLI" add ota --url https://updates.example.com
-node "$CLI" dev mobile
-# In a second terminal at the project root:
-node "$CLI" dev desktop
-# Or run the NSH native app (iOS, Android, macOS, Windows, Linux):
-node "$CLI" dev nsh
 ```
 
-`--example` generates the Notes reference application instead of a blank workspace. The service in `packages/features/src/notes` accepts a storage contract and an ID source. Web and the local Tauri window use browser storage and DOM controls. Expo Router renders a separate React Native screen with a SQLite-backed adapter. Each app has its own data; this is code sharing, not cloud sync. `--ui unikit` uses the published component package; `--ui registry` prepares a Vite web consumer for `ui add button` ([registry limits](docs/registry.md)).
+A resource includes a type, service and repository contract. The selected libraries determine whether it also gets a schema, query or store. Connect routes, providers and persistence in your app. The generator does not create a server.
 
-`new --web next` uses Next App Router with a server layout/page and an interactive client boundary. Next does not use Vite for the app build. The Tauri shell currently embeds the Vite web build, so Next + Tauri and Next + Vite+ are rejected rather than silently changing the build system.
+| Task | Command or option | Constraint |
+| --- | --- | --- |
+| Start with a blank app or separate Notes screens | `new my-app --no-example` or `new my-app --example` | `add shared` upgrades an unmodified Vite Notes example |
+| Use Next.js App Router | `new site --web next` | No Tauri or Vite+ |
+| Adopt an existing Vite app | `init` after preview | Supports `add mobile`, `ota`, `rustra` and `scriptca`. No web template replacement |
+| Use UniKit UI | `add ui` or `new my-app --ui registry` | [Registry source copies](docs/registry.md) target Vite web apps |
+| Generate host TSX | `g screen inbox --platform mobile` | Add the mobile host first. The default is DOM |
+| Switch a Starter Vite template to Vite+ | `migrate --toolchain vite-plus --dry-run` | Inspect the file plan before applying |
+| Set up signed app updates | `add ota --url https://updates.example.com` | Enable a native target first. See [publishing and recovery](docs/updates.md) |
 
-`init` adopts a standalone Vite React app using npm or Bun. It validates package declarations and `index.html`, extends array workspaces with `apps/*`, preserves existing scripts, source, tsconfig and existing AGENTS.md, and does not move the web app. This layout supports `add mobile`, `add nsh`, `add ota`, `add rustra` and `add scriptca`, not web template replacements. Check `init --dry-run --json` first.
+### Connect a native core
 
-## Commands and file ownership
+`add rustra` and `add scriptca` create [standalone Bun projects](docs/native.md) under `native/`. A shared app also connects these checks to the screen:
 
-- `new --config <unikit.config.json> --no-interactive` replays template choices. Use `--skip-install` and `--skip-git` to suppress external side effects. Commit application lockfiles (including native consumers' lockfiles). A manifest reproduces template files, not the historical contents of a remote registry or a transitive dependency graph without lockfiles.
-- `g feature|module|component|screen|hook|service|repository|resource|query|store <name>` generates owned source. Use `--feature <existing-feature>` for members. Query/store require the corresponding library. Resource emits a type, service and repository contract; schema/query/store are selected via `add zod|query|zustand`. Wire providers, routes and concrete persistence in the app; the generator does not create a server. Generated components/screens target DOM unless `--platform mobile` or `--platform nsh` is selected.
-- `dev|build [web|mobile|desktop|nsh]`, `test`, `check` invoke package scripts. Default target is web. `build mobile` exports an Android JS bundle, **not an APK**. For native builds use `npm run android` / `npm run ios` in `apps/mobile` with the Expo SDK prerequisites. Tauri requires Rust and the [official OS dependencies](https://v2.tauri.app/start/prerequisites/); `build desktop` builds a local executable, not a signed installer. `add nsh` creates a cross-platform NSH TSX app in `apps/nsh` (`nsh run`, `nsh build --release`, `nsh package`); it requires the `nsh` CLI.
-- `add ota --url https://<origin>` enables Expo Updates, the Tauri updater, and NSH signed package updates behind one generated Cloudflare Worker in `updates/`; `unikit ota keys|deploy|publish|list|activate` manage keys, deploys and releases. See [docs/ota.md](docs/ota.md).
-- `add rustra|scriptca` sets up isolated Bun consumers in `native/`. `codegen [rustra|scriptca]` delegates to official tooling. See [native walkthrough](docs/native.md) for the actual host, invocation and build requirements. Outside shared mode these consumers are not linked to the mobile or Tauri UI. Do not expect Expo Go to load a custom native module.
-- `info` / `config` print the manifest. `doctor --json` reports missing template files and mismatches in expected package scripts/dependencies. It is not a native SDK, ABI or lockfile validator.
-- `migrate --toolchain vite-plus` updates the known Vite template, keeping domain code. All file-changing commands plan before writing. A conflict aborts the file plan. `--force`, where offered, opts into replacing conflicting template files; inspect a dry-run first. `new` never reuses a nonempty directory. User edits outside the transition are untouched. Work in a trusted, non-concurrently-mutated checkout; the CLI is not a filesystem sandbox.
-- Failed file writes trigger best-effort rollback. Installation and Git initialization run **after** generation; if they fail, generated sources remain. Run the indicated package manager's install in the generated root or native subproject, not `new` over the same directory. Registry dry-runs stage official output in a temporary directory but do not modify the project.
+- **Rustra:** Tauri invokes `echo` over IPC. For Expo, use a Bun workspace and run `codegen rustra` after installation and before the native build. This generates the local JSI module, updates manifests and runs Bun install. Expo Go cannot load the module.
+- **Scriptca:** web and Tauri compile a WASM client. Press **Check core** to verify `20 + 22 = 42`. This does not replace Notes storage.
 
-## Verification and outstanding work
+## Inspect and recover
+
+- `info` and `config` print `unikit.config.json`. `doctor --runtime --json` checks expected files, scripts, dependency declarations and CLI versions. It does not validate SDKs, ABIs or lockfiles.
+- `new --config <manifest> --no-interactive` replays template choices. Commit application and native lockfiles to preserve dependency versions. Use `--skip-install` and `--skip-git` to skip installation and Git setup.
+- `new` needs an empty destination. A conflicting edit stops the file plan. Review `--dry-run --json` before using `--force`, which can replace your edits. Registry previews use temporary files and may contact npm. Work in a trusted checkout without concurrent writers.
+- Starter attempts to roll back failed file writes. If installation or Git setup fails later, keep the generated sources and retry that step in the affected directory. Do not run `new` over the project.
+
+<details>
+<summary>Install the CLI from a local package or test this checkout</summary>
+
+Run `npm pack --pack-destination <existing-directory>` in `starter/`. In a separate tools directory, run `npm install <absolute-tarball-path>` and use `node_modules/.bin/create-unikit` or `node_modules/.bin/unikit`. Rustra 0.13.0 also ships a binary named `unikit`. Avoid installing both globally.
+
+For the published CLI, `bun create unikit notebook` also starts the questionnaire. Run `npm exec --package=create-unikit -- unikit info` inside a generated workspace to inspect it without a global install.
+
+From the repository root:
 
 ```sh
 cd starter
 npm test
-UNIKIT_WEB_INTEGRATION=1 UNIKIT_NATIVE_E2E=1 UNIKIT_REGISTRY_LIVE=1 UNIKIT_OTA_E2E=1 UNIKIT_OTA_NSH=1 npm test
 ```
 
-The live suite needs network access, Bun, Cargo and a native linker; `UNIKIT_OTA_TAURI=1` additionally builds the Tauri updater artifacts during the OTA test. See [compatibility and observed results](docs/compatibility.md), [upstream investigation](docs/upstreams.md), and [architecture decisions and roadmap](docs/decisions.md). Unsupported options fail; they do not install placeholder adapters.
+The optional integration suite needs network access, Bun, Cargo and a native linker. Add `UNIKIT_OTA_TAURI=1` to build Tauri updater artifacts too.
+
+```sh
+UNIKIT_WEB_INTEGRATION=1 UNIKIT_NATIVE_E2E=1 UNIKIT_REGISTRY_LIVE=1 UNIKIT_OTA_E2E=1 npm test
+```
+
+[Compatibility checks](docs/compatibility.md) · [Upstream versions](docs/upstreams.md) · [Architecture decisions](docs/decisions.md)
+
+</details>

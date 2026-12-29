@@ -1,6 +1,10 @@
 # Starter CLI 사용법
 
-`create-unikit`은 새 앱을 만들고, `unikit`은 생성한 앱을 관리합니다. 이 문서의 `node "$CLI"`는 [시작하기](README.md)에서 지정한 저장소 버전의 `unikit`입니다. `new`는 상위 디렉터리에서, 나머지는 프로젝트 루트에서 실행하세요.
+`create-unikit`은 새 앱을 만들고, `unikit`은 프로젝트를 관리하거나 별도 Engine을 실행합니다. 아래 예시는 저장소 버전의 `unikit`을 사용합니다. `unikit` 저장소 루트에서 다음 경로를 한 번 지정하세요. 그다음 `new`는 새 프로젝트를 둘 상위 폴더에서, 나머지 명령은 대상 앱의 루트에서 실행합니다.
+
+```sh
+CLI="$PWD/starter/bin/starter.mjs"
+```
 
 ## 어떤 명령으로 시작하나요?
 
@@ -11,18 +15,19 @@
 | 서버 렌더링이 필요함 | `new site --web next` | Next.js App Router 사용. Tauri와 Vite+는 함께 선택할 수 없음 |
 | Starter의 기존 Vite Notes 예제 | `add shared` | 공유 화면으로 전환. 레지스트리 UI는 제외 |
 | 독립 Vite React 앱이 이미 있음 | `init` | 소스를 옮기지 않고 설정과 워크스페이스 추가 |
+| 기존 React Native 앱을 데스크톱에서 실행하려 함 | `engine doctor` | 앱과 별도 설치한 Engine의 실행 환경 확인 |
 
 ## React Native 앱을 UniKit Engine으로 실행하기
 
-`unikit engine`은 [독립 엔진](https://github.com/loopy-lim/unikit-engine)의 CLI에 인수를 그대로 전달합니다. 신뢰하는 앱의 루트에서 로컬 `@unikit-bridge/engine` 패키지를 설치하거나, 소스 빌드한 CLI의 절대 경로를 지정하세요. Starter 설정 파일이나 자동 다운로드는 필요 없습니다.
+기존 React Native 앱을 웹뷰 없이 열려면 `engine dev`를 사용하세요. [첫 메모 앱](README.md)처럼 Vite 앱을 Tauri로 열 때는 `dev desktop`을 사용합니다. Engine은 `add desktop`으로 설치되지 않으며 `unikit.config.json`도 읽지 않습니다.
+
+먼저 [Engine 설치와 실행 가이드](engine.md)에서 앱 버전을 확인하고 macOS 로컬 패키지나 Linux 소스 빌드를 준비하세요. 앱 폴더에서 아래 명령을 실행합니다.
 
 ```sh
-export UNIKIT_ENGINE_CLI=/absolute/path/to/unikit-engine/bin/unikit-engine.mjs
-node "$CLI" engine doctor --platform macos
-node "$CLI" engine dev --platform macos
+node "$CLI" engine doctor && node "$CLI" engine dev
 ```
 
-`--platform`을 생략하면 현재 OS를 사용합니다. `macos`와 `linux`는 각각 해당 OS에서 실행하세요. 기존 `unikit dev desktop`은 계속 Tauri 앱을 실행합니다.
+Starter는 `UNIKIT_ENGINE_CLI`의 절대 경로를 먼저 사용합니다. 값이 없으면 앱에 설치된 `@unikit-bridge/engine`을 찾습니다. `node "$CLI" engine dev --help`로 호스트별 옵션을 확인하세요.
 
 ## 기존 앱을 보존하며 확장하기
 
@@ -35,7 +40,7 @@ node "$CLI" add mobile --dry-run --json
 node "$CLI" add mobile
 ```
 
-`init`은 임의의 모노레포를 변환하지 않습니다. 이 방식으로 도입한 앱에는 모바일, NSH, OTA, Rustra, Scriptca를 추가할 수 있지만 기존 웹 화면을 `add shared`로 교체하거나 Tauri를 자동 연결할 수 없습니다.
+`init`은 임의의 모노레포를 변환하지 않습니다. 이 방식으로 도입한 앱에는 모바일, OTA, Rustra, Scriptca를 추가할 수 있지만 기존 웹 화면을 `add shared`로 교체하거나 Tauri를 자동 연결할 수 없습니다.
 
 ## 기능과 화면 생성하기
 
@@ -51,11 +56,11 @@ node "$CLI" g resource document
 
 `resource`는 타입, 서비스, 저장소 계약을 만듭니다. 서버나 실제 데이터베이스를 만들지는 않습니다. 선택한 라이브러리에 따라 스키마·쿼리·스토어가 추가됩니다. 라우트, Provider와 저장소 구현은 앱에서 연결하세요.
 
-`component`와 `screen`의 기본 대상은 DOM입니다. 모바일이나 NSH를 이미 추가했다면 해당 앱 아래에 전용 TSX를 생성할 수 있습니다.
+`component`와 `screen`의 기본 대상은 DOM입니다. Expo를 추가했다면 `apps/mobile` 아래에 전용 TSX를 생성할 수 있습니다.
 
 ```sh
 node "$CLI" g screen inbox --platform mobile
-node "$CLI" g component counter --platform nsh
+node "$CLI" g component counter --platform mobile
 ```
 
 ## 변경과 검증

@@ -1,71 +1,83 @@
 # {{NAME}} updates
 
-One Cloudflare Worker serves Expo Updates (apps/mobile), Tauri updater releases (apps/desktop), and NSH signed packages (apps/nsh) from the R2 bucket `{{BUCKET}}`. Apps reach it at {{ORIGIN}}.
+Apps check for releases at {{ORIGIN}}. One Cloudflare Worker serves the enabled platforms from the R2 bucket `{{BUCKET}}`.
 
-| Consumer | Reads | Published by |
+| App | Public endpoint | What changes |
 | --- | --- | --- |
-| `expo-updates` | `GET /expo/manifest` (headers `expo-runtime-version`, `expo-platform`, `expo-channel-name`) and the files it links | `unikit ota publish expo --platform android\|ios` |
-| `tauri-plugin-updater` | `GET /tauri/latest.json` and the installers it links | `unikit ota publish tauri` |
-| `nsh/updater` | `GET /nsh/latest.json` (or `/nsh/<channel>/latest.json`), `latest.json.sig`, and `/nsh/releases/<build>/<pkg>.nshpkg` | `unikit ota publish nsh` |
+| Expo · `apps/mobile` | `/expo/manifest` | JavaScript and assets for a matching runtime, platform and channel |
+| Tauri · `apps/desktop` | `/tauri/latest.json` | The entire app, signed with the Tauri key |
 
-Mobile Expo updates replace JavaScript only; Tauri desktop updates replace the whole app, signed with the key from `unikit ota keys`; NSH updates deliver a signed `.nshpkg` bytecode package verified by both the update key and root certificate from `unikit ota keys`.
+Use only the sections for your enabled platforms. Run `unikit` commands at the project root with the same Starter CLI that generated this workspace.
 
-## Set up once
+## 1. Prepare signing keys
 
-```sh
-cd updates
-npx --yes wrangler@4.170.0 login   # or export CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
-npm run bucket                     # creates the R2 bucket
-npm run deploy                     # deploys the worker
-npm run secret                     # sets ADMIN_KEY; generate one with openssl rand -base64 32
-```
+For Tauri, run `unikit ota keys` once before the first native build. Skip this for Expo alone. Back up the private keys outside Git. Installed apps trust their original public keys, so replacing a key can prevent those apps from updating.
 
-The worker is then reachable at `https://{{BUCKET}}.<subdomain>.workers.dev`. To serve {{ORIGIN}} instead, add its host to `wrangler.toml` on an account that owns the zone:
+| Secret | Where it belongs |
+| --- | --- |
+| `ADMIN_KEY` | Worker secret. Set the same value as `OTA_ADMIN_KEY` in the publishing environment, never in an app |
+| `updates/keys/tauri.key` | Local signing key. Pass its contents to CI as `TAURI_SIGNING_PRIVATE_KEY` |
+
+## 2. Configure the Worker
+
+The default hostname is `{{BUCKET}}.<subdomain>.workers.dev`. If you own the zone for `{{HOST}}` and want a custom domain, put this line **above the first TOML section** in `updates/wrangler.toml` before deploying:
 
 ```toml
 routes = [{ pattern = "{{HOST}}", custom_domain = true }]
 ```
 
-Keep two values out of the repository:
+Check that the Worker will serve the exact origin built into your apps. Changing that origin requires a new native build.
 
-- `ADMIN_KEY`: set it as `OTA_ADMIN_KEY` where you publish. Apps never need it.
-- The Tauri private key `updates/keys/tauri.key` (Git-ignored): local builds read it automatically, CI receives it as `TAURI_SIGNING_PRIVATE_KEY`.
-- The NSH signing keys `updates/keys/nsh-*.secret` (Git-ignored): keep `nsh-root.secret` offline; `nsh-release.secret` + `nsh-release.cert` sign `.nshpkg` packages and `nsh-update.secret` signs `latest.json`.
-
-## Publish
-
-From the project root after `unikit ota keys`:
+**The following commands change your Cloudflare account.** Check the account first. Generate a random admin key with `openssl rand -base64 32` and keep it in a secret manager. Supply it at the `npm run secret` prompt.
 
 ```sh
-unikit build desktop                               # signed updater artifacts
-unikit ota publish tauri --notes "Fixed startup"   # uploads them and rewrites latest.json
-unikit ota publish expo --platform android         # expo export, upload, activate
-unikit ota publish expo --platform ios --channel staging
-unikit ota publish nsh --build 2 --version 0.1.1   # nsh publish + update-manifest, upload, activate
-unikit ota list nsh                                # { "current": "2", "ids": ["1", "2"] }
-unikit ota activate nsh --id 1                     # roll back or forward
-unikit ota list expo --platform android            # { "current": "<updateId>", "ids": [...] }
-unikit ota activate expo --platform android --id <updateId>   # roll back or forward
-unikit ota deploy                                  # redeploy the worker after editing it
+cd updates
+npx --yes wrangler@4.170.0 login
+npm run bucket
+npm run deploy
+npm run secret
+cd ..
 ```
 
-`node scripts/publish.mjs publish … --dry-run` prints the manifest or release JSON without uploading. `--dir` publishes an existing `expo export` or Tauri bundle directory, `--arch x86_64,aarch64` names architectures that artifact file names do not reveal, and `OTA_WORKER` uploads to another worker such as `http://127.0.0.1:8787` from `npm run dev`.
+For CI, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` instead of logging in. After editing the Worker, redeploy it from the project root with `unikit ota deploy`.
 
-## Storage layout
+## 3. Preview a release
 
-```
-expo/<runtimeVersion>/<platform>/<channel>/manifest.json     current manifest (never cached)
-expo/<runtimeVersion>/<platform>/<channel>/<updateId>/…       manifest copy, bundle and assets (immutable)
-tauri/latest.json                                             current release (never cached)
-tauri/<version>/<file>                                        installers and .sig files (immutable)
-nsh/<channel>/latest.json[.sig]                               current NSH manifest + signature (never cached)
-nsh/<channel>/<build>/latest.json[.sig]                       stored release snapshot for rollback
-nsh/releases/<build>/<file>                                   signed .nshpkg packages and archives (immutable)
+Choose one target. `--dry-run` can export or sign files locally but does not upload them. Check the version, origin and artifact list before publishing.
+
+```sh
+unikit ota publish expo --platform android --dry-run
 ```
 
-## Limits
+```sh
+unikit build desktop
+unikit ota publish tauri --notes "Fixed startup" --dry-run
+```
 
-- Cloudflare caps request bodies at 100 MB, so files above 95 MB (Tauri 2.13 AppImages bundle WebKitGTK and land near that) are uploaded in 64 MB parts through the worker's `_multipart` routes before `latest.json` is rewritten.
-- The manifest endpoints are public and uncached, so every app launch costs one R2 read. Add a WAF rate limit rule if that matters.
-- expo-updates ignores updates whose runtime version differs, so export from the same checkout and native directories the app was built from.
-- Tauri 2.13 AppImages bundle WebKitGTK, so they are about 100 MB and update without administrator rights. The `.deb` built alongside is a few MB, depends on the system's WebKitGTK 4.1 and installs updates through `dpkg` with a password prompt. Windows updates from the NSIS installer; `.msi` is published too once added to `bundle.targets`.
+- **Expo:** use `--platform ios` for iOS. Export from the source and native directories used for the installed build. The client sends `expo-runtime-version`, `expo-platform` and `expo-channel-name`. A different runtime needs a new native build.
+- **Tauri:** `--dir` selects an existing bundle directory. Use `--arch x86_64,aarch64` if filenames do not identify the architectures.
+
+## 4. Publish and recover
+
+Set `OTA_ADMIN_KEY` and rerun the chosen preview command **without `--dry-run`** to upload and activate the release. For Expo, `--no-activate` uploads without changing the current release. Use the same `--channel` for publishing, listing and activating. The default is `production`.
+
+```sh
+unikit ota list expo --platform android
+```
+
+The list returns `current` and `ids`. Activate a listed Expo release with `unikit ota activate expo --platform android --id <updateId>`.
+
+Changing the feed does not guarantee that a device accepts a downgrade. For Tauri, rebuild the previous code with a higher version and sign it with the original key. Verify the update in an installed app after restarting it.
+
+## Storage and local tests
+
+Run `npm test` inside `updates/` to exercise the Worker. For local publishing, start `npm run dev` there and set `OTA_WORKER=http://127.0.0.1:8787` in a separate publishing shell. Use a local test secret.
+
+```text
+expo/<runtime>/<platform>/<channel>/manifest.json          active manifest
+expo/<runtime>/<platform>/<channel>/<updateId>/            manifest, bundle and assets
+tauri/latest.json                                          active release
+tauri/<version>/                                           installers and signatures
+```
+
+Manifest endpoints are public and uncached. Consider rate limits for frequent reads. The publisher splits files over 95 MiB into 64 MiB parts through the Worker's `_multipart` routes. Linux AppImages include WebKitGTK. Debian packages depend on system WebKitGTK 4.1 and require privileges for `dpkg`. Windows uses NSIS by default.

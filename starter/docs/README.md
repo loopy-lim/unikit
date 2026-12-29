@@ -1,14 +1,19 @@
 # 첫 메모 앱 실행하기
 
-UniKit Starter는 React 웹 앱에서 시작해 필요한 플랫폼을 하나씩 추가하는 CLI입니다. 이 예제에서는 브라우저에서 메모를 저장한 다음, 같은 화면을 Expo와 Tauri에서 사용합니다. NSH는 같은 메모 로직을 쓰되 화면은 네이티브 TSX로 그립니다.
+브라우저에서 메모 한 줄을 저장하고, 제목을 바꾼 뒤 같은 화면을 모바일이나 데스크톱에서 열어 봅니다. 웹만 실행할 때는 Rust, Android SDK, Xcode가 필요 없습니다.
 
-> 이 문서는 **저장소 버전** 기준입니다. npm의 `create-unikit@0.1.0`에는 `--shared`와 `add nsh-ui`가 없습니다. 아래 명령은 macOS·Linux 셸에서 실행하세요.
+> 이미 React Native 앱이 있고 macOS나 Linux에서 웹뷰 없이 실행하려면 [UniKit Engine 설치와 실행](engine.md)으로 건너뛰세요. 이 메모 앱은 만들지 않아도 됩니다.
 
-## 1. 웹에서 시작하기
+## 1. 브라우저에서 메모 저장하기
 
-Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. 웹만 시작할 때는 Rust, Android SDK, Xcode가 필요하지 않습니다.
+Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. npm의 `create-unikit@0.1.0`에는 `--shared`가 없어 저장소에 있는 CLI를 사용합니다.
 
-`unikit` 저장소 루트에서 실행하세요. `CLI`에 절대 경로를 저장하므로 프로젝트로 이동한 뒤에도 같은 명령을 쓸 수 있습니다.
+처음이라면 macOS나 Linux 터미널에서 저장소를 내려받으세요. 이미 `unikit` 저장소 루트에 있다면 다음 코드 블록부터 실행하세요.
+
+```sh
+git clone https://github.com/loopy-lim/unikit.git
+cd unikit
+```
 
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"
@@ -17,30 +22,45 @@ cd notes
 node "$CLI" dev
 ```
 
-터미널에 표시된 주소를 열고 **Note text**에 메모를 입력한 다음 **Add note**를 누르세요. 새로고침한 뒤에도 메모가 남고, **Edit**과 **Delete**가 동작하면 첫 실행이 끝났습니다.
+터미널에 나온 주소를 열고 **Note text**에 `우유 사기`를 입력하세요. **Add note**를 누르고 새로고침해도 메모가 남아 있어야 합니다. **Edit**으로 내용을 고친 다음 **Save changes**를 누르세요.
 
-## 2. 파일이 어디에 생겼나요?
+## 2. 공유 화면 한 줄 바꾸기
 
-- `apps/web/src/App.tsx`에서 브라우저용 클라이언트를 화면에 전달합니다.
-- `packages/app-ui/index.jsx`에서 입력란과 메모 목록을 수정합니다. Expo와 Tauri도 이 화면을 씁니다.
-- `packages/features/src/notes`에서 빈 메모를 거부하는 규칙과 생성·수정·삭제 동작을 관리합니다.
-- `packages/core-client`에서 화면이 사용할 메모 서비스와 선택적 코어 확인 함수를 정의합니다.
-- `unikit.config.json`은 선택한 플랫폼과 기능을 기록합니다. 의존성 버전까지 재현하려면 잠금 파일도 보관하세요.
+`notes/packages/app-ui/index.jsx`에서 `Notes`가 들어 있는 제목 줄을 찾아 다음처럼 바꿔 저장하세요.
 
-## 3. 다음 작업 선택하기
+```jsx
+<Text className="text-2xl font-semibold text-foreground">오늘 할 일</Text>
+```
 
-개발 서버를 `Ctrl+C`로 종료하고 같은 터미널에서 이어서 실행하세요. 새 터미널이라면 `CLI`를 다시 지정해야 합니다.
+메모 목록 위에 **오늘 할 일**이 보이고 아까 적은 메모는 그대로 남습니다. 아래 표에서 파일 경로는 모두 `notes/` 기준입니다.
 
-| 하고 싶은 일 | 읽을 문서 |
+| 바꾸려는 동작 | 열어 볼 파일이나 폴더 |
 | --- | --- |
-| 한 화면이 플랫폼별 저장소를 사용하는 구조 보기 | [아키텍처와 호출 흐름](architecture.md) |
-| SQLite와 웹 API로 요청 접수 서비스 만들기 | [단계별 서비스 실습](service.md) |
-| UI의 속성, 이벤트, 타입과 가져오기 경로 찾기 | [컴포넌트 API](api.md) |
-| 기존 Vite 앱을 유지하거나 새 기능 만들기 | [CLI 사용법](cli.md) |
-| Android·iOS·데스크톱·NSH에서 실행하기 | [플랫폼별 실행](platforms.md) |
-| Rustra, Scriptca, NSH용 UniKit UI 연결하기 | [공유 화면과 코어 연결](shared.md) |
-| 에이전트로 파일 변경 전 미리보기 | [MCP 사용법](agents.md) |
-| 업데이트 서버 준비와 이전 버전 복구 | [OTA 운영](updates.md) |
-| 빌드 오류, 실행 환경, 지원 범위 확인 | [문제 해결](troubleshooting.md) · [검증 기록](compatibility.md) |
+| 제목, 입력란, 편집 버튼 | `packages/app-ui/index.jsx` |
+| 빈 메모 거부, 생성, 수정, 삭제 | `packages/features/src/notes` |
+| 화면에 전달할 메모 서비스와 선택적 코어 확인 함수 | `packages/core-client/index.ts` |
+| 브라우저 저장소와 화면 연결 | `apps/web/src/App.tsx` |
+| 선택한 플랫폼과 기능 | `unikit.config.json` |
 
-**코드를 공유해도 데이터가 동기화되지는 않습니다.** 브라우저와 Tauri는 각자의 웹 저장소, Expo는 SQLite, NSH는 자체 저장소를 사용합니다. 포털의 Markdown 편집기와 Rust 계산기는 이 메모 앱과는 별도 예제입니다.
+## 3. 다른 앱에서 확인하기
+
+`Ctrl+C`로 웹 서버를 종료하세요. [플랫폼별 준비물](platforms.md)을 확인한 뒤 같은 터미널의 `notes` 폴더에서 한 가지를 선택하세요. 새 터미널을 열었다면 `CLI`에 `starter/bin/starter.mjs`의 절대 경로를 다시 지정하세요.
+
+| 대상 | 처음 한 번 | 실행 |
+| --- | --- | --- |
+| Expo 모바일 | `node "$CLI" add mobile` | `node "$CLI" dev mobile` |
+| Tauri 데스크톱 | `node "$CLI" add desktop` | `node "$CLI" dev desktop` |
+
+Expo와 Tauri에서도 **오늘 할 일**이 보입니다. 브라우저에서 적은 메모가 보이지 않는 것은 정상입니다. 브라우저와 Tauri는 각자의 웹 저장소를 쓰고 Expo는 SQLite를 씁니다.
+
+## 다음 실습
+
+| 궁금한 점 | 문서 |
+| --- | --- |
+| 저장 버튼을 누르면 어떤 코드가 실행되나요? | [호출 흐름과 저장소 그림](architecture.md) |
+| 실제 서버에 데이터를 저장하려면요? | [SQLite와 웹 API로 요청 접수 서비스 만들기](service.md) |
+| 버튼 속성을 찾거나 소스를 직접 바꾸려면요? | [컴포넌트 API](api.md) · [UI 레지스트리](registry.md) |
+| 기존 앱에 적용하거나 새 기능을 만들려면요? | [Starter CLI](cli.md) · [UniKit Engine](engine.md) · [MCP로 미리보기](agents.md) |
+| Rust나 WASM 호출을 확인하려면요? | [코어만 실행하기](native.md) · [공유 화면에 연결하기](shared.md) |
+| 설치된 앱에 새 버전을 보내려면요? | [업데이트 게시와 복구](updates.md) · [Cloudflare 설정](ota.md) |
+| 예제와 다르게 동작하나요? | [문제 해결](troubleshooting.md) · [검증 기록](compatibility.md) |

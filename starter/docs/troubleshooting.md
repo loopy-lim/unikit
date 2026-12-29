@@ -1,5 +1,7 @@
 # 문제 해결
 
+기존 React Native 앱에서 `engine` 명령이 실패하면 [Engine 실행 환경과 문제 해결](engine.md)을 확인하세요. 아래 진단 명령은 Starter 프로젝트용입니다.
+
 먼저 `unikit.config.json`이 있는 프로젝트 루트에서 현재 구성과 도구를 확인하세요. 새 터미널에서 작업 중이면 `CLI`를 저장소의 `starter/bin/starter.mjs` 절대 경로로 다시 지정합니다.
 
 ```sh
@@ -21,7 +23,6 @@ node "$CLI" doctor --runtime --json
 - **Expo에서 Rust 모듈을 찾지 못합니다.** Bun 기반 공유 앱인지 확인하세요. `codegen rustra`로 모듈을 생성한 뒤 개발용 네이티브 앱을 다시 빌드합니다. Expo Go나 JS 새로고침만으로는 모듈이 추가되지 않습니다.
 - **`contract hash mismatch`가 표시됩니다.** 스키마와 설치된 네이티브 바이너리의 조합을 확인하세요. 같은 소스에서 코드 생성, Rust 빌드, 네이티브 앱 설치를 다시 진행합니다. 계약 검사를 끄지 마세요.
 - **WASM을 찾지 못합니다.** `native/scriptca`의 의존성과 Zig 0.13.0을 확인하고 `codegen scriptca`를 실행하세요. 브라우저 개발자 도구에서 `.wasm` 응답이 HTML이 아닌지 확인합니다. 정상 예제 결과는 `Scriptca: 42`입니다.
-- **NSH에서 `/nsh`를 가져오지 못합니다.** npm UI 0.7.2에는 이 진입점이 없습니다. [로컬 UI 패키지 준비](shared.md)를 따라 `vendor/unikit-ui.tgz`를 확인하고 `nsh --version`으로 CLI 버전을 확인하세요.
 
 ## 업데이트
 
