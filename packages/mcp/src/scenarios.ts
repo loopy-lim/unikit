@@ -136,7 +136,9 @@ function pairedRecipe(product: ProductId, mode: ProjectMode): Recipe {
   };
 }
 
-const rustraAvailability = text('npm `@unikit-bridge/rustra@0.17.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.');
+const rustraCli = '@unikit-bridge/rustra@0.18.0';
+const scriptcaCli = '@unikit-bridge/scriptca@0.1.2';
+const rustraAvailability = text(`npm \`${rustraCli}\`과 crates.io \`unikit-bridge@0.13.1\`은 버전 번호가 다릅니다. CLI 이름은 \`rustra\`입니다.`);
 
 export function recommendedProduct(platform: PlatformId): ProductId {
   return platform === 'server' ? 'rustra' : 'ui';
@@ -181,12 +183,12 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
       return {
         status: 'published',
         title: 'Node.js에서 Rust 함수 호출',
-        summary: '게시된 CLI로 프로젝트를 만들고 Rust echo 응답을 확인합니다.',
+        summary: '프로젝트를 만들고 TypeScript에서 Rust의 add 함수를 호출합니다.',
         blocks: [
           rustraAvailability,
           text('준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.'),
-          code('작업 디렉터리 · Node 프로젝트 생성 및 실행', 'bunx --bun @unikit-bridge/rustra@0.17.0 init my-core --host node --setup'),
-          text('터미널에서 `hello from TypeScript`를 확인합니다.'),
+          code('작업 디렉터리 · Node 프로젝트 생성 및 실행', `bunx --bun ${rustraCli} init my-core --host node --setup`),
+          text('`add(20, 22)`의 결과로 터미널에 `42`가 출력됩니다.'),
           link('rustra 시작 가이드', PRODUCT_DOCS.rustra),
         ],
       };
@@ -209,18 +211,32 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
     };
   }
 
+  if (platform === 'server' && mode === 'new') {
+    return {
+      status: 'published',
+      title: 'Bun에서 TypeScript 코어 실행',
+      summary: 'Bun과 clang 또는 cc를 준비하세요. 저장소를 복제할 필요가 없습니다.',
+      blocks: [
+        code('작업 디렉터리 · Bun 프로젝트 생성 및 실행', `bunx --bun ${scriptcaCli} init my-scriptca --host bun\ncd my-scriptca\nbun install\nbun run doctor\nbun run build\nbun start`),
+        text('터미널에서 `{"sum":42,"hi":"hello, bun"}`을 확인합니다.'),
+        link('scriptca 시작 가이드', PRODUCT_DOCS.scriptca),
+      ],
+    };
+  }
+
   const browser = platform === 'web';
   const example = browser ? 'vite' : platform === 'native' ? 'react-native' : platform === 'tauri' ? 'tauri' : 'bun';
   return {
     status: 'guide',
     title: browser ? (mode === 'new' ? '브라우저에서 WASM 예제 확인' : '기존 웹 앱에 WASM 코어 연결') : (mode === 'new' ? '호스트 예제로 TypeScript 코어 살펴보기' : '기존 앱에 TypeScript 코어 연결'),
-    summary: 'npm 미게시 상태입니다. 공식 소스 예제를 사용하세요.',
+    summary: 'npm 패키지로 코어를 설치하고 호스트에 맞는 클라이언트를 생성합니다.',
     blocks: [
       ...(browser ? [
         link('공식 브라우저 WASM 데모 열기', 'https://scriptca.ll3.kr/#demo'),
         text('데모에서 계산 시트의 셀을 바꿔 결과가 갱신되는지 확인할 수 있습니다. 로컬 Vite 예제를 빌드했다면 브라우저에 `"sum":42`가 표시되고 `.wasm` 요청이 성공하는지 확인하세요.'),
       ] : []),
-      text('소스 빌드에는 Bun과 clang이 필요합니다. 브라우저 타깃에는 저장소 CI가 사용하는 Zig 0.13.x도 준비하세요. 포털 점검에서는 Linux에서 scriptc 빌드가 `SC3004`로 중단된 사례가 있어 소스 자동 설치는 안내하지 않습니다.'),
+      text('CLI 실행에는 Bun이 필요합니다. 네이티브 빌드에는 clang 또는 cc, 브라우저용 WASM 빌드에는 Zig 0.13.x를 준비하세요.'),
+      code('앱 루트 · CLI 설치', `bun add -d ${scriptcaCli}`),
       ...(mode === 'existing' ? [text(browser
         ? 'Vite 또는 Next.js 플러그인을 연결하고 브라우저용 WebAssembly를 빌드합니다. drop-in 방식은 ES2022 이상이 필요합니다.'
         : '호스트 예제를 참고해 생성된 클라이언트와 네이티브 산출물을 앱에 연결하고, 실제 환경에서 코어 호출을 확인합니다.')] : []),
@@ -253,7 +269,7 @@ export function renderLlmsTxt(): string {
   const lines = [
     '# UniKit', '',
     '> 웹과 React Native에서 UI를 공유하고, Rust나 TypeScript로 작성한 코어를 앱에 연결하는 도구 모음입니다.', '',
-    '아래 레시피 중 앱에 맞는 플랫폼과 프로젝트 상태를 고르세요. 지원하지 않는 조합, npm 미게시 패키지, 추가 소스 빌드가 필요한 경로는 본문에 표시합니다.', '',
+    '아래 레시피 중 앱에 맞는 플랫폼과 프로젝트 상태를 고르세요. 지원하지 않는 조합과 추가 빌드가 필요한 경로는 본문에 표시합니다.', '',
     '## 기존 React Native 앱을 데스크톱에서 열기', '',
     '[UniKit Engine](https://unikit.ll3.kr/engine)은 macOS와 Linux에서 웹뷰 없이 bare React Native 앱을 실행합니다. npm에 공개되기 전이므로 [Engine 문서](https://unikit.ll3.kr/docs?topic=engine)에 따라 로컬 패키지 또는 소스 빌드를 준비하세요. Tauri용 웹 앱과 별개이며 MCP의 `plan_setup`이나 실행 도구가 Engine을 설치하거나 실행하지 않습니다.', '',
     '## MCP에 플랜 요청하기', '',

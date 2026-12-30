@@ -242,7 +242,7 @@ async function main() {
       nativeText.includes('@import "uniwind";') &&
       nativeText.includes("React Native 앱에 Rust 코어 연결") &&
       nativeText.includes("### scriptca — 기존 앱에 TypeScript 코어 연결") &&
-      nativeText.includes("npm 미게시") && nativeText.includes("externalNativeBuild") &&
+      nativeText.includes("bun add -d @unikit-bridge/scriptca@0.1.2") && nativeText.includes("externalNativeBuild") &&
       nativeText.includes("expo start"),
     nativeText.slice(0, 160),
   );
@@ -252,14 +252,15 @@ async function main() {
     arguments: { platform: "web", products: ["scriptca"], projectMode: "new" },
   }));
   check("plan_setup — 브라우저 WASM 데모와 소스 검증 기준", webWasm.includes("https://scriptca.ll3.kr/#demo") &&
-    webWasm.includes("examples/vite-app") && webWasm.includes('"sum":42') && webWasm.includes(".wasm") && !webWasm.includes('```sh'));
+    webWasm.includes("examples/vite-app") && webWasm.includes('"sum":42') && webWasm.includes(".wasm") && webWasm.includes("bun add -d @unikit-bridge/scriptca@0.1.2") && !webWasm.includes('미게시'));
 
   const server = textOf(await request("tools/call", {
     name: "plan_setup",
     arguments: { platform: "server", products: ["rustra", "scriptca"], projectMode: "new" },
   }));
-  check("plan_setup — 게시된 Node CLI와 나머지 수동 안내", server.includes("@unikit-bridge/rustra@0.17.0 init my-core --host node --setup") &&
-    server.includes("examples/bun-app") && !server.includes("@unikit-bridge/rustra init") && !server.includes("--host bun"));
+  check("plan_setup — 공개 CLI로 Rust와 TypeScript 코어 실행", server.includes("@unikit-bridge/rustra@0.18.0 init my-core --host node --setup") &&
+    server.includes("add(20, 22)") && server.includes("`42`") && !server.includes("hello from TypeScript") &&
+    server.includes("@unikit-bridge/scriptca@0.1.2 init my-scriptca --host bun") && server.includes('{"sum":42,"hi":"hello, bun"}'));
 
   const tauri = textOf(await request("tools/call", {
     name: "plan_setup",
@@ -324,7 +325,7 @@ async function main() {
   const rustraText = textOf(rustraDocs);
   check(
     "get_docs — rustra llms.txt 전문",
-    rustraText.includes("# rustra") && rustraText.length > 1000,
+    rustraText.includes("# rustra") && rustraText.includes("@unikit-bridge/rustra@0.18.0") && rustraText.length > 1000,
     `길이 ${rustraText.length}`,
   );
 
@@ -335,7 +336,7 @@ async function main() {
   const scriptcaText = textOf(scriptcaDocs);
   check(
     "get_docs — scriptca llms.txt 전문",
-    scriptcaText.includes("# scriptca") && scriptcaText.length > 1000,
+    scriptcaText.includes("# scriptca") && scriptcaText.includes("@unikit-bridge/scriptca@0.1.2") && !scriptcaText.includes("미게시") && scriptcaText.length > 1000,
     `길이 ${scriptcaText.length}`,
   );
 

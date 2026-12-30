@@ -39,4 +39,6 @@ UNIKIT_NATIVE_E2E=1 node --test starter/test/native.test.mjs
 
 저장소 루트에서 실행하면 두 소비자 앱을 생성하고 설치·빌드한 뒤 반환값까지 확인합니다. 플래그가 없으면 템플릿 선택과 버전만 검사합니다. `/tmp` 공간이 부족하면 여유가 있는 디스크에 `TMPDIR`을 지정하세요.
 
-독립 실행 성공은 기기 연결을 보장하지 않습니다. Rustra 0.13.0의 `init`에는 Tauri 호스트가 없고, 새 이름의 Scriptca 패키지는 조사 시점에 미게시였습니다. 대상별 코드 생성, 네이티브 빌드, 실제 앱에서의 호출을 별도로 확인하세요.
+새 프로젝트는 `bunx --bun @unikit-bridge/scriptca@0.1.2 init demo --host bun`으로 시작할 수 있습니다. 새 CLI는 `scriptca`이고 생성 경로는 `.scriptca/generated`입니다. 기존 템플릿과는 생성 경로와 패키지 이름이 달라 의존성 이름만 교체하면 안 됩니다.
+
+독립 실행 성공은 기기 연결을 보장하지 않습니다. Rustra 0.13.0의 `init`에는 Tauri 호스트가 없습니다. 대상별 코드 생성, 네이티브 빌드, 실제 앱에서의 호출을 별도로 확인하세요.

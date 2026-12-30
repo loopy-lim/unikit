@@ -1,6 +1,6 @@
 {
   "name": "@unikit-bridge/mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "MCP server for the unikit-bridge family — search, inspect, and install UniKit UI (web + React Native) components, plan setup by platform (UI, rustra, scriptca), and read per-product docs. Offline by default, with opt-in Starter CLI and Linux/Android Rust demo runners.",
   "license": "MIT",
   "type": "module",

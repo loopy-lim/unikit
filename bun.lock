@@ -30,7 +30,7 @@
     },
     "packages/mcp": {
       "name": "@unikit-bridge/mcp",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "bin": {
         "unikit-mcp": "dist/index.js",
       },

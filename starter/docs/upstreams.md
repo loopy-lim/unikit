@@ -2,6 +2,8 @@
 
 현재 설치 방법은 [UniKit UI](https://ui.ll3.kr/docs), [rustra](https://rustra.ll3.kr/docs/README), [scriptca](https://scriptca.ll3.kr/docs?topic=quickstart), [Engine](engine.md) 문서를 참고하세요. 아래는 Starter 예제 작성 당시의 검증 기록입니다. 최신 버전으로 바꾸면 같은 결과가 나오는지 다시 확인하세요.
 
+**2026-12-30 확인:** npm에서 `@unikit-bridge/ui@0.9.0`, `@unikit-bridge/rustra@0.18.0`, `@unikit-bridge/scriptca@0.1.2`를 받을 수 있습니다. 새 Rustra 프로젝트는 `add(20, 22)`로 `42`를 출력합니다. Starter 템플릿을 재현하려면 [기존 템플릿의 고정 버전](native.md)을 사용하세요.
+
 **2026-12-12 확인:** npm에는 UI 0.7.2와 Rustra 0.15.0이 게시되어 있습니다. `bunx --bun @unikit-bridge/rustra@0.15.0 init my-core --host node --setup`은 crates.io `unikit-bridge` 0.13.0과 함께 `hello from TypeScript`를 반환했습니다. `@unikit-bridge/scriptca`는 여전히 404를 반환했습니다. [공유 앱](shared.md)에서 사용한 버전과 패치를 확인하세요.
 
 아래는 **2026-12-02 UTC 당시** 공개 레지스트리와 압축 파일을 대조한 기록입니다. 소스 링크는 당시 커밋으로 고정했습니다. 제품별 검사 명령은 별도 체크아웃에서 재현하는 방법이며 [Starter 생성 앱의 검증 결과](compatibility.md)와 다릅니다.

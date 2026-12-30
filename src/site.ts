@@ -44,9 +44,9 @@ export const PROJECTS: Project[] = [
   {
     id: 'scriptca', name: 'scriptca', role: 'TypeScript 코어',
     tagline: 'TypeScript 코어를 브라우저용 WebAssembly 모듈이나 네이티브 라이브러리로 컴파일합니다.',
-    runtime: 'Node.js · Bun · React Native · Tauri · 브라우저', availability: '소스 예제 제공 · npm 미게시',
+    runtime: 'Node.js · Bun · React Native · Tauri · 브라우저', availability: 'npm CLI · 호스트별 예제',
     repo: 'loopy-lim/scriptca', site: 'https://scriptca.ll3.kr', docs: PRODUCT_DOCS.scriptca,
-    packages: [{ name: '@unikit-bridge/scriptca', registry: 'npm' }],
+    packages: [{ name: '@unikit-bridge/scriptca', url: npmUrl('@unikit-bridge/scriptca'), registry: 'npm' }],
     defaultPlatform: 'web',
   },
 ];
