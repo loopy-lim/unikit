@@ -17,7 +17,7 @@ Build a React workspace with `create-unikit`. Use `unikit` to add platforms, gen
 
 ## Run shared Notes
 
-With Bun installed, run `npx create-unikit@0.2.1 notes --shared --package-manager bun --no-interactive --skip-git`. Then run `cd notes` and `npx --package=create-unikit@0.2.1 unikit dev`.
+With Bun installed, run `npx create-unikit@0.2.2 notes --shared --package-manager bun --no-interactive --skip-git`. Then run `cd notes` and `npx --package=create-unikit@0.2.2 unikit dev`.
 
 Alternatively, run the following from the `unikit` repository root. Keep the same shell so `CLI` still points to the Starter executable after you change directories.
 

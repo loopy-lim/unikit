@@ -38,7 +38,7 @@ For other stdio clients, set the command to `npx` and the arguments to `["-y", "
 | `--starter-root /absolute/path` | `starter_new`, `starter_add` | Writes project files only after preview and approval |
 | `--rust-pair emulator-5554` | `run_rust_pair` | Downloads and builds a sample, installs an APK and opens a desktop window on `start` |
 
-Version 0.4.1 includes the Rust runner, Starter 0.2.1 and its templates. For example, run `npx -y @unikit-bridge/mcp@0.4.1 --starter-root /absolute/path` to enable the Starter tools. To use the local build in the examples below, run these commands once at the `unikit` repository root:
+Version 0.4.2 includes the Rust runner, Starter 0.2.2 and its templates. For example, run `npx -y @unikit-bridge/mcp@0.4.2 --starter-root /absolute/path` to enable the Starter tools. To use the local build in the examples below, run these commands once at the `unikit` repository root:
 
 ```sh
 bun install --frozen-lockfile

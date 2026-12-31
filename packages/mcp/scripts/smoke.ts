@@ -258,7 +258,7 @@ async function main() {
     name: "plan_setup",
     arguments: { platform: "server", products: ["rustra", "scriptca"], projectMode: "new" },
   }));
-  check("plan_setup — 공개 CLI로 Rust와 TypeScript 코어 실행", server.includes("@unikit-bridge/rustra@0.18.0 init my-core --host node --setup") &&
+  check("plan_setup — 공개 CLI로 Rust와 TypeScript 코어 실행", server.includes("@unikit-bridge/rustra@0.19.0 init my-core --host node --setup") &&
     server.includes("add(20, 22)") && server.includes("`42`") && !server.includes("hello from TypeScript") &&
     server.includes("@unikit-bridge/scriptca@0.1.2 init my-scriptca --host bun") && server.includes('{"sum":42,"hi":"hello, bun"}'));
 
@@ -267,7 +267,7 @@ async function main() {
     arguments: { platform: "tauri", products: ["rustra"], projectMode: "new" },
   }));
   check("plan_setup — Tauri의 호환 버전 안내", tauri.includes("extending/tauri-setup.md") &&
-    tauri.includes("2.12.7") && !tauri.includes("--host tauri"));
+    tauri.includes("0.14.0의 tauri 기능은 Tauri 2.13.1과 Rust 1.92") && !tauri.includes("--host tauri"));
 
   const pair = async (product: string, projectMode: string) => textOf(await request('tools/call', {
     name: 'plan_setup', arguments: { platform: 'expo-tauri', products: [product], projectMode },
@@ -325,7 +325,7 @@ async function main() {
   const rustraText = textOf(rustraDocs);
   check(
     "get_docs — rustra llms.txt 전문",
-    rustraText.includes("# rustra") && rustraText.includes("@unikit-bridge/rustra@0.18.0") && rustraText.length > 1000,
+    rustraText.includes("# rustra") && rustraText.includes("@unikit-bridge/rustra@0.19.0") && rustraText.length > 1000,
     `길이 ${rustraText.length}`,
   );
 

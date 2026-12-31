@@ -271,9 +271,9 @@ React 화면에 연결하려면 브라우저를 선택합니다. 서버의 코�
 
 호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm `@unikit-bridge/rustra@0.18.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
+npm `@unikit-bridge/rustra@0.19.0`과 crates.io `unikit-bridge@0.14.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
-Cargo에 `unikit-bridge = "0.13.1"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.
+Cargo에 `unikit-bridge = "0.14.0"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.
 
 [호스트 연결 가이드](https://github.com/loopy-lim/unikit-bridge/blob/main/docs/getting-started.md)
 
@@ -309,14 +309,14 @@ React 화면에 연결하려면 브라우저를 선택합니다. 서버의 코�
 
 프로젝트를 만들고 TypeScript에서 Rust의 add 함수를 호출합니다.
 
-npm `@unikit-bridge/rustra@0.18.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
+npm `@unikit-bridge/rustra@0.19.0`과 crates.io `unikit-bridge@0.14.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 준비물: Rust 툴체인, Node.js, Bun. 기존 앱과 별도 디렉터리에서 실행하세요.
 
 작업 디렉터리 · Node 프로젝트 생성 및 실행
 
 ```sh
-bunx --bun @unikit-bridge/rustra@0.18.0 init my-core --host node --setup
+bunx --bun @unikit-bridge/rustra@0.19.0 init my-core --host node --setup
 ```
 
 `add(20, 22)`의 결과로 터미널에 `42`가 출력됩니다.
@@ -395,7 +395,7 @@ global.css · 앱 루트
 
 호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm `@unikit-bridge/rustra@0.18.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
+npm `@unikit-bridge/rustra@0.19.0`과 crates.io `unikit-bridge@0.14.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니다. 생성된 클라이언트를 연결한 뒤 개발 빌드에서 실제 Rust 호출을 확인합니다.
 
@@ -482,7 +482,7 @@ global.css · 앱 루트
 
 호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm `@unikit-bridge/rustra@0.18.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
+npm `@unikit-bridge/rustra@0.19.0`과 crates.io `unikit-bridge@0.14.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 제품 저장소의 예제로 연결 구조를 먼저 확인합니다.
 
@@ -607,9 +607,9 @@ bun run dev
 
 호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm `@unikit-bridge/rustra@0.18.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
+npm `@unikit-bridge/rustra@0.19.0`과 crates.io `unikit-bridge@0.14.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
-`unikit-bridge` 0.13.1의 tauri 기능은 Tauri 2.12.7을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
+`unikit-bridge` 0.14.0의 tauri 기능은 Tauri 2.13.1과 Rust 1.92 이상을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
 
 [호스트 연결 가이드](https://github.com/loopy-lim/unikit-bridge/blob/main/docs/extending/tauri-setup.md)
 
@@ -736,13 +736,13 @@ bun run dev
 
 호스트별로 생성한 클라이언트와 네이티브 코어를 연결합니다.
 
-npm `@unikit-bridge/rustra@0.18.0`과 crates.io `unikit-bridge@0.13.1`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
+npm `@unikit-bridge/rustra@0.19.0`과 crates.io `unikit-bridge@0.14.0`은 버전 번호가 다릅니다. CLI 이름은 `rustra`입니다.
 
 제품 저장소의 예제로 연결 구조를 먼저 확인합니다.
 
 [호스트 예제](https://github.com/loopy-lim/unikit-bridge/tree/main/examples/tauri-calculator)
 
-`unikit-bridge` 0.13.1의 tauri 기능은 Tauri 2.12.7을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
+`unikit-bridge` 0.14.0의 tauri 기능은 Tauri 2.13.1과 Rust 1.92 이상을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.
 
 [호스트 연결 가이드](https://github.com/loopy-lim/unikit-bridge/blob/main/docs/extending/tauri-setup.md)
 

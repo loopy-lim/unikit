@@ -63,7 +63,7 @@ cd /absolute/path/to/MyReactNativeApp
 
 ## Starter에서 같은 명령 실행하기
 
-Engine을 준비한 뒤 앱 폴더에서 `npx --package=create-unikit@0.2.1 unikit engine doctor`로 설치를 확인할 수 있습니다. [저장소의 Starter CLI](cli.md)를 사용한다면 아래처럼 절대 경로를 지정하세요.
+Engine을 준비한 뒤 앱 폴더에서 `npx --package=create-unikit@0.2.2 unikit engine doctor`로 설치를 확인할 수 있습니다. [저장소의 Starter CLI](cli.md)를 사용한다면 아래처럼 절대 경로를 지정하세요.
 
 ```sh
 CLI=/absolute/path/to/unikit/starter/bin/starter.mjs

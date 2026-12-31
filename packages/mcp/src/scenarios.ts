@@ -136,9 +136,9 @@ function pairedRecipe(product: ProductId, mode: ProjectMode): Recipe {
   };
 }
 
-const rustraCli = '@unikit-bridge/rustra@0.18.0';
+const rustraCli = '@unikit-bridge/rustra@0.19.0';
 const scriptcaCli = '@unikit-bridge/scriptca@0.1.2';
-const rustraAvailability = text(`npm \`${rustraCli}\`과 crates.io \`unikit-bridge@0.13.1\`은 버전 번호가 다릅니다. CLI 이름은 \`rustra\`입니다.`);
+const rustraAvailability = text(`npm \`${rustraCli}\`과 crates.io \`unikit-bridge@0.14.0\`은 버전 번호가 다릅니다. CLI 이름은 \`rustra\`입니다.`);
 
 export function recommendedProduct(platform: PlatformId): ProductId {
   return platform === 'server' ? 'rustra' : 'ui';
@@ -202,10 +202,10 @@ export function getRecipe(platform: PlatformId, product: ProductId, mode: Projec
         rustraAvailability,
         ...(mode === 'new' ? [text('제품 저장소의 예제로 연결 구조를 먼저 확인합니다.'), link('호스트 예제', `${RUSTRA_SOURCE}/tree/main/examples/${platform === 'tauri' ? 'tauri-calculator' : 'react-native-calculator'}`)] : []),
         text(platform === 'tauri'
-          ? '`unikit-bridge` 0.13.1의 tauri 기능은 Tauri 2.12.7을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.'
+          ? '`unikit-bridge` 0.14.0의 tauri 기능은 Tauri 2.13.1과 Rust 1.92 이상을 요구합니다. 다른 버전에서는 앱 명령에서 `Package::invoke_json`으로 필요한 함수만 노출하세요. Tauri 설정과 생성된 클라이언트를 연결한 뒤 웹뷰에서 실제 Rust 호출을 확인합니다.'
           : platform === 'native'
             ? 'iOS·Android 네이티브 빌드 환경과 소스 체크아웃이 필요합니다. 생성된 클라이언트를 연결한 뒤 개발 빌드에서 실제 Rust 호출을 확인합니다.'
-            : 'Cargo에 `unikit-bridge = "0.13.1"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.'),
+            : 'Cargo에 `unikit-bridge = "0.14.0"`을 추가하고, `unikit.json`에서 Node 또는 Bun 호스트를 구성합니다. 생성된 클라이언트에서 실제 Rust 호출을 확인합니다.'),
         link('호스트 연결 가이드', platform === 'server' ? `${RUSTRA_DOCS}/getting-started.md` : `${RUSTRA_DOCS}/extending/${integration}.md`),
       ],
     };
