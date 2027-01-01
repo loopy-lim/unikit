@@ -59,6 +59,10 @@ node "$CLI" engine doctor && node "$CLI" engine dev
 
 `doctor` reports the app name, entry file, versions and host path. The current Engine checks for React 19.3.0, React Native 0.89.1, Metro 0.88.2 and `@react-native/metro-config` 0.89.1. Platform-specific native modules may need separate implementations. Run `node "$CLI" engine dev --help` for host options. Starter forwards arguments and returns the Engine process's exit code.
 
+## Migrate a retired native workspace
+
+Back up the project, run `unikit migrate mobile --dry-run`, then `unikit migrate mobile`. The command archives the old app as `retired-mobile/` outside the workspace glob and enables Expo and Rustra. It refuses to overwrite conflicting app files. Shared projects switch to Bun for Expo JSI. When OTA is enabled, old worker and publishing sources that need replacement are copied to `retired-updates/` for manual merging. Review them before deploying; keep signing keys private. Port custom screens and platform integrations from the archive, review any old OTA keys and deployment scripts separately, then run `unikit codegen rustra` and `unikit doctor`. The command does not translate arbitrary source code or publish updates.
+
 ## Extend a workspace
 
 Run these examples from a Starter project with `CLI` set as above. First inspect what Starter would write:
@@ -82,6 +86,7 @@ A resource includes a type, service and repository contract. The selected librar
 | Use UniKit UI | `add ui` or `new my-app --ui registry` | [Registry source copies](docs/registry.md) target Vite web apps |
 | Generate host TSX | `g screen inbox --platform mobile` | Add the mobile host first. The default is DOM |
 | Switch a Starter Vite template to Vite+ | `migrate --toolchain vite-plus --dry-run` | Inspect the file plan before applying |
+| Retire a legacy NSH workspace | `migrate mobile --dry-run` | Archive `apps/nsh` as `retired-mobile/`; enables Expo and Rustra |
 | Set up signed app updates | `add ota --url https://updates.example.com` | Enable a native target first. See [publishing and recovery](docs/updates.md) |
 
 ### Connect a native core

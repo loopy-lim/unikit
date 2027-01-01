@@ -69,6 +69,7 @@ node "$CLI" g component counter --platform mobile
 - `doctor --runtime --json`: 파일, 스크립트, 의존성 선언과 필요한 CLI 버전을 확인합니다. SDK와 기기 연결을 검사하는 명령은 아닙니다.
 - `check`와 `test`: 기본 웹 프로젝트의 타입 검사와 테스트를 실행합니다. 다른 플랫폼은 [별도 실행](platforms.md)이 필요합니다.
 - `migrate --toolchain vite-plus --dry-run`: Starter Vite 템플릿에서 Vite+로 바뀌는 파일을 미리 확인합니다.
+- `migrate mobile --dry-run`: 레거시 NSH 프로젝트의 `apps/nsh`를 `retired-mobile/`로 보관하고 Expo와 Rustra를 활성화합니다. 충돌 파일은 덮어쓰지 않으며, OTA 소스가 바뀌면 `retired-updates/`에 복사합니다.
 - `--skip-install`은 설치를, `new --skip-git`은 Git 초기화를 생략합니다. [레지스트리 방식](registry.md)은 미리보기에서도 npm과 네트워크를 사용합니다.
 
 충돌이 나면 변경이 필요한 파일을 먼저 비교하세요. `--force`는 해당 템플릿 파일의 사용자 변경을 덮어쓸 수 있습니다. 설치만 실패했다면 [설치 복구 방법](troubleshooting.md)을 따르세요.

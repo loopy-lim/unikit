@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { realpathSync, readFileSync, readdirSync } from "node:fs";
+import { realpathSync, readFileSync, readdirSync, renameSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { isAbsolute, resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -25,7 +25,7 @@ const help = `create-unikit [name] | unikit new [name]
   --toolchain vite|vite-plus --web vite|next [--libraries query,zustand,zod] [--mobile expo] [--desktop tauri]
   [--ota-url https://updates.example.com] --package-manager npm|bun --ui none|unikit|registry
   [--bridge rustra] [--scriptca] [--shared] --example | --no-example --config <manifest.json> --skip-git --skip-install
-unikit add shared|ui|mobile|desktop|ota --url https://updates.example.com|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus
+unikit add shared|ui|mobile|desktop|ota --url https://updates.example.com|rustra|scriptca|query|zustand|zod | migrate --toolchain vite-plus | migrate mobile
 unikit ota keys [tauri] [--force] | deploy | publish|list|activate expo|tauri [--platform android|ios] [--channel NAME] [--id ID] [--notes TEXT] [--dry-run]
 unikit engine <doctor|dev|build|run|package|link> [project] [engine options]
 unikit generate|g feature|module|component|screen|hook|service|repository|resource|query|store NAME [--feature NAME] [--platform mobile]
@@ -331,7 +331,72 @@ export async function main(args) {
       throw Error(`Unsupported command: ${command}`);
     const raw = readProject(root, "unikit.config.json");
     if (!raw) throw Error("Run this command at a Starter project root");
-    c = validate(JSON.parse(raw));
+    c = JSON.parse(raw);
+    if (c?.platforms?.nsh === "nsh") {
+      if (command !== "migrate" || parts.join(" ") !== "mobile")
+        throw Error("Legacy project: preview unikit migrate mobile --dry-run before migrating");
+      if (v.force || v.toolchain)
+        throw Error("migrate mobile does not accept --force or --toolchain");
+      const legacy = "apps/nsh";
+      const archive = "retired-mobile";
+      if (!stat(resolve(root, legacy))?.isDirectory() || !readProject(root, `${legacy}/package.json`) || stat(resolve(root, archive)))
+        throw Error(`Expected ${legacy} and no ${archive}; no files changed`);
+      const { nshUi, ...base } = c;
+      if (nshUi !== undefined && typeof nshUi !== "boolean") throw Error("Invalid legacy UI option");
+      delete base.platforms.nsh;
+      const next = { ...base, packageManager: base.shared ? "bun" : base.packageManager, rustra: true, platforms: { ...base.platforms, mobile: "expo" } };
+      const prior = { ...base };
+      if (!prior.platforms.mobile && !prior.platforms.desktop) delete prior.ota;
+      const old = { ...files(prior), "unikit.config.json": raw };
+      const updated = files(next);
+      const backups = {};
+      if (next.ota && !prior.ota && old["README.md"]) {
+        const readme = readProject(root, "README.md");
+        if (readme?.replace(" Publish OTA updates with unikit ota; see updates/README.md.", "") === old["README.md"])
+          old["README.md"] = readme;
+      }
+      if (next.ota) {
+        for (const path of Object.keys(updated).filter(key => key.startsWith("updates/"))) {
+          const original = readProject(root, path);
+          if (original === null) continue;
+          old[path] = original;
+          if (original === updated[path]) continue;
+          if (path.endsWith(".gitignore") || path.endsWith("wrangler.toml") || path.endsWith("package.json")) {
+            updated[path] = original;
+          } else {
+            backups[`retired-${path}`] = original;
+          }
+        }
+      }
+      if (base.shared) {
+        const path = "packages/app-ui/README.md";
+        const guide = readProject(root, path);
+        if (guide?.replace(" NSH renders its own TSX over the same feature.", "") === old[path]) old[path] = guide;
+      }
+      const guide = readProject(root, "AGENTS.md");
+      if (guide !== null) {
+        old["AGENTS.md"] = guide;
+        updated["AGENTS.md"] = guide.replace(/apps\/nsh owns the NSH native TSX app \([^)]*\)\. /g, "")
+          .replace("Expo Updates, Tauri releases, and NSH packages", "Expo Updates and Tauri releases")
+          .replace(`Verify with ${base.packageManager} run check, test and build at the root.`, `Verify with ${next.packageManager} run check, test and build at the root.`);
+      }
+      const edits = [...plan(root, backups), ...transition(root, old, updated, raw, {}, false)];
+      if (!v["dry-run"]) {
+        renameSync(resolve(root, legacy), resolve(root, archive));
+        try {
+          apply(root, edits);
+        } catch (error) {
+          renameSync(resolve(root, archive), resolve(root, legacy));
+          throw error;
+        }
+        if (!v["skip-install"]) {
+          run(next.packageManager, ["install"], root, machine);
+          run("bun", ["install"], resolve(root, "native/rustra"), machine);
+        }
+      }
+      return out({ root, archive, packageManager: next.packageManager, dryRun: !!v["dry-run"], files: edits.map(x => x.key), next: "Port custom screens from retired-mobile; review retired-updates if present; run unikit codegen rustra and unikit doctor" });
+    }
+    validate(c);
     if (command === "ui" && parts.length === 2 && parts[0] === "add")
       return out(await uiAdd(root, c, parts[1], v));
     if (command === "ota") {
