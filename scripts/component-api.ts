@@ -108,7 +108,7 @@ function describe(file: string, name: string) {
 }
 const output = [
   '# UniKit UI 컴포넌트 API',
-  '기준은 `@unikit-bridge/ui@0.7.2`입니다. 각 항목에 가져올 수 있는 값과 공개 타입, 이해에 필요한 내부 타입을 모았습니다. 속성명 뒤에 `?`가 있으면 생략할 수 있습니다. `Omit`은 나열한 속성을 제외하고, `&`는 양쪽 속성을 합칩니다. 선언은 참조용이며 내부 타입과 외부 라이브러리까지 포함한 독립 실행 파일은 아닙니다.',
+  '기준은 공유 템플릿(`--shared`)의 `@unikit-bridge/ui@0.7.2`입니다. 기본 Vite·모바일 템플릿은 `0.6.0`을 사용하며 전체 고정 버전은 [패키지 버전과 소스 조사](upstreams.md)에 정리합니다. 각 항목에 가져올 수 있는 값과 공개 타입, 이해에 필요한 내부 타입을 모았습니다. 속성명 뒤에 `?`가 있으면 생략할 수 있습니다. `Omit`은 나열한 속성을 제외하고, `&`는 양쪽 속성을 합칩니다. 선언은 참조용이며 내부 타입과 외부 라이브러리까지 포함한 독립 실행 파일은 아닙니다.',
   '웹과 Expo의 공통 입력 이벤트는 `onChangeText`, 버튼 동작은 `onPress`입니다. `ViewProps`, `TextProps`, `PressableProps`, `TextInputProps`는 마지막 공통 속성 항목을 참고하세요. 실제 적용 예시는 [서비스 실습](service.md)에서 확인할 수 있습니다.',
 ];
 for (const { name, title, description } of catalog) {

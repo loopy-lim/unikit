@@ -12,7 +12,7 @@ const hosts = [
     prerequisites: `${ENGINE_URL}/blob/main/docs/macos.md#런타임-패키지-만들기`,
     details: `${ENGINE_URL}/blob/main/docs/macos.md`,
     build: `brew install cmake folly glog fmt
-npm run pack:macos`,
+bun run pack:macos`,
     run: `npm install -D /absolute/path/to/unikit-engine/.build/macos/unikit-bridge-engine-0.1.0-alpha.0.tgz
 npx unikit-engine doctor && npx unikit-engine dev`,
     result: 'Hermes와 Rustra로 번들을 한 번 실행합니다. 소스를 바꿨다면 창을 닫고 dev를 다시 실행하세요.',
@@ -21,7 +21,7 @@ npx unikit-engine doctor && npx unikit-engine dev`,
   {
     id: 'linux', name: 'Linux', target: 'Linux · x86_64',
     tools: 'Bun, rustup, Clang·LLD 23과 시스템 개발 라이브러리를 준비한 뒤 기본 Skia 호스트를 빌드하세요.',
-    prerequisites: `${ENGINE_URL}/blob/main/runtime/README.md#빌드-조건`,
+    prerequisites: `${ENGINE_URL}/blob/main/docs/skia.md#빌드와-자동-부트스트랩`,
     details: `${ENGINE_URL}/blob/main/docs/skia.md`,
     build: `bun run skia:linux`,
     run: `ENGINE=/absolute/path/to/unikit-engine/bin/unikit-engine.mjs
@@ -57,7 +57,7 @@ export function EnginePage() {
           <TabsContent key={host.id} value={host.id} accessibilityLabel={host.name} className="engine-steps">
             <div>
               <h3>{host.target}</h3>
-              <p>의존성을 설치한 bare React Native 0.89.1 앱이 필요합니다. 아직 npm에 공개되지 않아 로컬에서 Engine을 준비합니다.</p>
+              <p>의존성을 설치한 bare React Native 앱이 필요합니다. Node.js 22.13 이상인 22.x, 24.3 이상인 24.x 또는 26 이상, React 19.3.0, React Native 0.89.1, Metro 0.88.2와 @react-native/metro-config 0.89.1을 확인하세요. 아직 npm에 공개되지 않아 로컬에서 Engine을 준비합니다.</p>
               <p>{host.tools}</p>
               <a className="site-focusable play-next" href={host.prerequisites}>빌드 준비물 확인 <ArrowUpRight size={16} aria-hidden /></a>
             </div>

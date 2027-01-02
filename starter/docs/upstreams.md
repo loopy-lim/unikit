@@ -4,9 +4,19 @@
 
 ## 현재 공개 버전
 
-**2026-12-31 확인:** npm에서 `@unikit-bridge/ui@0.9.0`, `@unikit-bridge/rustra@0.19.0`, `@unikit-bridge/scriptca@0.1.2`를 받을 수 있습니다. 새 Rustra 프로젝트는 `add(20, 22)`로 `42`를 출력하고 Rust 코어는 crates.io `unikit-bridge@0.14.0`을 사용합니다. Tauri 호스트는 Tauri 2.13.1과 Rust 1.92 이상이 필요합니다.
+**2027-01-02 확인:** npm에서 `@unikit-bridge/ui@0.9.0`, `@unikit-bridge/rustra@0.19.0`, `@unikit-bridge/scriptca@0.1.2`를 받을 수 있습니다. 새 Rustra 프로젝트는 `add(20, 22)`로 `42`를 출력하고 Rust 코어는 crates.io `unikit-bridge@0.14.0`을 사용합니다. Tauri 호스트는 Tauri 2.13.1과 Rust 1.92 이상이 필요합니다.
 
 Starter 템플릿은 재현성을 위해 위 최신 버전과 다른 고정 버전을 사용합니다. 공유 앱은 [공유 메모 앱](shared.md), 독립 코어 템플릿은 [네이티브 코어](native.md)에서 확인하세요.
+
+## Starter 고정 버전
+
+| 템플릿 | 고정 버전 |
+| --- | --- |
+| 공유 앱 UI (`--shared`) | `@unikit-bridge/ui@0.7.2` |
+| 기본 Vite·모바일 UI | `@unikit-bridge/ui@0.6.0` |
+| 공유 모바일 Rustra (Bun JSI) | `@unikit-bridge/rustra@0.15.0` |
+| 독립 Rustra (`native/rustra`) | `@unikit-bridge/rustra@0.13.0` · Cargo `unikit-bridge = "=0.13.0"` |
+| 독립 Scriptca (`native/scriptca`) | `@unikit-bridge/scriptcable@0.1.1` · `scriptc@0.4.12` |
 
 ## 이전 확인 기록
 

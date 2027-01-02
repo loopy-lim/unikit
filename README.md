@@ -142,7 +142,7 @@ bun run build
 <details>
 <summary>컴포넌트 API와 제목 글꼴 다시 만들기</summary>
 
-[컴포넌트 API](starter/docs/api.md)는 포털에 설치된 버전이 아니라 Starter의 `@unikit-bridge/ui@0.7.2`에서 생성합니다. 두 번째 경로에는 한국어 카탈로그가 있는 UniKit UI 저장소를 지정하세요.
+[컴포넌트 API](starter/docs/api.md)는 포털에 설치된 버전이 아니라 공유 템플릿(`--shared`)의 `@unikit-bridge/ui@0.7.2`에서 생성합니다. 기본 Vite·모바일 템플릿은 `0.6.0`을 사용하며 전체 고정 버전은 [패키지 버전과 소스 조사](starter/docs/upstreams.md)에 정리합니다. 두 번째 경로에는 한국어 카탈로그가 있는 UniKit UI 저장소를 지정하세요.
 
 ```sh
 DIR=$(mktemp -d)

@@ -2,7 +2,7 @@
 
 화면을 연결하기 전에 Rust 또는 TypeScript 코어만 빌드하고 반환값을 확인할 수 있습니다. `add rustra`와 `add scriptca`는 `native/` 아래에 독립 프로젝트를 만듭니다. 기본 템플릿에서는 웹 앱이 이 패키지를 가져오지 않습니다. Expo JSI, Tauri IPC, 웹·Tauri WASM을 쓰려면 [공유 앱 연결](shared.md)을 참고하세요.
 
-아래 템플릿 버전은 재현성을 위한 고정값이다. 최신 공개 패키지는 [패키지 조사](upstreams.md)를 참고하세요.
+아래 템플릿 버전은 재현성을 위한 고정값입니다. 최신 공개 패키지는 [패키지 조사](upstreams.md)를 참고하세요.
 
 ## 준비와 실행
 

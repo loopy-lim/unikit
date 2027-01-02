@@ -28,7 +28,7 @@ macOS 26 이상, Apple Silicon용입니다. 이미 `.tgz`를 받았다면 빌드
 git clone https://github.com/loopy-lim/unikit-engine.git
 cd unikit-engine
 brew install cmake folly glog fmt
-npm run pack:macos
+bun run pack:macos
 ```
 
 새 터미널에서 **앱 폴더**를 열고 `.build/macos/`에 생성된 패키지의 실제 경로를 넣으세요.
@@ -42,7 +42,7 @@ npx unikit-engine doctor && npx unikit-engine dev
 
 ## Linux에서 소스 빌드하기
 
-Linux x86_64에서 Bun, rustup, Clang·LLD 23과 [시스템 개발 라이브러리](https://github.com/loopy-lim/unikit-engine/blob/main/runtime/README.md#빌드-조건)를 준비합니다. 앱 폴더와 별개로 다음 명령을 실행하세요.
+Linux x86_64에서 Bun, rustup, Clang·LLD 23과 시스템 개발 라이브러리를 준비합니다. 빌드와 자동 부트스트랩은 [Linux Skia 기본 경로](https://github.com/loopy-lim/unikit-engine/blob/main/docs/skia.md)를 확인하세요. 앱 폴더와 별개로 다음 명령을 실행하세요.
 
 ```sh
 git clone https://github.com/loopy-lim/unikit-engine.git
@@ -51,7 +51,7 @@ bun run skia:linux
 export UNIKIT_ENGINE_CLI="$PWD/bin/unikit-engine.mjs"
 ```
 
-기본 엔진은 단일 프로세스 Skia 호스트입니다. `bun run skia:linux`가 필요한 Skia 바이너리와 헤더를 준비하고 `unikit-skia`를 빌드합니다. 처음 한 번은 `dev`가 빠진 호스트를 자동으로 준비할 수도 있습니다. [Linux Skia 기본 경로](https://github.com/loopy-lim/unikit-engine/blob/main/docs/skia.md)
+기본 엔진은 단일 프로세스 Skia 호스트입니다. `bun run skia:linux`가 필요한 Skia 바이너리와 헤더를 준비하고 `unikit-skia`를 빌드합니다. 처음 한 번은 `dev`가 빠진 호스트를 자동으로 준비합니다. [Linux Skia 기본 경로](https://github.com/loopy-lim/unikit-engine/blob/main/docs/skia.md)
 
 같은 터미널에서 앱 폴더로 이동하세요. 이후에는 빌드를 반복하지 않고 CLI의 절대 경로만 다시 지정하면 됩니다.
 
