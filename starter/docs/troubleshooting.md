@@ -13,6 +13,7 @@ node "$CLI" doctor --runtime --json
 
 ## 명령과 설치
 
+- **`Legacy project: preview unikit migrate mobile --dry-run before migrating`가 표시됩니다.** 0.1.x NSH 프로젝트입니다. 프로젝트를 백업하고 `migrate mobile --dry-run`으로 바뀔 파일을 확인한 뒤 `migrate mobile`을 실행합니다. `retired-mobile/`과 필요 시 `retired-updates/`를 검토하고 `codegen rustra`, `doctor`를 실행하세요.
 - **`--shared`를 인식하지 않습니다.** npm `create-unikit@0.1.0`이나 이전 Rustra의 `unikit` 실행 파일을 사용하고 있지 않은지 확인하세요. [저장소 CLI로 시작](README.md)하면 이름 충돌을 피할 수 있습니다.
 - **앱 생성 중 설치가 실패했습니다.** 파일이 이미 생성됐다면 `new`를 반복하지 마세요. 설정의 `packageManager`에 따라 루트에서 `bun install` 또는 `npm install`을 다시 실행합니다. `native/rustra`와 `native/scriptca`는 활성화한 디렉터리에서 각각 `bun install`이 필요합니다.
 - **`Conflict`가 표시됩니다.** 변경하려는 파일을 직접 수정한 상태입니다. `--dry-run --json`으로 범위를 확인하고 작업을 백업한 뒤 수동으로 병합하세요. `--force`는 병합 기능이 아닙니다.

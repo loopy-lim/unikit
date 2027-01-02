@@ -61,6 +61,7 @@ Expo와 Tauri에서도 **오늘 할 일**이 보입니다. 브라우저에서 �
 | 실제 서버에 데이터를 저장하려면요? | [SQLite와 웹 API로 요청 접수 서비스 만들기](service.md) |
 | 버튼 속성을 찾거나 소스를 직접 바꾸려면요? | [컴포넌트 API](api.md) · [UI 레지스트리](registry.md) |
 | 기존 앱에 적용하거나 새 기능을 만들려면요? | [Starter CLI](cli.md) · [UniKit Engine](engine.md) · [MCP로 미리보기](agents.md) |
+| 레거시 NSH 프로젝트를 Expo로 옮기려면요? | [Starter CLI](cli.md) · [문제 해결](troubleshooting.md) |
 | Rust나 WASM 호출을 확인하려면요? | [코어만 실행하기](native.md) · [공유 화면에 연결하기](shared.md) |
 | 설치된 앱에 새 버전을 보내려면요? | [업데이트 게시와 복구](updates.md) · [Cloudflare 설정](ota.md) |
 | 예제와 다르게 동작하나요? | [문제 해결](troubleshooting.md) · [검증 기록](compatibility.md) |

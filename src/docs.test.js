@@ -1,9 +1,35 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { chapterIndex, componentIndex, searchKey, topics } from './docs';
+import { chapterIndex, componentIndex, searchKey, sectionId, topics } from './docs';
 
 const root = new URL('../starter/docs/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), 'utf8');
+const repoDocs = [
+  new URL('../README.md', import.meta.url),
+  new URL('../starter/README.md', import.meta.url),
+  new URL('../packages/mcp/README.md', import.meta.url),
+  ...readdirSync(root).filter((name) => name.endsWith('.md')).map((name) => new URL(name, root)),
+];
+const headingSlugs = (source) => new Set(
+  [...source.matchAll(/^#{1,6} (.+)$/gm)].map(([, title]) => sectionId(title)),
+);
+
+test('all repository markdown links resolve', () => {
+  for (const file of repoDocs) {
+    const source = readFileSync(file, 'utf8');
+    for (const [, href] of source.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      if (/^(?:https?:|mailto:)/.test(href)) continue;
+      const [path, anchor] = href.split('#');
+      const target = path ? new URL(decodeURIComponent(path), file) : file;
+      expect(existsSync(target)).toBe(true);
+      if (anchor && target.pathname.endsWith('.md')) expect(headingSlugs(readFileSync(target, 'utf8')).has(decodeURIComponent(anchor))).toBe(true);
+    }
+    for (const [, href] of source.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (/^(?:https?:|mailto:|#)/.test(href)) continue;
+      expect(existsSync(new URL(href, file))).toBe(true);
+    }
+  }
+});
 
 test('all Korean chapters are reachable and their local links resolve', () => {
   const files = readdirSync(root).filter((name) => name.endsWith('.md'));

@@ -2,6 +2,8 @@
 
 화면을 연결하기 전에 Rust 또는 TypeScript 코어만 빌드하고 반환값을 확인할 수 있습니다. `add rustra`와 `add scriptca`는 `native/` 아래에 독립 프로젝트를 만듭니다. 기본 템플릿에서는 웹 앱이 이 패키지를 가져오지 않습니다. Expo JSI, Tauri IPC, 웹·Tauri WASM을 쓰려면 [공유 앱 연결](shared.md)을 참고하세요.
 
+아래 템플릿 버전은 재현성을 위한 고정값이다. 최신 공개 패키지는 [패키지 조사](upstreams.md)를 참고하세요.
+
 ## 준비와 실행
 
 메인 앱이 npm을 사용하더라도 코어 예제에는 Bun이 필요합니다. Rustra는 Cargo와 Rust 1.88 이상, Scriptcable은 호스트에 맞는 `scriptc` 실행 파일과 런타임, 네이티브 컴파일러와 링커가 필요합니다. 첫 빌드는 네트워크를 사용할 수 있습니다. Linux x64에서 Bun 1.4.3, Rust 1.100, clang 23으로 확인했습니다.

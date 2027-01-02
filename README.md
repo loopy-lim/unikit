@@ -52,7 +52,9 @@ Engine은 아직 npm에 공개되지 않았습니다. 먼저 운영체제에 맞
 | 환경 | 준비 방법 | `engine dev` 동작 |
 | --- | --- | --- |
 | macOS 26 이상 · Apple Silicon | [로컬 패키지 만들기](https://github.com/loopy-lim/unikit-engine/blob/main/docs/macos.md) 후 앱에 `.tgz` 설치 | Hermes로 번들을 한 번 실행 |
-| Linux x86_64 | [소스 빌드](https://github.com/loopy-lim/unikit-engine#linux에서-앱-실행) 후 `UNIKIT_ENGINE_CLI`에 `bin/unikit-engine.mjs`의 절대 경로 지정 | Metro와 Fast Refresh로 실행 |
+| Linux x86_64 | [Skia 기본 경로 준비](https://github.com/loopy-lim/unikit-engine/blob/main/docs/skia.md) 후 `UNIKIT_ENGINE_CLI`에 `bin/unikit-engine.mjs`의 절대 경로 지정 | Skia 호스트로 번들을 만들고 변경 파일을 감시해 다시 불러옴 |
+
+Windows는 아직 범용 앱 호스트가 아니라 ABI 검사와 카운터 예제만 제공합니다. macOS와 Linux에서도 앱이 쓰는 네이티브 모듈에 따라 데스크톱 구현이 필요할 수 있습니다.
 
 `unikit` 저장소 루트에서 시작해 의존성을 설치한 **신뢰하는 bare React Native 앱**으로 이동하세요. `doctor`가 앱 이름, 진입점, 의존성 버전과 호스트 경로를 출력하는지 확인합니다.
 
@@ -102,6 +104,7 @@ bunx mprocs@0.9.6 --names Expo,Tauri "bun run --cwd apps/mobile start --go" "bun
 | 웹과 React Native에서 같은 컴포넌트 쓰기 | [UniKit UI](https://ui.ll3.kr) · [컴포넌트 API](starter/docs/api.md) · [소스 복사](starter/docs/registry.md) |
 | Rust 함수 또는 TypeScript 코어 호출하기 | [Rustra](https://rustra.ll3.kr) · [Scriptca](https://scriptca.ll3.kr) · [독립 실행](starter/docs/native.md) · [공유 화면에 연결](starter/docs/shared.md) |
 | 배포한 앱 업데이트하기 | [OTA 게시와 복구](starter/docs/updates.md) · [Cloudflare 설정](starter/docs/ota.md) |
+| 기존 NSH 프로젝트를 Expo로 이전하기 | [이전 안내](starter/README.md#migrate-a-retired-native-workspace) · [CLI](starter/docs/cli.md) |
 | 도입 전 제약 확인하기 | [호환성](starter/docs/compatibility.md) · [설계 결정](starter/docs/decisions.md) · [패키지 조사](starter/docs/upstreams.md) |
 
 ## 포털 개발하기

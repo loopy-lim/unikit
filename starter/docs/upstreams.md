@@ -1,23 +1,29 @@
 # 패키지 버전과 소스 조사
 
-현재 설치 방법은 [UniKit UI](https://ui.ll3.kr/docs), [rustra](https://rustra.ll3.kr/docs/README), [scriptca](https://scriptca.ll3.kr/docs?topic=quickstart), [Engine](engine.md) 문서를 참고하세요. 아래는 Starter 예제 작성 당시의 검증 기록입니다. 최신 버전으로 바꾸면 같은 결과가 나오는지 다시 확인하세요.
+현재 설치 방법은 [UniKit UI](https://ui.ll3.kr/docs), [rustra](https://rustra.ll3.kr/docs/README), [scriptca](https://scriptca.ll3.kr/docs?topic=quickstart), [Engine](engine.md) 문서를 참고하세요.
 
-**2026-12-31 확인:** npm에서 `@unikit-bridge/ui@0.9.0`, `@unikit-bridge/rustra@0.19.0`, `@unikit-bridge/scriptca@0.1.2`를 받을 수 있습니다. 새 Rustra 프로젝트는 `add(20, 22)`로 `42`를 출력하고 Rust 코어는 crates.io `unikit-bridge@0.14.0`을 사용합니다. Tauri 호스트는 Tauri 2.13.1과 Rust 1.92 이상이 필요합니다. Starter 템플릿을 재현하려면 [기존 템플릿의 고정 버전](native.md)을 사용하세요.
+## 현재 공개 버전
 
-**2026-12-30 확인:** npm에서 `@unikit-bridge/ui@0.9.0`, `@unikit-bridge/rustra@0.18.0`, `@unikit-bridge/scriptca@0.1.2`를 받을 수 있습니다. 새 Rustra 프로젝트는 `add(20, 22)`로 `42`를 출력합니다. Starter 템플릿을 재현하려면 [기존 템플릿의 고정 버전](native.md)을 사용하세요.
+**2026-12-31 확인:** npm에서 `@unikit-bridge/ui@0.9.0`, `@unikit-bridge/rustra@0.19.0`, `@unikit-bridge/scriptca@0.1.2`를 받을 수 있습니다. 새 Rustra 프로젝트는 `add(20, 22)`로 `42`를 출력하고 Rust 코어는 crates.io `unikit-bridge@0.14.0`을 사용합니다. Tauri 호스트는 Tauri 2.13.1과 Rust 1.92 이상이 필요합니다.
 
-**2026-12-12 확인:** npm에는 UI 0.7.2와 Rustra 0.15.0이 게시되어 있습니다. `bunx --bun @unikit-bridge/rustra@0.15.0 init my-core --host node --setup`은 crates.io `unikit-bridge` 0.13.0과 함께 `hello from TypeScript`를 반환했습니다. `@unikit-bridge/scriptca`는 여전히 404를 반환했습니다. [공유 앱](shared.md)에서 사용한 버전과 패치를 확인하세요.
+Starter 템플릿은 재현성을 위해 위 최신 버전과 다른 고정 버전을 사용합니다. 공유 앱은 [공유 메모 앱](shared.md), 독립 코어 템플릿은 [네이티브 코어](native.md)에서 확인하세요.
 
-아래는 **2026-12-02 UTC 당시** 공개 레지스트리와 압축 파일을 대조한 기록입니다. 소스 링크는 당시 커밋으로 고정했습니다. 제품별 검사 명령은 별도 체크아웃에서 재현하는 방법이며 [Starter 생성 앱의 검증 결과](compatibility.md)와 다릅니다.
+## 이전 확인 기록
 
-## UniKit UI: 패키지와 소스 복사
+**2026-12-12 확인:** npm에는 UI 0.7.2와 Rustra 0.15.0이 게시되어 있습니다. `bunx --bun @unikit-bridge/rustra@0.15.0 init my-core --host node --setup`은 crates.io `unikit-bridge` 0.13.0과 함께 `hello from TypeScript`를 반환했습니다. `@unikit-bridge/scriptca`는 여전히 404를 반환했습니다.
+
+## 초기 조사 기록 (2026-12-02 UTC)
+
+아래는 당시 공개 레지스트리와 압축 파일을 대조한 기록입니다. 소스 링크는 당시 커밋으로 고정했습니다. 제품별 검사 명령은 별도 체크아웃에서 재현하는 방법이며 [Starter 생성 앱의 검증 결과](compatibility.md)와 다릅니다.
+
+### UniKit UI: 패키지와 소스 복사
 
 - 당시 [npm 0.6.0](https://registry.npmjs.org/@unikit-bridge/ui/0.6.0)의 웹 조합은 `@unikit-bridge/ui@0.6.0 class-variance-authority clsx tailwind-merge`와 React, React DOM, 선택한 컴포넌트의 피어 의존성입니다. `Button`, `Card`, `UnikitThemeProvider`는 루트에서, `./primitives`, `./chart`, `./editor`, `./behaviors`, `./motion`은 별도 진입점에서 가져옵니다. 앱 생성 CLI는 아닙니다. `bunx shadcn@latest add https://ui.ll3.kr/r/button.json`은 소스를 복사하며 에디터 엔진을 설치하지 않습니다.
 - [배포 파일](https://registry.npmjs.org/@unikit-bridge/ui/-/ui-0.6.0.tgz)의 루트는 `./src/index.ts`입니다. `./primitives`는 `react-native` 조건이면 `native.tsx`, 기본은 `web.tsx`입니다. React와 React DOM은 18·19, RN은 0.81 이상, Uniwind는 1.13 이상입니다. npm에서 선택 사항인 DOM, 아이콘, 네이티브·에디터 피어도 실제 진입점에 따라 필요합니다. TS/TSX를 변환하고 Vite와 Tauri 웹뷰에서는 `react-native` 조건을 켜지 마세요.
 - [설치 안내](https://github.com/loopy-lim/unikit-ui/blob/58e9b59c46bcc4075c9ee7d27f095c2f7d7e1ca3/docs/install.en.md)의 웹 구성은 Tailwind v4, 토큰 CSS, `web:` 변형과 CSS 파일 기준 설치된 `src`를 가리키는 `@source`입니다. Next는 패키지 변환, 네이티브는 Metro·Uniwind 설정, CSS 진입점과 네이티브 아이콘이 필요합니다. 안내서의 React 19·Strict DOM 지침과 당시 npm 허용 범위는 다릅니다. 같은 API가 모든 상호작용이나 shadcn과의 동등성을 보장하지 않습니다.
 - [원본 저장소](https://github.com/loopy-lim/unikit-ui/blob/58e9b59c46bcc4075c9ee7d27f095c2f7d7e1ca3/package.json)에서는 Bun 1.4.4 이상으로 `bun install`, `bun run typecheck`, `bun run test`를 실행합니다. `apps/web`의 `bun run build`와 `apps/expo`의 `bun x expo export --platform web`은 기기 조작이나 Vite+ 검사가 아닙니다.
 
-## Rustra: Rust 스키마에서 클라이언트 생성
+### Rustra: Rust 스키마에서 클라이언트 생성
 
 - 당시 [npm 0.13.0](https://registry.npmjs.org/@unikit-bridge/rustra/0.13.0), [Cargo 본체](https://index.crates.io/un/ik/unikit-bridge)와 [매크로](https://index.crates.io/un/ik/unikit-bridge-macros) 0.13.0이 공개되어 있었습니다. 두 크레이트는 철회되지 않았고 Rust 1.88 이상이 필요했습니다. [당시 개발 브랜치](https://github.com/loopy-lim/unikit-bridge/blob/fa6d25dc584235040a4ce13952e63b20236d687f/packages/rustra/package.json)의 npm 버전은 0.14.0이었습니다.
 - `bun add @unikit-bridge/rustra@0.13.0`과 Cargo의 `unikit-bridge = "=0.13.0"`을 함께 사용합니다. 이 버전의 실행 파일은 `rustra`가 아닌 `unikit`입니다. [init 구현](https://github.com/loopy-lim/unikit-bridge/blob/83351f77ca8774c6f8b533307d7c8d4ab4ebfb0e/packages/rustra/src/cli/cli-init.ts)은 `node`, `bun`, `react-native`를 받습니다. `/tauri`를 내보내더라도 `--host tauri`는 지원하지 않습니다.
@@ -25,7 +31,7 @@
 - [호스트 호환표](https://github.com/loopy-lim/unikit-bridge/blob/fa6d25dc584235040a4ce13952e63b20236d687f/docs/compatibility-matrix.md)에서 Node 프로세스·네이티브, Bun FFI, Tauri IPC, RN JSI를 구분하세요. Vite 플러그인만으로는 브라우저가 Rust를 실행할 수 없습니다. RN은 개발 빌드와 모듈 등록, Tauri는 셸에 명령 등록이 필요합니다.
 - [원본 스크립트](https://github.com/loopy-lim/unikit-bridge/blob/fa6d25dc584235040a4ce13952e63b20236d687f/package.json)는 `bun run build`, `bun run test`, `bun run test:runtime:crud`, `bun run test:runtime:tauri`입니다. [예제](https://github.com/loopy-lim/unikit-bridge/tree/fa6d25dc584235040a4ce13952e63b20236d687f/examples)의 `crud`, `tauri-calculator`, `react-native-calculator`와 Android·iOS 소비자 검사를 참고하세요. 소스 테스트와 게시된 패키지의 실제 호출은 별개입니다.
 
-## Scriptca: 게시된 이름과 변경된 이름 구분
+### Scriptca: 게시된 이름과 변경된 이름 구분
 
 [새 npm 이름](https://registry.npmjs.org/@unikit-bridge/scriptca)은 조사 당시 404였습니다. `bun add -d @unikit-bridge/scriptcable@0.1.1`로 설치하는 실행 파일은 `scriptcable`입니다. [v0.1.1 태그](https://github.com/loopy-lim/scriptca/blob/76c8d4276857e3c41b9e9371415f9d29cab741f8/packages/scriptcable/package.json)와 [npm 파일](https://registry.npmjs.org/@unikit-bridge/scriptcable/-/scriptcable-0.1.1.tgz)이 일치했습니다. [이름 변경](https://github.com/loopy-lim/scriptca/commit/dae263d) 후에도 [소스 버전](https://github.com/loopy-lim/scriptca/blob/1f43a1f003efe6481dd5e08cc1785c46949856d8/packages/scriptca/package.json)은 0.1.1이지만 실행 파일, 설정, 생성 패키지와 출력 경로가 달라 별칭으로 대체할 수 없습니다.
 
