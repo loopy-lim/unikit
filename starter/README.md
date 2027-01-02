@@ -47,7 +47,7 @@ Use `dev all` to run enabled hosts together or `build all` to build them in sequ
 [UniKit Engine](https://github.com/loopy-lim/unikit-engine) is not on the public npm registry yet. Prepare **one** of these options:
 
 - **macOS 26 or later on Apple Silicon:** [build the local package](https://github.com/loopy-lim/unikit-engine/blob/main/docs/macos.md) and install its `.tgz` in your app. Starter resolves `@unikit-bridge/engine` from the current directory.
-- **Linux x86_64:** [build the host from source](https://github.com/loopy-lim/unikit-engine#linux에서-앱-실행), then set `UNIKIT_ENGINE_CLI` to the absolute path of `bin/unikit-engine.mjs`. This variable takes precedence over the app's local package.
+- **Linux x86_64:** [build the Skia host](https://github.com/loopy-lim/unikit-engine/blob/main/docs/skia.md) with `bun run skia:linux`, then set `UNIKIT_ENGINE_CLI` to the absolute path of `bin/unikit-engine.mjs`. This variable takes precedence over the app's local package. Windows is not a general app host yet; the engine provides ABI checks and a counter example there.
 
 From the `unikit` repository root, point `CLI` at Starter and switch to a trusted React Native project with dependencies installed:
 
@@ -58,6 +58,10 @@ node "$CLI" engine doctor && node "$CLI" engine dev
 ```
 
 `doctor` reports the app name, entry file, versions and host path. The current Engine checks for React 19.3.0, React Native 0.89.1, Metro 0.88.2 and `@react-native/metro-config` 0.89.1. Platform-specific native modules may need separate implementations. Run `node "$CLI" engine dev --help` for host options. Starter forwards arguments and returns the Engine process's exit code.
+
+## Migrate a retired native workspace
+
+Use the repository CLI (`CLI` above) for this command; the published `create-unikit@0.2.2` package predates it. Back up the project, run `unikit migrate mobile --dry-run`, then `unikit migrate mobile`. The command archives the old app as `retired-mobile/` outside the workspace glob and enables Expo and Rustra. It refuses to overwrite conflicting app files. Shared projects switch to Bun for Expo JSI. When OTA is enabled, old worker and publishing sources that need replacement are copied to `retired-updates/` for manual merging. Review them before deploying; keep signing keys private. Port custom screens and platform integrations from the archive, review any old OTA keys and deployment scripts separately, then run `unikit codegen rustra` and `unikit doctor`. The command does not translate arbitrary source code or publish updates.
 
 ## Extend a workspace
 
@@ -82,6 +86,7 @@ A resource includes a type, service and repository contract. The selected librar
 | Use UniKit UI | `add ui` or `new my-app --ui registry` | [Registry source copies](docs/registry.md) target Vite web apps |
 | Generate host TSX | `g screen inbox --platform mobile` | Add the mobile host first. The default is DOM |
 | Switch a Starter Vite template to Vite+ | `migrate --toolchain vite-plus --dry-run` | Inspect the file plan before applying |
+| Retire a legacy NSH workspace | `migrate mobile --dry-run` (repository CLI; not in published `create-unikit@0.2.2`) | Archive `apps/nsh` as `retired-mobile/`; enables Expo and Rustra |
 | Set up signed app updates | `add ota --url https://updates.example.com` | Enable a native target first. See [publishing and recovery](docs/updates.md) |
 
 ### Connect a native core

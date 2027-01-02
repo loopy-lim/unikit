@@ -43,7 +43,6 @@
   --ring: hsl(240 5.9% 10%);
   --radius: 0.5rem;
 
-  /* 구문 강조(GitHub 라이트 계열) */
   --syn-keyword: hsl(6 74% 42%);
   --syn-string: hsl(212 72% 34%);
   --syn-number: hsl(212 82% 38%);
@@ -74,7 +73,6 @@
   --input: hsl(240 3.7% 15.9%);
   --ring: hsl(240 4.9% 83.9%);
 
-  /* 구문 강조(GitHub 다크 계열) */
   --syn-keyword: hsl(6 100% 72%);
   --syn-string: hsl(209 100% 78%);
   --syn-number: hsl(209 100% 74%);

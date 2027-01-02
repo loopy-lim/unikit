@@ -70,7 +70,7 @@ export const MCP_TOOLS = [
 export const SECTIONS = [
   { id: 'demo', href: '/#demo', label: '라이브 데모', keywords: ['demo', '공유', '코드', '미리보기'] },
   { id: 'quickstart', href: '/#quickstart', label: 'Starter', keywords: ['quickstart', 'install', 'cli', '시작', 'starter', '확장', '플랫폼', '개발 흐름'] },
-  { id: 'engine', href: '/engine', label: 'UniKit Engine', keywords: ['react native', '설치', '데스크톱', 'linux', 'macOS', 'hermes', 'metro', '엔진'] },
+  { id: 'engine', href: '/engine', label: 'UniKit Engine', keywords: ['react native', '설치', '데스크톱', 'linux', 'macOS', 'hermes', 'metro', 'skia', '엔진'] },
   { id: 'proof', href: '/#proof', label: '실행 사례', keywords: ['proof', 'expo', 'tauri', 'markdown', '스크린샷', '실행 화면'] },
   { id: 'projects', href: '/#projects', label: '개발 도구', keywords: ['projects', 'ui', 'rustra', 'scriptca', '제품', '비교', '데모', '코어'] },
   { id: 'docs', href: '/docs', label: '개발 문서', keywords: ['docs', '문서', '사용법', 'starter', 'cli', 'ota', '문제 해결', 'API', '컴포넌트', '아키텍처', '서비스 실습'] },

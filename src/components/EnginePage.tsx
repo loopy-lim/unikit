@@ -10,8 +10,9 @@ const hosts = [
     id: 'macos', name: 'macOS', target: 'macOS 26 이상 · Apple Silicon',
     tools: 'Xcode, Rust, Bun, Homebrew로 로컬 패키지를 만듭니다. 이미 .tgz가 있다면 앱 폴더에서 설치만 하세요.',
     prerequisites: `${ENGINE_URL}/blob/main/docs/macos.md#런타임-패키지-만들기`,
+    details: `${ENGINE_URL}/blob/main/docs/macos.md`,
     build: `brew install cmake folly glog fmt
-npm run pack:macos`,
+bun run pack:macos`,
     run: `npm install -D /absolute/path/to/unikit-engine/.build/macos/unikit-bridge-engine-0.1.0-alpha.0.tgz
 npx unikit-engine doctor && npx unikit-engine dev`,
     result: 'Hermes와 Rustra로 번들을 한 번 실행합니다. 소스를 바꿨다면 창을 닫고 dev를 다시 실행하세요.',
@@ -19,14 +20,14 @@ npx unikit-engine doctor && npx unikit-engine dev`,
   },
   {
     id: 'linux', name: 'Linux', target: 'Linux · x86_64',
-    tools: 'Bun, rustup, Clang·LLD 23과 시스템 개발 라이브러리를 준비한 뒤 소스에서 호스트를 빌드하세요.',
-    prerequisites: `${ENGINE_URL}/blob/main/runtime/README.md#빌드-조건`,
-    build: `bun run bootstrap
-bun run runtime:build`,
+    tools: 'Bun, rustup, Clang·LLD 23과 시스템 개발 라이브러리를 준비한 뒤 기본 Skia 호스트를 빌드하세요.',
+    prerequisites: `${ENGINE_URL}/blob/main/docs/skia.md#빌드와-자동-부트스트랩`,
+    details: `${ENGINE_URL}/blob/main/docs/skia.md`,
+    build: `bun run skia:linux`,
     run: `ENGINE=/absolute/path/to/unikit-engine/bin/unikit-engine.mjs
 "$ENGINE" doctor && "$ENGINE" dev`,
-    result: 'Metro HMR ready가 보이면 컴포넌트를 수정해 보세요. Fast Refresh로 창을 닫지 않고 변경 사항을 확인할 수 있습니다.',
-    output: 'build로 AOT 빌드를 만들고 run으로 다시 엽니다. 다른 컴퓨터에 옮길 앱 폴더는 package로 만드세요.',
+    result: 'Skia 호스트가 번들을 만들고 소스 변경을 감시해 앱 창을 자동으로 다시 불러옵니다. Ctrl+R로 수동 리로드할 수 있습니다.',
+    output: 'build로 번들과 로컬 실행 산출물을 만들고 run으로 다시 엽니다. 다른 컴퓨터에 옮길 앱 폴더는 package로, Linux x64 설치 파일은 installer로 .run 파일을 만드세요.',
   },
 ];
 
@@ -56,7 +57,7 @@ export function EnginePage() {
           <TabsContent key={host.id} value={host.id} accessibilityLabel={host.name} className="engine-steps">
             <div>
               <h3>{host.target}</h3>
-              <p>의존성을 설치한 bare React Native 0.89.1 앱이 필요합니다. 아직 npm에 공개되지 않아 로컬에서 Engine을 준비합니다.</p>
+              <p>의존성을 설치한 bare React Native 앱이 필요합니다. Node.js 22.13 이상인 22.x, 24.3 이상인 24.x 또는 26 이상, React 19.3.0, React Native 0.89.1, Metro 0.88.2와 @react-native/metro-config 0.89.1을 확인하세요. 아직 npm에 공개되지 않아 로컬에서 Engine을 준비합니다.</p>
               <p>{host.tools}</p>
               <a className="site-focusable play-next" href={host.prerequisites}>빌드 준비물 확인 <ArrowUpRight size={16} aria-hidden /></a>
             </div>
@@ -67,7 +68,7 @@ export function EnginePage() {
               <p>{host.result}</p>
             </div>
             <div><h3>빌드와 패키징</h3></div>
-            <div><p>{host.output}</p><a href={`${ENGINE_URL}/blob/main/docs/${host.id}.md`} className="play-next site-focusable">{host.name} 상세 문서 <ArrowUpRight size={16} aria-hidden /></a></div>
+            <div><p>{host.output}</p><a href={host.details} className="play-next site-focusable">{host.name} 상세 문서 <ArrowUpRight size={16} aria-hidden /></a></div>
           </TabsContent>
         ))}
       </Tabs>

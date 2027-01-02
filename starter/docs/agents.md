@@ -52,4 +52,4 @@ bun install
 bun run dev
 ```
 
-기존 Starter 앱을 확장할 때는 `starter_add`에 `project`, `integration`, `mode`를 전달하세요. 예를 들어 `integration`을 `rustra`로 지정하면 Rust 코어 추가를 미리 볼 수 있습니다. MCP는 의존성 설치와 Git 초기화를 하지 않습니다. 네이티브 코어는 해당 `native/` 하위 디렉터리에서도 `bun install`을 실행하고 [코드 생성 단계](shared.md)를 진행하세요.
+기존 Starter 앱을 확장할 때는 `starter_add`에 `project`, `integration`, `mode`를 전달하세요. 예를 들어 `integration`을 `rustra`로 지정하면 Rust 코어 추가를 미리 볼 수 있습니다. MCP는 의존성 설치와 Git 초기화를 하지 않습니다. `migrate mobile`은 MCP 도구에서 실행하지 않으며 [저장소 CLI](cli.md)에서 실행합니다. 네이티브 코어는 해당 `native/` 하위 디렉터리에서도 `bun install`을 실행하고 [코드 생성 단계](shared.md)를 진행하세요.

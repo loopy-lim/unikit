@@ -2,6 +2,8 @@
 
 `--shared`는 `create-unikit` 0.2.0부터 제공하는 Vite Notes 구성이다. Node 22.18+, 24.11+ 또는 26+, Bun이 필요하다. 아래 명령은 저장소 루트에서 시작한다.
 
+이 문서의 Rustra·Scriptcable 버전은 Starter 템플릿의 고정값이다. 현재 공개 버전은 [패키지 조사](upstreams.md)를 참고하세요.
+
 ```sh
 CLI="$PWD/starter/bin/starter.mjs"
 node "$CLI" new notes --shared --package-manager bun --no-interactive --skip-git

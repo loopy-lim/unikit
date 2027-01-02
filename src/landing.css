@@ -1,5 +1,3 @@
-/* UniKit 포털 — @unikit-bridge/ui 단일 시맨틱 토큰 기반 스타일 */
-
 .landing {
   --index-column: clamp(13rem, 20vw, 16rem);
   --index-gap: clamp(1.5rem, 3vw, 3rem);
@@ -124,7 +122,6 @@
   margin-top: 0.25rem;
 }
 
-/* 라이브 워크벤치 코드 스트립 */
 .workbench-code {
   margin: 0;
   overflow-x: auto;
@@ -134,7 +131,6 @@
   line-height: 1.6;
 }
 
-/* 공용 코드 블록 & /setup · /mcp 서브페이지 스타일 */
 .planner-controls { display: grid; gap: 1.25rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .planner-field { min-width: 0; }
 .planner-field legend { margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 700; }
@@ -175,7 +171,6 @@
 .mcp-tools code { font-size: 0.88rem; }
 .mcp-tools li { border-top: 1px solid var(--border); padding-top: 0.5rem; }
 
-/* Command Palette Dialog */
 .command-dialog { position: fixed; inset: min(12vh, 6rem) 0 auto; width: min(94vw, 31rem); max-height: 80dvh; max-height: 80vh; margin-inline: auto; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--popover); color: var(--popover-foreground); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
 .command-dialog::backdrop { background: rgba(9, 9, 11, 0.55); }
 .command-dialog-inner { padding: 0.85rem; }

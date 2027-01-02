@@ -6,7 +6,7 @@
 
 ## 1. 브라우저에서 메모 저장하기
 
-Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. `--shared`는 `create-unikit` 0.2.0부터 지원합니다. 아래 실습은 모든 단계에서 같은 버전을 사용하도록 저장소의 CLI를 직접 실행합니다.
+Node.js 22.18 이상인 22.x, 24.11 이상인 24.x 또는 26 이상과 Bun을 준비하세요. `--shared`는 `create-unikit` 0.2.0부터 지원합니다. `migrate mobile`은 npm `create-unikit@0.2.2`에 포함되지 않은 저장소 CLI 기능입니다. 아래 실습은 모든 단계에서 같은 버전을 사용하도록 저장소의 CLI를 직접 실행합니다.
 
 처음이라면 macOS나 Linux 터미널에서 저장소를 내려받으세요. 이미 `unikit` 저장소 루트에 있다면 다음 코드 블록부터 실행하세요.
 
@@ -61,6 +61,7 @@ Expo와 Tauri에서도 **오늘 할 일**이 보입니다. 브라우저에서 �
 | 실제 서버에 데이터를 저장하려면요? | [SQLite와 웹 API로 요청 접수 서비스 만들기](service.md) |
 | 버튼 속성을 찾거나 소스를 직접 바꾸려면요? | [컴포넌트 API](api.md) · [UI 레지스트리](registry.md) |
 | 기존 앱에 적용하거나 새 기능을 만들려면요? | [Starter CLI](cli.md) · [UniKit Engine](engine.md) · [MCP로 미리보기](agents.md) |
+| 레거시 NSH 프로젝트를 Expo로 옮기려면요? (저장소 CLI 전용) | [Starter CLI](cli.md) · [문제 해결](troubleshooting.md) |
 | Rust나 WASM 호출을 확인하려면요? | [코어만 실행하기](native.md) · [공유 화면에 연결하기](shared.md) |
 | 설치된 앱에 새 버전을 보내려면요? | [업데이트 게시와 복구](updates.md) · [Cloudflare 설정](ota.md) |
 | 예제와 다르게 동작하나요? | [문제 해결](troubleshooting.md) · [검증 기록](compatibility.md) |
